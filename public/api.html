@@ -64,10 +64,10 @@
                         <a href="/index-beneficios" class="nav-link text">CARGA</a>
                     </li>
                     <li id="Titulos-headers">
-                        <a href="/index-contactanos" class="nav-link text">SEGURIDAD</a>
+                        <a href="/index-contactanos" class="nav-link text">ISTQB</a>
                     </li>
                     <li id="Titulos-headers">
-                        <a href="/index-contactanos" class="nav-link text">DEVOPS</a>
+                        <a href="/index-contactanos" class="nav-link text">AWS</a>
                     </li>
                 </ul>
             </div>
@@ -76,23 +76,19 @@
     <div class="info-div first">
         <h2>Pruebas Automatizadas de API</h2>
         <p>
-            Las pruebas de API se encargan de revisar cómo funcionan las conexiones entre sistemas en la web. Se centran
-            en asegurar que las APIs, que actúan como enlaces entre diferentes servicios web, se comuniquen de manera
-            correcta y se comporten adecuadamente durante el intercambio de datos.
+            Se centran en asegurar que las APIs, que actúan como enlaces entre diferentes servicios web, se comuniquen 
+            de manera correcta.
         </p>
         <p>
-            Algunos tipos comunes de solicitudes API incluyen:
+            Algunos tipos comunes incluyen:
         </p>
         <ul>
             <li><strong><code>GET:</code></strong> Obtener datos.</li>
-            <li><strong><code>POST:</code></strong> Enviar datos y crear recursos.</li>
-            <li><strong><code>PUT:</code></strong> Actualizar recursos.</li>
-            <li><strong><code>DELETE:</code></strong> Eliminar recursos.</li>
+            <li><strong><code>POST:</code></strong> Enviar y crear datos.</li>
+            <li><strong><code>PUT:</code></strong> Actualizar datos.</li>
+            <li><strong><code>DELETE:</code></strong> Eliminar datos.</li>
         </ul>
         <p> El proceso de pruebas implica enviar estas solicitudes y verificar las respuestas recibidas.</p>
-        <p>Por ejemplo, al realizar una prueba GET en una API de usuarios, se podría validar que la respuesta incluya la
-            información esperada sobre un usuario específico.</p>
-        </code>
     </div>
     <div class="info-div">
         <h3 style="margin-bottom: 4%;">Herramientas de Pruebas de API:</h3>
@@ -124,60 +120,21 @@
             <i class="fa-solid fa-caret-left fa-rotate-270"></i>
         </h4>
         <p>
-            Utiliza Postman o Insomnia para realizar pruebas de API de manera sencilla:
+            Se utiliza Postman o Insomnia para realizar pruebas de manera sencilla:
         </p>
         <h5>Postman e Insomnia:</h5>
         <ol>
             <li> Crea una solicitud.</li>
             <li> Selecciona método y añade URL.</li>
             <li> Agrega datos en "Params","Authorization","Header","Body" de acuerdo a la petición.</li>
-            <li> Haz clic en "Send" para obtener la respuesta.</li>
+            <li> Clic en "Send" para obtener la respuesta.</li>
         </ol>
-        <p> Además, en ambos programas, puedes importar una solicitud en formato cURL. Esto facilita probar peticiones
+        <p> Además, en ambos programas, se puede importar una solicitud en formato cURL. Esto facilita probar peticiones
             ya existentes.</p>
         <h6>Ejemplo cURL:</h6>
         <code>
-            curl -X GET "https://api.ejemplo.com/usuario/alejo" -H "Authorization: Auth_Token"
+            curl -X GET "https://api.ejemplo.com/usuario/ale" -H "Authorization: Auth_Token"
         </code>
-        <p></p>
-        <p>
-            En Postman, utilizando JavaScript puedes automatizar y crear valores automáticos para simplificar tus
-            peticiones mediante el uso de scripts en la sección "Pre-request Script".
-            Este espacio te permite ejecutar código antes de enviar la solicitud generar datos aleatorios para campos
-            especificos.
-        </p>
-        <h6>Ejemplo de Script en "Pre-request Script":</h6>
-        <pre>
-    <code>
-        // Generar un numero de documento aleatorio
-        function generateRandomNumber() {
-            const min = 1000000000;
-            const max = 9999999999;
-            return Math.floor(Math.random() * (max - min + 1)) + min;
-          }
-          const randomDocumentNumber = generateRandomNumber();          
-        
-        // Utilizar el nombre en la solicitud
-        pm.environment.set("documentNumber", randomDocumentNumber.toString());
-    </code>
-    </pre>
-        <p>
-            En la sección de "Tests" en Postman, puedes agregar scripts que se ejecutarán después de recibir la
-            respuesta donde puedes extraer información específica de la respuesta y utilizarla en solicitudes
-            posteriores.
-
-        </p>
-        <h6>Ejemplo de Script en "Test":</h6>
-        <pre>
-    <code>
-        // Parsear la respuesta JSON
-        const responseJson = JSON.parse(responseBody);
-        
-        // Extraer el ID de la respuesta y almacenarlo en una variable de entorno
-        const idTRX = responseJson.data.id;
-        postman.setEnvironmentVariable('IDTRX', idTRX);
-    </code>
-    </pre>
     </div>
 
     <!--Seccion de pruebas automatizadas RestAssured-->
@@ -191,41 +148,29 @@
             Permite realizar solicitudes HTTP y validar las respuestas.
         </p>
         <p>
-            Para iniciar, necesitas configurar tu proyecto con Rest-Assured y Java. Puedes agregar dependencias en tu
-            archivo de construcción y comenzar a escribir pruebas de API.
-        </p>
+            Para iniciar, se necesita configurar un proyecto con Rest-Assured y Java.
+
         <h5>Ejemplo de Prueba API con Rest-Assured (POST):</h5>
         <pre>
         <code>
-            String username = "Alejandro";
-            String email = "alejandro@gmail.com";
+            String username = "Ale";
+            String email = "ale@gmail.com";
             String password = "p4sw00rd123";
-            // Construir el cuerpo de la solicitud
             String requestBody = "{"
                     + "\"username\": \"" + username + "\","
                     + "\"email\": \"" + email + "\","
                     + "\"password\": \"" + password + "\""
                     + "}";
-            // Realizar la solicitud POST y obtener la respuesta
             Response response = given()
                     .contentType(ContentType.JSON)
                     .body(requestBody)
                 .when()
                     .post("https://api.example.com/users");
-            // Verificar el código de respuesta
             assertEquals(201, response.getStatusCode());
-            // Verificar algún resultado específico en la respuesta
             String userId = response.jsonPath().getString("id");
-            assertEquals("Alejandro", response.jsonPath().getString("username"));
-            assertEquals("alejandro@gmail.com", response.jsonPath().getString("email"));
+            assertEquals("Ale", response.jsonPath().getString("username"));
         </code>
         </pre>
-        <p></p>
-        <p>
-            Asegúrate de seguir la estructura adecuada al escribir tus features, y vincula cada paso a tu código Java
-            mediante un Runner y un Step Definition correspondiente. Esto facilita la ejecución de pruebas de manera
-            clara y estructurada.
-        </p>
         <p>
             Para obtener más detalles sobre la integración de Rest-Assured con Cucumber, puedes explorar la
             documentación <a href="https://cucumber.io/docs/guides/10-minute-tutorial/" target="_blank">aquí</a>.
@@ -251,15 +196,10 @@
         </div>
     </div>
     <div class="info-div">
-        <h5>¡Exploremos los elementos encontrados a continuación!</h5>
-        <p>Explora y prueba las funciones de tu API de gestión de datos, incluyendo operaciones como crear, ver,
-            actualizar y eliminar datos de ejemplo. Esto facilitará pruebas automatizadas para garantizar su correcto
-            funcionamiento.</p>
-        <p>Para realizar pruebas, se requieren algunos datos de ejemplo. Si necesitas acceso a esta información, por
-            favor, ponte en contacto con el administrador.</p>
+        <h5>Pruebas API.</h5>
         <br>
-        <p>Más abajo, encontrarás un formulario que te permite realizar la creación (POST) de un usuario. Este
-            formulario es solo un ejemplo para que comprendas cómo interactuar con la API.</p>
+        <p>Se encontrara un formulario que permite realizar la creación de un usuario. Este
+            formulario es solo para pruebas.</p>
         <br>
         <form style="height:300px;" id="miFormulario" action="/create_user" method="post">
             <div style="display: flex; flex-direction: row; width: 100%;">
@@ -303,8 +243,8 @@
         </form>
         <br>
         <p>
-            ¡Siéntete libre de probar la documentación API encontrada <a
-                href="https://documenter.getpostman.com/view/32892540/2s9YyzdyVE">aquí</a> y experimentar!
+            ¡Documentación API encontrada <a
+                href="https://documenter.getpostman.com/view/32892540/2s9YyzdyVE">aquí</a> y probar!
         </p>
         <img style="width: 100%;" src="/images/img-index2/act_docs_api.png" alt="document">
     </div>
@@ -317,7 +257,7 @@
                 </a>
             </div>
             <div>
-                <a href="https://instagram.com/tu_usuario" target="_blank">
+                <a href="https://github.com/ale-blanco-dev" target="_blank">
                     <i class="fab fa-instagram" style="font-size: 30px;"></i>
                     <p>Instagram</p>
                 </a>

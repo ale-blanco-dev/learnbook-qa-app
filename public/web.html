@@ -64,10 +64,10 @@
                         <a href="/index-beneficios" class="nav-link text">CARGA</a>
                     </li>
                     <li id="Titulos-headers">
-                        <a href="/index-contactanos" class="nav-link text">SEGURIDAD</a>
+                        <a href="/index-contactanos" class="nav-link text">ISTQB</a>
                     </li>
                     <li id="Titulos-headers">
-                        <a href="/index-contactanos" class="nav-link text">DEVOPS</a>
+                        <a href="/index-contactanos" class="nav-link text">AWS</a>
                     </li>
                 </ul>
             </div>
@@ -78,18 +78,17 @@
         <h5>Proceso de Ejecución de Pruebas</h5>
         <p>Cucumber simplifica la redacción de pruebas con Gherkin, un lenguaje fácil de entender. Ejemplo:</p>
         <pre>
-<code>
-Feature: Registro de Usuarios
+            <code>
+            Feature: Registro de Usuarios
 
-  Scenario: Usuario válido se registra
-    Given el usuario está en la página de registro
-    When completa el formulario con nombre, correo y contraseña válidos
-    Then se registra exitosamente
-</code>
-</pre>
+                Scenario: Usuario válido se registra
+                    Given el usuario está en la página de registro
+                    When completa el formulario con nombre, correo y contraseña válidos
+                    Then se registra exitosamente
+            </code>
+        </pre>
         <p>Despues el runner ejecuta las pruebas y en el step definitions añadimos la lógica.</p>
-        <p>Esta estructura facilita la escritura y ejecución de pruebas de aceptación de manera clara y colaborativa.
-        </p>
+        <p>Esta estructura facilita la escritura y ejecución de pruebas de una manera entendible.</p>
     </div>
     <div class="info-div">
         <h5>Identificación de Elementos con By y Target</h5>
@@ -103,16 +102,11 @@ Feature: Registro de Usuarios
             <li><code>By.cssSelector("#id")</code> - Identificación por Selector CSS</li>
             <li><code>By.tagName("img")</code> - Identificación por Etiqueta</li>
         </ul>
-        <p>En Serenity BDD utilizamos la interfaz <code>Target</code>, que nos permite dar un nombre más significativo
-            al localizador. Por
-            ejemplo:</p>
-        <code> Target botonInicioSesion = Target.the("Botón de Inicio de Sesión").located(By.id("loginButton"));</code>
-        <p></p>
         <p>Permite que los informes de prueba sean más legibles y comprensibles.</p>
     </div>
 
     <div class="info-div">
-        <h5>Aprendamos algunas acciones de automatización...</h5>
+        <h5>Acciones de automatización</h5>
         <p>Simula interacciones de usuario en la interfaz utilizando diversas herramientas de automatización.</p>
         <p>Un ejemplo de acciones utilizando Serenity BDD con Selenium WebDriver:</p>
         <ul>
@@ -130,10 +124,8 @@ Feature: Registro de Usuarios
             <li><code>dina.attemptsTo(SetCheckbox.of(Target_id).toTrue());</code> - O tambien trabaja con diferentes
                 checkboxes.</li>
             <li><code>dina.attemptsTo(SelectFromOptions.byVisibleText("Pruebas 1").from(Target_id));</code> - Selección
-                el
-                valor de una lista desplegable.</li>
+                el valor de una lista desplegable.</li>
         </ul>
-        <p>¡Exploremos los elementos encontrados a continuación!</p>
     </div>
 
     <div class="info-div">
@@ -141,13 +133,14 @@ Feature: Registro de Usuarios
             <h4>Sources:</h4>
             <ul>
                 <li><a href="https://serenity-bdd.github.io" target="Serenity">Enlace a Serenity BDD</a></li>
-                <li><a href="https://cucumber.io/docs/cucumber/" target="Cucumber">Cucumber - Documentación Oficial</a></li>
-                <li><a href="https://www.selenium.dev/documentation/" target="Selenium">Selenium - Documentación Oficial</a></li>
+                <li><a href="https://cucumber.io/docs/cucumber/" target="Cucumber">Cucumber - Documentación Oficial</a>
+                </li>
+                <li><a href="https://www.selenium.dev/documentation/" target="Selenium">Selenium - Documentación
+                        Oficial</a></li>
             </ul>
         </div>
     </div>
     <div class="containers-wrapper">
-        <!-- Primer Contenedor -->
         <div class="container-clicks">
             <div class="input-container">
                 <input type="text" id="inputTexto" class="custom-input" placeholder="Ingresa texto">
@@ -157,7 +150,6 @@ Feature: Registro de Usuarios
                 <div id="outputContainer"></div>
             </div>
         </div>
-        <!-- Segundo Contenedor -->
         <div class="container-clicks-2">
             <div class="file-upload-container">
                 <label for="fileInput" class="file-upload-label">
@@ -170,7 +162,6 @@ Feature: Registro de Usuarios
                 <div id="outputContainer2"></div>
             </div>
         </div>
-        <!-- Tercer Contenedor -->
         <div class="container-clicks">
             <div class="buttons-container-clicks">
                 <button id="button1" class="custom-button-clicks">Primer Botón</button>
@@ -180,7 +171,6 @@ Feature: Registro de Usuarios
                 <div id="output-code-clicks"></div>
             </div>
         </div>
-        <!-- Cuarto Contenedor -->
         <div class="checkbox-container">
             <div class="contiainer-first-checkboxes-1">
                 <label class="checkbox-label"><input type="checkbox" id="checkbox1" class="custom-checkbox">Checkbox
@@ -203,7 +193,6 @@ Feature: Registro de Usuarios
                     8</label>
             </div>
         </div>
-        <!-- Quinto Contenedor -->
         <div class="custom-dropdown-container">
             <select id="categorySelect" class="custom-dropdown-select">
                 <option value="opcion1">Ventas Semanales</option>
@@ -226,7 +215,6 @@ Feature: Registro de Usuarios
                 <option value="opcion3">Banco pruebas 3</option>
             </select>
         </div>
-        <!-- Sexto Contenedor -->
         <div class="image-upload-container">
             <label for="imageInput" class="image-upload-label">
                 <i class="fas fa-image"></i> Seleccionar Imagen
@@ -238,7 +226,7 @@ Feature: Registro de Usuarios
     <div class="info-div">
         <div style="display: flex; justify-content: space-evenly; margin-top: 20px;">
             <div>
-                <a href="https://github.com/alejowhite10" target="_blank">
+                <a href="https://github.com/ale-blanco-dev" target="_blank">
                     <i class="fab fa-github" style="font-size: 30px;"></i>
                     <p>GitHub</p>
                 </a>
@@ -260,4 +248,5 @@ Feature: Registro de Usuarios
     </div>
     <script src="/js/web.js"></script>
 </body>
+
 </html>

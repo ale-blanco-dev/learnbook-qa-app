@@ -1,43 +1,16 @@
-document.addEventListener("DOMContentLoaded", function () {
-    function obtenerAcceptanceToken() {
-        return fetch('/env.json') // Asegúrate de que la ruta sea correcta
-        .then(response => {
-            console.log('Respuesta del archivo de configuración:', response);
-            return response.json();
-        })
-        .then(data => {
-            console.log('Datos del archivo de configuración:', data);
-            return data.secret_key;
-        })
-        .catch(error => {
-            console.error('Error al cargar el archivo de configuración:', error);
-            throw error;
-        });
-    }
+document.getElementById('menuToggleBtn').addEventListener('click', function () {
+    var titulosHeaders = document.querySelectorAll('#nav-doit #Titulos-headers');
 
-    obtenerAcceptanceToken().then(configToken => {
-        fetch('http://localhost:5600/get_token', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'token_auth': configToken
-            },
-            body: JSON.stringify({
-                "nombre": "hello",
-                "apellido": "blanco"
-            })
-        })
-            .then(response => response.json())
-            .then(data => {
-                const acceptanceToken = data.acceptanceToken;
-                console.log('Acceptance Token:', acceptanceToken);
-                // Puedes usar el acceptanceToken como sea necesario
-            })
-            .catch(error => {
-                console.error('Error al obtener acceptanceToken:', error);
-            });
-    });
+    for (var i = 0; i < titulosHeaders.length; i++) {
+        var displayValue = titulosHeaders[i].style.display;
+        titulosHeaders[i].style.display = (displayValue === 'none' || displayValue === '') ? 'block' : 'none';
+    }
+    var header = document.querySelector('header');
+    header.style.height = (header.style.height === '60px' || header.style.height === '') ? '370px' : '60px';
+    var infoDivFirst = document.querySelector('.info-div.first');
+    infoDivFirst.classList.toggle('active');
 });
+
 var formulario = document.getElementById("miFormulario");
 
 formulario.addEventListener("submit", function (event) {
@@ -74,6 +47,7 @@ formulario.addEventListener("submit", function (event) {
         });
     });
 });
+
 var h4_text_postman = document.querySelector(".test-postman-h4");
 h4_text_postman.addEventListener('click', function () {
     var info_div_postman = document.querySelector(".info-div.postman");
@@ -81,19 +55,17 @@ h4_text_postman.addEventListener('click', function () {
     if (info_div_postman) {
         info_div_postman.classList.toggle('closed');
         if (icon_caret) {
-            //icon_caret.classList.replace('fa-rotate-270', 'fa-rotate-90');
-            if (icon_caret) {
-                if (icon_caret.classList.contains('fa-rotate-270')) {
-                    console.log('270');
-                    icon_caret.classList.replace('fa-rotate-270', 'fa-rotate-90');
-                } else {
-                    console.log('90');
-                    icon_caret.classList.replace('fa-rotate-90', 'fa-rotate-270');
-                }
+            if (icon_caret.classList.contains('fa-rotate-270')) {
+                console.log('270');
+                icon_caret.classList.replace('fa-rotate-270', 'fa-rotate-90');
+            } else {
+                console.log('90');
+                icon_caret.classList.replace('fa-rotate-90', 'fa-rotate-270');
             }
         }
     }
 });
+
 var h4_text_restassured = document.querySelector(".test-rest-assured-h4");
 h4_text_restassured.addEventListener('click', function () {
     var info_div_restassured = document.querySelector(".info-div.rest-assured");
@@ -101,19 +73,17 @@ h4_text_restassured.addEventListener('click', function () {
     if (info_div_restassured) {
         info_div_restassured.classList.toggle('closed');
         if (icon_caret_restassured) {
-            //icon_caret_restassured.classList.replace('fa-rotate-270', 'fa-rotate-90');
-            if (icon_caret_restassured) {
-                if (icon_caret_restassured.classList.contains('fa-rotate-270')) {
-                    console.log('1-270');
-                    icon_caret_restassured.classList.replace('fa-rotate-270', 'fa-rotate-90');
-                } else {
-                    console.log('1-90');
-                    icon_caret_restassured.classList.replace('fa-rotate-90', 'fa-rotate-270');
-                }
+            if (icon_caret_restassured.classList.contains('fa-rotate-270')) {
+                console.log('1-270');
+                icon_caret_restassured.classList.replace('fa-rotate-270', 'fa-rotate-90');
+            } else {
+                console.log('1-90');
+                icon_caret_restassured.classList.replace('fa-rotate-90', 'fa-rotate-270');
             }
         }
     }
-})
+});
+
 const params = new URLSearchParams(window.location.search);
 const mensaje = params.get("mensaje");
 const esSolicitudPOST = window.performance.getEntriesByType("navigation")[0].type === "navigate";
