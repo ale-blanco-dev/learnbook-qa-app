@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dev Ale Blanco</title>
+    <link rel="icon" href="/images/img-index2/conejitodoit.ico">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.5/dist/umd/popper.min.js"
+        integrity="sha384-Xe+8cL9oJa6tN/veChSP7q+mnSPaj5Bcu9mPX5F5xIGE0DVittaqT5lorf0EI7Vk"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/js/bootstrap.min.js"
+        integrity="sha384-kjU+l4N0Yf4ZOJErLsIcvOU2qSb74wXpOhqTvwVx3OElZRweTnQ6d31fXEoRD1Jy"
+        crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/66112f4a82.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="http://netdna.bootstrapcdn.com/bootstrap/3.0.0-rc2/css‌​/bootstrap-glyphicon‌​s.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+        integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/css/bootstrap.min.css"
+        integrity="sha384-zCbKRCUGaJDkqS1kPbPd7TveP5iyJE0EjAuZQTgFLD2ylzuqKfdKlfG/eSrtxUkn" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Splash&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Edu+VIC+WA+NT+Beginner&family=Mochiy+Pop+One&display=swap"
+        rel="stylesheet">
+    <script src="https://kit.fontawesome.com/66112f4a82.js" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Dosis&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://kit.fontawesome.com/66112f4a82.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/css/styles.css">
+
+<body>
+    <header>
+        <div class="container">
+            <div class="center">
+                <ul class="nav col-12 col-lg-auto my-2 justify-content-center my-md-0 text-small" id="nav-doit">
+                    <li>
+                        <a href="/home" class="nav-link text-decoration-none" id="title_dtestguard">
+                            DEV TESTING ALE
+                        </a>
+                        <button class="menu-toggle" id="menuToggleBtn">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/web" class="nav-link text">WEB</a>
+                    </li>
+                    <li id="Titulos-headers" class="menu-productos">
+                        <a href="/api" class="nav-link text">API</a>
+                        <ul id="menu-options" class="nav-link text-decoration-none">
+                        </ul>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/index-beneficios" class="nav-link text">CARGA</a>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/index-contactanos" class="nav-link text">SEGURIDAD</a>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/index-contactanos" class="nav-link text">DEVOPS</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </header>
+    <div class="info-div first">
+        <h2>Automatización de Pruebas Web</h2>
+        <h5>Proceso de Ejecución de Pruebas</h5>
+        <p>Cucumber simplifica la redacción de pruebas con Gherkin, un lenguaje fácil de entender. Ejemplo:</p>
+        <pre>
+<code>
+Feature: Registro de Usuarios
+
+  Scenario: Usuario válido se registra
+    Given el usuario está en la página de registro
+    When completa el formulario con nombre, correo y contraseña válidos
+    Then se registra exitosamente
+</code>
+</pre>
+        <p>Despues el runner ejecuta las pruebas y en el step definitions añadimos la lógica.</p>
+        <p>Esta estructura facilita la escritura y ejecución de pruebas de aceptación de manera clara y colaborativa.
+        </p>
+    </div>
+    <div class="info-div">
+        <h5>Identificación de Elementos con By y Target</h5>
+        <p>Utilizamos la interfaz <code>By</code> para localizar elementos en la página.</p>
+        <p>Algunos ejemplos de identificadores comunes son:</p>
+        <ul>
+            <li><code>By.id(id)</code> - Identificación por ID</li>
+            <li><code>By.name(name)</code> - Identificación por Nombre</li>
+            <li><code>By.linkText(linkText)</code> - Identificación por Texto del Enlace</li>
+            <li><code>By.xpath("//div[@class='class']")</code> - Identificación por XPath</li>
+            <li><code>By.cssSelector("#id")</code> - Identificación por Selector CSS</li>
+            <li><code>By.tagName("img")</code> - Identificación por Etiqueta</li>
+        </ul>
+        <p>En Serenity BDD utilizamos la interfaz <code>Target</code>, que nos permite dar un nombre más significativo
+            al localizador. Por
+            ejemplo:</p>
+        <code> Target botonInicioSesion = Target.the("Botón de Inicio de Sesión").located(By.id("loginButton"));</code>
+        <p></p>
+        <p>Permite que los informes de prueba sean más legibles y comprensibles.</p>
+    </div>
+
+    <div class="info-div">
+        <h5>Aprendamos algunas acciones de automatización...</h5>
+        <p>Simula interacciones de usuario en la interfaz utilizando diversas herramientas de automatización.</p>
+        <p>Un ejemplo de acciones utilizando Serenity BDD con Selenium WebDriver:</p>
+        <ul>
+            <li><code>actor.attemptsTo(Click.on(Target_id));</code> - Simula un clic en un botón.</li>
+            <li><code>actor.attemptsTo(Enter.theValue("alejo").into(Target_id));</code> - Ingresa valores en un campo de
+                texto.
+            </li>
+            <li><code>actor.attemptsTo(Upload.theFile(pathToFile)).to(Target_id));</code> - Sube un archivo.</li>
+            <li><code>actor.should(seeThat(Elemento.VisibleTo(), is(true)));</code> - Verifica la visibilidad de un
+                elemento.</li>
+            <li><code>actor.attemptsTo(Hit.the(Keys.ENTER).into(Target_id));</code> - Simula presionar una tecla
+                específica.</li>
+            <li><code>actor.attemptsTo(PerformOn.eachMatching(".checks", WebElementFacade::click));</code> - Realizar
+                acciones en una colección de elementos.</li>
+            <li><code>dina.attemptsTo(SetCheckbox.of(Target_id).toTrue());</code> - O tambien trabaja con diferentes
+                checkboxes.</li>
+            <li><code>dina.attemptsTo(SelectFromOptions.byVisibleText("Pruebas 1").from(Target_id));</code> - Selección
+                el
+                valor de una lista desplegable.</li>
+        </ul>
+        <p>¡Exploremos los elementos encontrados a continuación!</p>
+    </div>
+
+    <div class="info-div">
+        <div>
+            <h4>Sources:</h4>
+            <ul>
+                <li><a href="https://serenity-bdd.github.io" target="Serenity">Enlace a Serenity BDD</a></li>
+                <li><a href="https://cucumber.io/docs/cucumber/" target="Cucumber">Cucumber - Documentación Oficial</a></li>
+                <li><a href="https://www.selenium.dev/documentation/" target="Selenium">Selenium - Documentación Oficial</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="containers-wrapper">
+        <!-- Primer Contenedor -->
+        <div class="container-clicks">
+            <div class="input-container">
+                <input type="text" id="inputTexto" class="custom-input" placeholder="Ingresa texto">
+                <button id="botonEnviar" class="custom-button-clicks">Enviar</button>
+            </div>
+            <div class="centered-container-clicks">
+                <div id="outputContainer"></div>
+            </div>
+        </div>
+        <!-- Segundo Contenedor -->
+        <div class="container-clicks-2">
+            <div class="file-upload-container">
+                <label for="fileInput" class="file-upload-label">
+                    <i class="fas fa-cloud-upload-alt"></i> Seleccionar Archivo
+                </label>
+                <input type="file" id="fileInput" class="custom-file-input" accept=".txt, .pdf, .docx">
+                <button id="botonEnviar2" class="custom-button-clicks">Enviar</button>
+            </div>
+            <div class="centered-container-clicks">
+                <div id="outputContainer2"></div>
+            </div>
+        </div>
+        <!-- Tercer Contenedor -->
+        <div class="container-clicks">
+            <div class="buttons-container-clicks">
+                <button id="button1" class="custom-button-clicks">Primer Botón</button>
+                <button id="button2" class="custom-button-clicks">Segundo Botón</button>
+            </div>
+            <div class="centered-container-clicks">
+                <div id="output-code-clicks"></div>
+            </div>
+        </div>
+        <!-- Cuarto Contenedor -->
+        <div class="checkbox-container">
+            <div class="contiainer-first-checkboxes-1">
+                <label class="checkbox-label"><input type="checkbox" id="checkbox1" class="custom-checkbox">Checkbox
+                    1</label>
+                <label class="checkbox-label"><input type="checkbox" id="checkbox2" class="custom-checkbox">Checkbox
+                    2</label>
+                <label class="checkbox-label"><input type="checkbox" id="checkbox3" class="custom-checkbox">Checkbox
+                    3</label>
+                <label class="checkbox-label"><input type="checkbox" id="checkbox3" class="custom-checkbox">Checkbox
+                    4</label>
+            </div>
+            <div class="contiainer-first-checkboxes-2">
+                <label class="checkbox-label"><input type="checkbox" id="checkbox1" class="custom-checkbox">Checkbox
+                    5</label>
+                <label class="checkbox-label"><input type="checkbox" id="checkbox2" class="custom-checkbox">Checkbox
+                    6</label>
+                <label class="checkbox-label"><input type="checkbox" id="checkbox3" class="custom-checkbox">Checkbox
+                    7</label>
+                <label class="checkbox-label"><input type="checkbox" id="checkbox3" class="custom-checkbox">Checkbox
+                    8</label>
+            </div>
+        </div>
+        <!-- Quinto Contenedor -->
+        <div class="custom-dropdown-container">
+            <select id="categorySelect" class="custom-dropdown-select">
+                <option value="opcion1">Ventas Semanales</option>
+                <option value="opcion2">Ventas Quincenales</option>
+                <option value="opcion3">Ventas Mensuales</option>
+            </select>
+            <select id="categorySelect" class="custom-dropdown-select">
+                <option value="opcion1">Medellin</option>
+                <option value="opcion2">Cartagena</option>
+                <option value="opcion3">Bogota D.C</option>
+            </select>
+            <select id="categorySelect" class="custom-dropdown-select">
+                <option value="opcion1">PSE</option>
+                <option value="opcion2">Tarjeta</option>
+                <option value="opcion3">Corresponsal</option>
+            </select>
+            <select id="categorySelect" class="custom-dropdown-select">
+                <option value="opcion1">Banco pruebas 1</option>
+                <option value="opcion2">Banco pruebas 2</option>
+                <option value="opcion3">Banco pruebas 3</option>
+            </select>
+        </div>
+        <!-- Sexto Contenedor -->
+        <div class="image-upload-container">
+            <label for="imageInput" class="image-upload-label">
+                <i class="fas fa-image"></i> Seleccionar Imagen
+            </label>
+            <input type="file" id="imageInput" class="custom-image-input" accept="image/*">
+            <div id="imagePreview" class="image-preview"></div>
+        </div>
+    </div>
+    <div class="info-div">
+        <div style="display: flex; justify-content: space-evenly; margin-top: 20px;">
+            <div>
+                <a href="https://github.com/alejowhite10" target="_blank">
+                    <i class="fab fa-github" style="font-size: 30px;"></i>
+                    <p>GitHub</p>
+                </a>
+            </div>
+            <div>
+                <a href="https://instagram.com/tu_usuario" target="_blank">
+                    <i class="fab fa-instagram" style="font-size: 30px;"></i>
+                    <p>Instagram</p>
+                </a>
+            </div>
+
+            <div>
+                <a href="https://twitter.com/tu_usuario" target="_blank">
+                    <i class="fab fa-twitter" style="font-size: 30px;"></i>
+                    <p>Twitter</p>
+                </a>
+            </div>
+        </div>
+    </div>
+    <script src="/js/web.js"></script>
+</body>
+</html>

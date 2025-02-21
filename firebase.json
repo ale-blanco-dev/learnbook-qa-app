@@ -1,0 +1,46 @@
+{
+  "functions": {
+    "source":"functions",
+    "codebase":"default",
+    "ignore":[
+      "node_modules",
+      "git",
+      "firebase-debug.log",
+      "firebase-debug.*.log",
+      "*.local"
+    ]
+  },
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/web",
+        "destination": "/web.html"
+      },
+      {
+        "source": "/api",
+        "destination": "/api.html"
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
+  "emulators": {
+    "hosting": {
+      "port": 5002
+    },
+    "functions": {
+      "port": 5001
+    },
+    "ui": {
+      "enabled": true
+    }
+  }
+}
