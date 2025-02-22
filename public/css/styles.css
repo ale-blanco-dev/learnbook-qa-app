@@ -406,6 +406,12 @@ input[type="text"] {
   color: green;
 }
 
+#K6{
+  color: rgb(125, 100, 255);
+}
+#JMeter{
+  color: #c70a0a;
+}
 .info-div.postman.closed,
 .info-div.test-rest-assured.closed {
   height: 80px;
@@ -414,6 +420,7 @@ input[type="text"] {
 .info-div.postman.closed p,
 .info-div.postman.closed h5,
 .info-div.postman.closed ol,
+.info-div.postman.closed ul,
 .info-div.postman.closed pre,
 .info-div.postman.closed h6,
 .info-div.postman.closed code,

@@ -60,6 +60,7 @@ h4_text_postman.addEventListener('click', function () {
                 icon_caret.classList.replace('fa-rotate-270', 'fa-rotate-90');
             } else {
                 console.log('90');
+
                 icon_caret.classList.replace('fa-rotate-90', 'fa-rotate-270');
             }
         }
