@@ -412,40 +412,33 @@ input[type="text"] {
 #JMeter{
   color: #c70a0a;
 }
-.info-div.postman.closed,
-.info-div.test-rest-assured.closed {
+.info-div.closed,
+.info-div.test.closed {
   height: 80px;
 }
 
-.info-div.postman.closed p,
-.info-div.postman.closed h5,
-.info-div.postman.closed ol,
-.info-div.postman.closed ul,
-.info-div.postman.closed pre,
-.info-div.postman.closed h6,
-.info-div.postman.closed code,
-.info-div.rest-assured.closed p,
-.info-div.rest-assured.closed h5,
-.info-div.rest-assured.closed ol,
-.info-div.rest-assured.closed pre,
-.info-div.rest-assured.closed h6,
-.info-div.rest-assured.closed code {
+.info-div.closed h5,
+.info-div.closed p,
+.info-div.closed ol,
+.info-div.closed ul,
+.info-div.closed pre,
+.info-div.closed h6,
+.info-div.closed code {
   display: none;
 }
 
-.test-postman-h4,
-.test-rest-assured-h4 {
+
+
+.test-h4 {
   display: flex;
   align-content: center;
   justify-content: space-between;
   cursor: pointer;
 }
 
-.test-postman-h4 i,
-.test-rest-assured-h4 i {
+.test-h4 i {
   color: var(--button_hover);
   margin-right: 20px;
-
 }
 
 /*RESPONSIVE*/

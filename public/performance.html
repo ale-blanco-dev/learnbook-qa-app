@@ -79,8 +79,9 @@
             </div>
         </div>
     </div>
-    <div class="info-div postman closed">
-        <h4 class="test-postman-h4">
+
+    <div class="info-div closed">
+        <h4 class="test-h4">
             Pruebas con K6
             <i class="fa-solid fa-caret-left fa-rotate-270"></i>
         </h4>
@@ -112,50 +113,43 @@
             <code>
                 import http from 'k6/http';
                 import { sleep } from 'k6';
-        
+
                 export let options = {
                     vus: 10,
                     duration: '30s',
                     iterations: 20
                 };
-        
+
                 export default function () {
                     http.get('https://api.ejemplo.com/usuario/ale');
                     sleep(1);
                 }
             </code>
         </pre>
-        <p>Mas documentación e información de K6 <a href="https://grafana.com/docs/k6/latest/">aquí</a></p>
+        <p>Más documentación e información de K6 <a href="https://grafana.com/docs/k6/latest/">aquí</a></p>
     </div>
-    <div class="info-div postman closed">
-        <h4 class="test-postman-h4">
-            Pruebas con jMeter
+
+    <div class="info-div">
+        <h4 class="test-h4">
+            Pruebas con JMeter
             <i class="fa-solid fa-caret-left fa-rotate-270"></i>
         </h4>
-        <ul>
-            <li> Es una herramienta open-source diseñada para pruebas de carga y rendimiento.</li>
-            <li> Permite simular cientos o miles de usuarios al mismo tiempo.</li>
-            <li> Soporta diferentes protocolos: HTTP, FTP, SOAP, JDBC, entre otros.</li>
-        </ul>
-        
+        <p>Es una herramienta open-source diseñada que soporta diferentes protocolos: HTTP, FTP, SOAP, JDBC, entre otros.</p>
         <h5>Cómo hacer una prueba de carga básica con JMeter</h5>
-        
         <ol>
-            <li> Descarga e instala JMeter desde <a href="https://jmeter.apache.org/">jmeter.apache.org</a>.</li>
-            <li> Ábrelo y crea un **Test Plan**.</li>
-            <li> Añade un **Thread Group** (define cuántos usuarios simularás).</li>
-            <li> Agrega un **HTTP Request** y configura la URL de tu API.</li>
-            <li> Añade un **Listener** para ver los resultados.</li>
-            <li> Ejecuta la prueba y analiza los tiempos de respuesta.</li>
+            <li>Descarga e instala JMeter desde <a href="https://jmeter.apache.org/">jmeter.apache.org</a>.</li>
+            <li>Ábrelo y crea un <strong>Test Plan</strong>.</li>
+            <li>Añade un <strong>Thread Group</strong> (define cuántos usuarios simularás).</li>
+            <li>Agrega un <strong>HTTP Request</strong> y configura la URL de tu API.</li>
+            <li>Añade un <strong>Listener</strong> para ver los resultados.</li>
+            <li>Ejecuta la prueba y analiza los tiempos de respuesta.</li>
         </ol>
-        
         <h5>Ejemplo de configuración rápida:</h5>
         <ul>
-            <li> **Thread Group:** 10 usuarios virtuales.</li>
-            <li> **Ramp-Up:** 5 segundos (el tiempo en el que los usuarios se conectan gradualmente).</li>
-            <li> **Loop:** 5 iteraciones por usuario.</li>
+            <li><strong>Thread Group:</strong> 10 usuarios virtuales.</li>
+            <li><strong>Ramp-Up:</strong> 5 segundos (el tiempo en el que los usuarios se conectan gradualmente).</li>
+            <li><strong>Loop:</strong> 5 iteraciones por usuario.</li>
         </ul>
-        
         <h6>Ejemplo de una petición en JMeter:</h6>
         <pre>
             <code>
@@ -164,20 +158,16 @@
                 Headers: Authorization: Auth_Token
             </code>
         </pre>
-        
         <h5>¿Qué hace JMeter al ejecutar esta prueba?</h5>
         <ul>
-            <li> Simula 10 usuarios accediendo a la API en un tiempo escalonado.</li>
-            <li> Envía múltiples solicitudes y mide tiempos de respuesta.</li>
-            <li> Genera reportes gráficos con estadísticas clave.</li>
+            <li>Simula 10 usuarios accediendo a la API en un tiempo escalonado.</li>
+            <li>Envía múltiples solicitudes y mide tiempos de respuesta.</li>
+            <li>Genera reportes gráficos con estadísticas clave.</li>
         </ul>
-        
-        <p>
-            JMeter es muy potente y permite realizar pruebas más avanzadas como estrés, concurrencia y escalabilidad. Si quieres optimizar el rendimiento de una API o una web, es una herramienta clave.  
-        </p>
-        
-        <p> ¿Listo para probarlo? 🚀</p>
+        <p>JMeter es muy potente y permite realizar pruebas más avanzadas como estrés, concurrencia y escalabilidad. Si quieres optimizar el rendimiento de una API o una web, es una herramienta clave.</p>
+        <p>¿Listo para probarlo? 🚀</p>
     </div>
+
     <div class="info-div">
         <h4>Sources:</h4>
         <ul>
@@ -192,7 +182,7 @@
 
     <div class="info-div">
         <h5>Pruebas API.</h5>
-        <p>Se encontrara un formulario que permite realizar la creación de un usuario. Este formulario es solo para pruebas.</p>
+        <p>Se encontrará un formulario que permite realizar la creación de un usuario. Este formulario es solo para pruebas.</p>
         <form id="miFormulario" action="/create_user" method="post" style="height:300px;">
             <div style="display: flex; flex-direction: row; width: 100%;">
                 <div style="margin-right: 10px; width: 50%;">
@@ -218,7 +208,7 @@
                     </select>
                 </div>
                 <div style="width: 33%; margin-left: 10px;">
-                    <label for="numero">Telefono:</label>
+                    <label for="numero">Teléfono:</label>
                     <input type="number" id="numero" name="numero" required style="width: 100%; padding: 10px; margin-bottom: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;">
                 </div>
             </div>
@@ -252,6 +242,7 @@
             </div>
         </div>
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="/js/api.js"></script>
 </body>
