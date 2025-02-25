@@ -48,29 +48,20 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    var title_descript_info = document.querySelectorAll('.test-h4');
-
-    if (title_descript_info.length > 0) {
-        title_descript_info.forEach(element => {
-            element.addEventListener('click', function () {
-                console.log('click');
-                var title_class = document.getElementById('title-class-infotest');
-                var icon_caret = element.querySelector(".fa-solid.fa-caret-left");
-                if (title_class) {
-                    title_class.classList.toggle('closed');
-                    if (icon_caret) {
-                        if (icon_caret.classList.contains('fa-rotate-270')) {
-                            console.log('270');
-                            icon_caret.classList.replace('fa-rotate-270', 'fa-rotate-90');
-                        } else {
-                            console.log('90');
-                            icon_caret.classList.replace('fa-rotate-90', 'fa-rotate-270');
-                        }
-                    }
+    document.querySelectorAll('.test-h4').forEach(title => {
+        title.addEventListener('click', function () {
+            var infoDiv = this.closest('.info-div');
+            var iconCaret = this.querySelector(".fa-solid.fa-caret-left");
+            if (infoDiv) {
+                infoDiv.classList.toggle('closed');
+                if (iconCaret) {
+                    iconCaret.classList.toggle('fa-rotate-270');
+                    iconCaret.classList.toggle('fa-rotate-90');
                 }
-            });
+            }
         });
-    }
+    });
+    
 
     const params = new URLSearchParams(window.location.search);
     const mensaje = params.get("mensaje");
