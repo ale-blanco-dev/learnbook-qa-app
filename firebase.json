@@ -19,6 +19,10 @@
     ],
     "rewrites": [
       {
+        "source": "/istqb",
+        "destination": "/istqb.html"
+      },
+      {
         "source": "/performance",
         "destination": "/performance.html"
       },
