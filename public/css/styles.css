@@ -427,8 +427,6 @@ input[type="text"] {
   display: none;
 }
 
-
-
 .test-h4 {
   display: flex;
   align-content: center;
@@ -439,6 +437,47 @@ input[type="text"] {
 .test-h4 i {
   color: var(--button_hover);
   margin-right: 20px;
+}
+
+/*ISTQB section*/
+.defintion-error-layout {
+  width: 100%;
+  display: flex;
+  gap: 16px;
+}
+
+.defintions {
+  flex-grow: 1;
+  text-align: center;
+  margin-top: 2%;
+}
+
+.defintions button {
+  background-color: var(--title);
+  font-family: var(--h1);
+  font-size: 1em;
+  color: var(--paragraph);
+  border-radius: 50%;
+  border: none;
+  padding: 16px;
+  width: 50%;
+}
+.definions p{
+  font-family: var(--descript);
+  color: var(--paragraph);
+  font-size: 0.5em;
+}
+div.definitions-details{
+  margin-top: 2%;
+}
+
+div.definitions-details p{
+  margin: 0;
+}
+
+.info-div.first h5 {
+  margin-top: 2%;
+  font-family: var(--h1);
 }
 
 /*RESPONSIVE*/
