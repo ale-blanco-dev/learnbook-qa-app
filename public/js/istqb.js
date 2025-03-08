@@ -1,8 +1,9 @@
 document.addEventListener("DOMContentLoaded", function () {
     const correctAnswers = {
-        question1: "JavaScript",
-        question2: ["HTML", "CSS", "JavaScript"], 
-        question3: ["Postman"]
+        question1: "c",
+        question2: ["a", "e"], 
+        question3: "d",
+        question4: "c"
     };
 
     document.querySelectorAll("input[type='radio'], input[type='checkbox']").forEach(input => {
