@@ -480,6 +480,93 @@ div.definitions-details p{
   font-family: var(--h1);
 }
 
+/*ISTQB section*/
+
+
+.info-div.form-first {
+  width: 100%;
+  margin: 20px auto;
+  background-color: #f5f5f5;
+  padding: 20px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  max-width: 900px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+fieldset {
+  border: none;
+  padding: 10px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.05);
+  flex: 1 1 calc(50% - 10px);
+  min-width: 300px;
+}
+
+legend {
+  font-weight: bold;
+  color: var(--title);
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+label {
+  margin-bottom: 1px;
+  line-height: 1px;
+  font-size: 15px;
+  color: var(--botones);
+  font-family: var(--descript);
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  cursor: pointer;
+  transition: background 0.2s ease-in-out;
+  border-radius: 5px;
+}
+
+input[type="radio"],
+input[type="checkbox"] {
+  margin-right: 10px;
+  accent-color: var(--fondo);
+}
+.info-div.form-first label:hover{
+  background: #e7b6f1;
+}
+.info-div.form-first label:hover.correct{
+  background: #b6f1b8;
+}
+.info-div.form-first label:hover.incorrect{
+  background: #f1b6b6;
+}
+
+
+input[type="radio"]:checked+label,
+input[type="checkbox"]:checked+label {
+  background: #d1e7ff;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  color: white;
+  background: #007bff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.3s ease-in-out;
+}
+
+button:hover {
+  background: #0056b3;
+}
+
 /*RESPONSIVE*/
 .menu-toggle {
   display: none;

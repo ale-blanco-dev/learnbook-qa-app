@@ -49,51 +49,49 @@
             </div>
         </div>
     </header>
-    <style>
-        
 
-    </style>
-
-    <div class="info-div first">
-        <h2>Fundamentos de las pruebas</h2>
-        <ul>
-            <li><strong><code>Verificar:</code></strong> Verificar sobre los requisitos especificados.</li>
-            <li><strong><code>Validar:</code></strong> Comprobar si el sistema cumple con las necesidades de los
-                usuarios.</li>
-        </ul>
-        <section class="defintion-error-layout">
-            <div class="defintions">
-                <button>Error</button>
-                <div class="definitions-details">
-                    <p>Equivocación</p>
-                    <p>Error humano</p>
-                </div>
-            </div>
-            <div class="defintions">
-                <button>Defecto</button>
-                <div class="definitions-details">
-                    <p>Causa</p>
-                    <p>Problema en el código</p>
-                </div>
-            </div>
-            <div class="defintions">
-                <button>Fallo</button>
-                <div class="definitions-details">
-                    <p>Efecto</p>
-                    <p>Comportamiento inesperado</p>
-                </div>
-            </div>
-        </section>
-        <h5>Principios de las pruebas</h5>
-        <ul>
-            <li>Las pruebas muestran la presencia de defectos</li>
-            <li>La exhaustividad de las pruebas es imposible</li>
-            <li>La prueba temprana</li>
-            <li>La agrupación de defectos</li>
-            <li>La paradoja del pesticida</li>
-            <li>La prueba es dependiente del contexto</li>
-            <li>La ausencia de errores es una falacia</li>
-        </ul>
+    <div class="info-div form-first">
+        <fieldset>
+            <legend>1. ¿Cuál es tu lenguaje de programación favorito?</legend>
+            <label><input type="radio" name="question1" value="JavaScript"> JavaScript</label>
+            <label><input type="radio" name="question1" value="Python"> Python</label>
+            <label><input type="radio" name="question1" value="Java"> Java</label>
+        </fieldset>
+        <fieldset>
+            <legend>2. ¿Qué tecnologías has usado?</legend>
+            <label><input type="checkbox" name="question2" value="HTML"> HTML</label>
+            <label><input type="checkbox" name="question2" value="CSS"> CSS</label>
+            <label><input type="checkbox" name="question2" value="JavaScript"> JavaScript</label>
+            <label><input type="checkbox" name="question2" value="React"> React</label>
+        </fieldset>
+        <fieldset>
+            <legend>3. ¿Qué herramientas de pruebas de API has usado?</legend>
+            <label><input type="checkbox" name="question3" value="K6"> K6</label>
+            <label><input type="checkbox" name="question3" value="JMeter"> JMeter</label>
+            <label><input type="checkbox" name="question3" value="Postman"> Postman</label>
+            <label><input type="checkbox" name="question3" value="Insomnia"> Insomnia</label>
+        </fieldset>
+        <fieldset>
+            <legend>3. ¿Qué herramientas de pruebas de API has usado?</legend>
+            <label><input type="checkbox" name="question3" value="K6"> K6</label>
+            <label><input type="checkbox" name="question3" value="JMeter"> JMeter</label>
+            <label><input type="checkbox" name="question3" value="Postman"> Postman</label>
+            <label><input type="checkbox" name="question3" value="Insomnia"> Insomnia</label>
+        </fieldset>
+        <fieldset>
+            <legend>3. ¿Qué herramientas de pruebas de API has usado?</legend>
+            <label><input type="checkbox" name="question3" value="K6"> K6</label>
+            <label><input type="checkbox" name="question3" value="JMeter"> JMeter</label>
+            <label><input type="checkbox" name="question3" value="Postman"> Postman</label>
+            <label><input type="checkbox" name="question3" value="Insomnia"> Insomnia</label>
+        </fieldset>
+        <fieldset>
+            <legend>3. ¿Qué herramientas de pruebas de API has usado?</legend>
+            <label><input type="checkbox" name="question3" value="K6"> K6</label>
+            <label><input type="checkbox" name="question3" value="JMeter"> JMeter</label>
+            <label><input type="checkbox" name="question3" value="Postman"> Postman</label>
+            <label><input type="checkbox" name="question3" value="Insomnia"> Insomnia</label>
+        </fieldset>
     </div>
 
     <div class="info-div">
@@ -115,78 +113,7 @@
     </div>
 
     <div class="info-div closed">
-        <h4 class="test-h4 closed">
-            Pruebas con K6
-            <i class="fa-solid fa-caret-left fa-rotate-270"></i>
-        </h4>
-        <p>Es una herramienta de pruebas de carga de código abierto.</p>
-        <p>Algunos conceptos de opciones para configurar pruebas.</p>
-        <ul>
-            <li><strong>vus:</strong> Simulación de usuarios accediendo al mismo tiempo.</li>
-            <li><strong>duration:</strong> Tiempo de duración de la prueba.</li>
-            <li><strong>iteration:</strong> Número de veces que un usuario ejecuta un escenario.</li>
-        </ul>
-        <pre>
-            <code>
-                export let options = {
-                    vus: 10, 
-                    duration: '30s',
-                    iterations: 20
-                };
-            </code>
-        </pre>
-        <p>Se puede ejecutar acorde a las peticiones.</p>
-        <ul>
-            <li><strong><code>http.get:</code></strong> Obtener datos.</li>
-            <li><strong><code>http.post:</code></strong> Enviar y crear datos.</li>
-            <li><strong><code>http.put:</code></strong> Actualizar datos.</li>
-            <li><strong><code>http.del:</code></strong> Eliminar datos.</li>
-        </ul>
-        <p>Un ejemplo de prueba:</p>
-        <pre>
-            <code>
-                import http from 'k6/http';
-                import { sleep } from 'k6';
 
-                export let options = {
-                    vus: 10,
-                    duration: '30s',
-                    iterations: 20
-                };
-
-                export default function () {
-                    http.get('https://api.ejemplo.com/usuario/ale');
-                    sleep(1);
-                }
-            </code>
-        </pre>
-        <p>Más documentación e información de K6 <a href="https://grafana.com/docs/k6/latest/">aquí</a></p>
-    </div>
-
-    <div class="info-div closed">
-        <h4 class="test-h4 closed">
-            Pruebas con JMeter
-            <i class="fa-solid fa-caret-left fa-rotate-270"></i>
-        </h4>
-        <p>Es una herramienta open-source diseñada que soporta diferentes protocolos.</p>
-        <h5>Ejemplo de configuración rápida:</h5>
-        <ul>
-            <li><strong>Thread Group:</strong> 10 usuarios virtuales.</li>
-            <li><strong>Ramp-Up:</strong> 5 segundos (el tiempo en el que los usuarios se conectan gradualmente).</li>
-            <li><strong>Loop:</strong> 5 iteraciones por usuario.</li>
-        </ul>
-        <h6>Ejemplo de una petición en JMeter:</h6>
-        <pre>
-            <code>
-                Method: GET
-                URL: https://api.ejemplo.com/usuario/ale
-                Headers: Authorization: Auth_Token
-            </code>
-        </pre>
-        <p>Video tutorial gratuito de JMeter <a href="https://youtu.be/M-iAXz8vs48?si=ZBULrZnX1HV5_fxT">aquí</a></p>
-        <p>Curso completo de JMeter <a
-                href="https://www.udemy.com/share/105hAA3@NnczP-qMyaVlUG1y2YEyChsSKeyKRFxwiYBYG_qB3Lng9kkApucaoBIxc7lrZgk2dQ==/">aquí</a>
-        </p>
     </div>
 
     <div class="info-div">
@@ -267,9 +194,8 @@
             </div>
         </div>
     </div>
-
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="/js/api.js"></script>
+    <script src="/js/istqb.js"></script>
 </body>
 
 </html>
