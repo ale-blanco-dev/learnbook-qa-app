@@ -52,7 +52,7 @@
 
     <div class="info-div form-first closed">
         <div class="form-header">
-            <h4>Examen de Certificación ISTQB #1</h4>
+            <h4>Examenes de ISTQB Foundation Level v4.0</h4>
             <i class="fa-solid fa-caret-left fa-rotate-270"></i>
         </div>
         <div class="questions-container">
@@ -98,30 +98,55 @@
                     de alta calidad mediante el diseño temprano de pruebas durante la planificación del
                     lanzamiento</label>
             </fieldset>
+            <fieldset>
+                <legend>5. ¿Cómo se utiliza la gestión de configuración en la automatización de pruebas?</legend>
+                <label><input type="radio" name="question5" value="a">Permite la gestión de datos de prueba y configuraciones del entorno de prueba</label>
+                <label><input type="radio" name="question5" value="b">La configuración del SUT se puede almacenar y eliminar fácilmentes</label>
+                <label><input type="radio" name="question5" value="c">Permite la gestión de derechos de usuario para acceder a la automatización de pruebas</label>
+                <label><input type="radio" name="question5" value="d">Los resultados de la automatización de pruebas se pueden analizar fácilmente</label>
+            </fieldset>
+            <fieldset>
+                <legend>6. ¿Cuáles DOS de las siguientes opciones son los criterios de salida para probar un sistema?</legend>
+                <label><input type="checkbox" name="question6" value="a">Preparación del entorno de pruebas</label>
+                <label><input type="checkbox" name="question6" value="b">La capacidad del tester para iniciar sesión en el objeto de prueba</label>
+                <label><input type="checkbox" name="question6" value="c">Se alcanza la densidad estimada de defectos</label>
+                <label><input type="checkbox" name="question6" value="d">Los requisitos se han traducido al formato dado/cuando/entonces</label>
+                <label><input type="checkbox" name="question6" value="e">Las pruebas de regresión están automatizadas</label>
+            </fieldset>
         </div>
     </div>
 
 
-    <div class="info-div">
-        <h3 style="margin-bottom: 4%;">Herramientas de Pruebas de API:</h3>
-        <div style="display: flex; justify-content: space-evenly; margin-top: 20px;">
+    <div class="info-test-istqb">
+        <div class="form-header">
+            <h4>Examenes de Certificación ISTQB</h4>
+        </div>
+        <div class="types-test-istqb" 0">
             <div class="icon-media-examples">
-                <a href="https://grafana.com/docs/k6/latest/" target="_blank">
-                    <i id="K6" class="fa-solid fa-mountain" style="font-size: 30px;"></i>
-                    <p id="k6">K6</p>
+                <a href="https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/" target="_blank">
+                    <i class="fa-solid fa-book" style="font-size: 30px;"></i>
+                    <p class="title-test-istqb">ISTQB Certified Tester Foundation</p>
                 </a>
             </div>
             <div class="icon-media-examples">
-                <a href="https://jmeter.apache.org/" target="_blank">
-                    <i id="JMeter" class="fa-solid fa-chart-simple" style="font-size: 30px;"></i>
-                    <p id="JMeter">JMeter</p>
+                <a href="https://www.istqb.org/certifications/certified-tester-advanced-level-test-automation-engineering-ctal-tae-v2-0/" target="_blank">
+                    <i class="fa-solid fa-book" style="font-size: 30px;"></i>
+                    <p class="title-test-istqb">ISTQB Test Automation Engineering</p>
+                </a>
+            </div>
+            <div class="icon-media-examples">
+                <a href="https://www.istqb.org/certifications/certified-tester-foundation-level-agile-tester-ctfl-at/" target="_blank">
+                    <i class="fa-solid fa-book" style="font-size: 30px;"></i>
+                    <p class="title-test-istqb">ISTQB Agile Tester Foundation</p>
+                </a>
+            </div>
+            <div class="icon-media-examples">
+                <a href="https://www.istqb.org/certifications/certified-tester-performance-testing-ct-pt/" target="_blank">
+                    <i class="fa-solid fa-book" style="font-size: 30px;"></i>
+                    <p class="title-test-istqb">ISTQB Tester Performance</p>
                 </a>
             </div>
         </div>
-    </div>
-
-    <div class="info-div closed">
-
     </div>
 
     <div class="info-div">
@@ -138,45 +163,6 @@
             <li><a href="https://jmeter.apache.org/usermanual/index.html" target="">Manual de usuario de JMeter</a></li>
             <li><a href="https://medium.com/testvagrant/jmeter-vs-k6-who-makes-a-stronger-case-ee0587e2dd1" target="">
                     JMeter vs K6</a></li>
-        </ul>
-    </div>
-
-    <div class="info-div">
-        <h5>Guía rápida para pruebas de rendimiento: Firebase Functions + K6:</h5>
-        <p>Creación y validación de una función en Firebase con K6</p>
-        <h6>Configurar Firebase Functions</h6>
-        <ul>
-            <li>Instalar Firebase CLI.</li>
-            <code>npm install -g firebase-tools</code>
-            <li>Iniciar sesión en Firebase.</li>
-            <code>firebase login</code>
-            <li>Crear un nuevo proyecto de Firebase <a
-                    href="https://pizzacorn.es/tutorial-crear-un-proyecto-con-firebase">con estas instrucciones</a></li>
-            <li>Empezar Firebase Functions en tu proyecto.</li>
-            <code>firebase init functions</code>
-            <li>Instalar configuración y dependecias necesarias</li>
-        </ul>
-        <h6>Creación de una función en Firebase</h6>
-        <ul>
-            <li>Crear una función en firebase</li>
-            <pre>
-                <code>
-                    const {onRequest} = require("firebase-functions/v2/https");
-                    exports.functionsAle = onRequest((req, res) => {
-                        res.status(200).json({ message: 'Datos guardados correctamente'});
-                    });
-                </code>
-            </pre>
-            <li>Desplegar la función en Firebase</li>
-            <code>firebase deploy --only functions</code>
-            <li>Ten en cuenta la URL de la función</li>
-        </ul>
-        <h6>Creación de una función en Firebase</h6>
-        <ul>
-            <li>Instalar K6</li>
-            <li>Crear el archivo para probar la función creada en firebase</li>
-            <li>Ejecutar archivo de pruebas</li>
-            <code>k6 run test.js</code>
         </ul>
     </div>
 

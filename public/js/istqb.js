@@ -19,7 +19,9 @@ document.addEventListener("DOMContentLoaded", function () {
         question1: "c",
         question2: ["a", "e"], 
         question3: "d",
-        question4: "c"
+        question4: "c",
+        question5: "a",
+        question6: ["c", "e"]
     };
 
     document.querySelectorAll("input[type='radio'], input[type='checkbox']").forEach(input => {
