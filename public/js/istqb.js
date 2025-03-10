@@ -1,3 +1,19 @@
+document.querySelectorAll('.form-header').forEach(title => {
+    console.log("title", title);
+    title.addEventListener('click', function () {
+        console.log("click title");
+        var infoDiv = this.closest('.info-div.form-first');
+        var iconCaret = this.querySelector(".fa-solid.fa-caret-left");
+        if (infoDiv) {
+            infoDiv.classList.toggle('closed');
+            if (iconCaret) {
+                iconCaret.classList.toggle('fa-rotate-270');
+                iconCaret.classList.toggle('fa-rotate-90');
+            }
+        }
+    });
+});
+
 document.addEventListener("DOMContentLoaded", function () {
     const correctAnswers = {
         question1: "c",
