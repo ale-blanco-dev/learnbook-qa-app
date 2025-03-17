@@ -566,10 +566,18 @@ div.definitions-details p {
   display: none;
 }
 
-.info-div.form-first img {
-  width: 100%;
-  margin: 1%;
-  scale: 0.8;
+.question-image {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 20px 0;
+}
+
+.question-image img {
+  max-width: 100%;
+  height: auto;
+  border: 2px solid #ccc;
+  border-radius: 8px;
 }
 
 .form-header {
