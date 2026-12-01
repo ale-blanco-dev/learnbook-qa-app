@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dev Ale Blanco</title>
+    <link rel="icon" href="/images/img-index2/act_pc_80s.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+        integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="/css/styles.css">
+    <script src="https://kit.fontawesome.com/66112f4a82.js" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <div class="center">
+                <ul class="nav col-12 col-lg-auto my-2 justify-content-center my-md-0 text-small" id="nav-doit">
+                    <li>
+                        <a href="/home" class="nav-link text-decoration-none" id="title_dtestguard">
+                            DEV TESTING ALE
+                        </a>
+                        <button class="menu-toggle" id="menuToggleBtn">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/web" class="nav-link text">WEB</a>
+                    </li>
+                    <li id="Titulos-headers" class="menu-productos">
+                        <a href="/api" class="nav-link text">API</a>
+                        <ul id="menu-options" class="nav-link text-decoration-none"></ul>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/mobile" class="nav-link text">MOBILE</a>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/performance" class="nav-link text">RENDIMIENTO</a>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/istqb" class="nav-link text">ISTQB</a>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/ia" class="nav-link text">IA</a>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/data-cicd" class="nav-link text">DATA &amp; CI/CD</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <div class="info-div first">
+        <h2>IA aplicada a QA</h2>
+        <p>
+            La IA no reemplaza el criterio de un QA: lo acelera. Sirve para generar casos de prueba más rápido,
+            revisar código en busca de riesgos, y automatizar trabajo repetitivo como la documentación de bugs.
+            Aquí resumo lo que he ido aprendiendo usando asistentes de IA (como Claude) en flujos reales de QA,
+            incluyendo MCP, el protocolo que les permite usar herramientas externas de forma estructurada.
+        </p>
+    </div>
+
+    <div class="info-div closed">
+        <h4 class="test-h4 closed">
+            ¿Qué es MCP (Model Context Protocol)?
+            <i class="fa-solid fa-caret-left fa-rotate-270"></i>
+        </h4>
+        <p>
+            MCP es un protocolo abierto (creado por Anthropic) que estandariza cómo un asistente de IA se conecta
+            con herramientas y fuentes de datos externas: un navegador, el sistema de archivos, una API, una base
+            de datos, etc. En vez de que cada integración sea un parche distinto, MCP define un contrato común de
+            "servidores" (que exponen herramientas) y "clientes" (el asistente de IA que las usa).
+        </p>
+        <p>Para QA esto importa porque es lo que permite que un asistente de IA deje de ser solo un chat y pase a:</p>
+        <ul>
+            <li>Leer el código real del proyecto antes de sugerir un test.</li>
+            <li>Ejecutar comandos (correr una suite, hacer build, hacer lint) y leer el resultado real.</li>
+            <li>Controlar un navegador de verdad para explorar una app y verificar su comportamiento.</li>
+            <li>Conectarse a herramientas de gestión (tableros, documentos) para publicar hallazgos.</li>
+        </ul>
+        <p>Especificación oficial: <a href="https://modelcontextprotocol.io" target="_blank">modelcontextprotocol.io</a></p>
+    </div>
+
+    <div class="info-div closed">
+        <h4 class="test-h4 closed">
+            Lo que aprendimos construyendo con MCP
+            <i class="fa-solid fa-caret-left fa-rotate-270"></i>
+        </h4>
+        <p>Algunas lecciones prácticas de usar un asistente de IA conectado por MCP en trabajo real de QA/desarrollo:</p>
+        <ul>
+            <li><strong>El contexto importa más que el prompt perfecto.</strong> Un asistente que puede leer el
+                repositorio real (archivos, historial de git, resultados de pruebas) da respuestas mucho más
+                precisas que uno que solo recibe texto copiado y pegado.</li>
+            <li><strong>Verificar, no solo generar.</strong> Pedirle a la IA que genere un caso de prueba es fácil;
+                lo valioso es que además pueda ejecutarlo y mostrar el resultado real, no una suposición.</li>
+            <li><strong>Dar permisos explícitos por herramienta.</strong> MCP separa qué puede leer de qué puede
+                escribir o ejecutar — igual que en QA conviene separar ambientes de solo lectura de los que
+                modifican datos.</li>
+            <li><strong>Documentar la intención, no solo el resultado.</strong> Los mejores flujos dejan rastro de
+                "por qué" se tomó una decisión (qué riesgo se mitigó, qué caso se cubrió), no solo el código final.
+            </li>
+        </ul>
+        <h6>Ejemplo simplificado de una llamada a una herramienta MCP:</h6>
+        <pre>
+            <code>
+                // Un cliente MCP pidiendo ejecutar la suite de pruebas
+                // y leer el resultado antes de sugerir un fix.
+                tool: "run_tests"
+                input: { "suite": "regression", "tag": "@smoke" }
+
+                // El servidor MCP ejecuta el comando real y responde
+                // con el resultado estructurado, no con una suposición.
+                output: { "passed": 42, "failed": 1, "failingTest": "login_invalid_password" }
+            </code>
+        </pre>
+    </div>
+
+    <div class="info-div closed">
+        <h4 class="test-h4 closed">
+            Evaluación de agentes de IA: cuando el sistema bajo prueba no da siempre la misma respuesta
+            <i class="fa-solid fa-caret-left fa-rotate-270"></i>
+        </h4>
+        <p>
+            Cuando el "sistema bajo prueba" es un agente de IA, el reto cambia: la misma entrada puede dar
+            respuestas distintas cada vez (salida no determinista), y "correcto" ya no es una igualdad exacta de
+            texto. Esto es lo que he aplicado en proyectos reales para evaluar agentes de forma consistente:
+        </p>
+        <ul>
+            <li><strong>Criterios de aceptación en JSON:</strong> en vez de comparar texto libre, se define de
+                antemano qué campos y condiciones debe cumplir la respuesta (estructura, valores esperados,
+                reglas de negocio) y se valida contra eso. Un fallo de formato es un bug de contrato, no de
+                calidad de respuesta.</li>
+            <li><strong>Detección de alucinaciones:</strong> comparar la respuesta del agente contra el contexto o
+                la fuente de datos real que tenía disponible, para detectar afirmaciones que no se sostienen en
+                esa información.</li>
+            <li><strong>Auditorías internas repetidas:</strong> correr el mismo conjunto de casos varias veces (y
+                en distintos momentos) para ver si el agente es consistente, y dar pie a que se auto-corrija
+                cuando detecta que su propia respuesta no cumple el criterio.</li>
+            <li><strong>Separar "generó una respuesta" de "la respuesta es correcta":</strong> que el agente
+                responda no es suficiente evidencia; la evaluación automatizada es la que decide si pasa o falla.
+            </li>
+        </ul>
+        <h6>Ejemplo simplificado de un criterio de aceptación en JSON:</h6>
+        <pre>
+            <code>
+                {
+                  "caso": "clasificar_ticket_soporte",
+                  "entrada": "No me llega el código de verificación",
+                  "criterios_aceptacion": {
+                    "categoria_esperada": "autenticacion",
+                    "campos_requeridos": ["categoria", "prioridad", "resumen"],
+                    "debe_citar_contexto": true
+                  }
+                }
+            </code>
+        </pre>
+    </div>
+
+    <div class="info-div closed">
+        <h4 class="test-h4 closed">
+            Agentes de IA y context engineering
+            <i class="fa-solid fa-caret-left fa-rotate-270"></i>
+        </h4>
+        <p>
+            Un agente de IA no es solo "un prompt más largo": es un sistema que decide qué herramienta usar, en
+            qué orden, y qué hacer con el resultado. Algunos conceptos que marcan la diferencia al construir
+            herramientas de QA sobre agentes:
+        </p>
+        <ul>
+            <li><strong>Context engineering:</strong> decidir qué información se le da al modelo (y en qué orden)
+                importa más que pulir la redacción del prompt. Darle el código real, el historial relevante o el
+                resultado de un comando suele dar mejores resultados que una instrucción muy elaborada pero sin
+                contexto.</li>
+            <li><strong>Salidas estructuradas (structured outputs):</strong> pedirle al modelo que responda en un
+                formato fijo (JSON con campos definidos) en vez de texto libre, para que el resto del sistema
+                pueda consumir la respuesta sin parsearla "a ojo".</li>
+            <li><strong>Enrutamiento por habilidad (skill-based routing):</strong> en sistemas con varios
+                agentes o herramientas especializadas, decidir cuál debe atender cada tarea según lo que mejor
+                sabe hacer, en vez de que un solo agente intente resolver todo.</li>
+            <li><strong>Sistemas multi-agente:</strong> dividir un flujo complejo en agentes más pequeños con una
+                responsabilidad clara cada uno (por ejemplo, uno que clasifica, otro que valida, otro que
+                reporta) suele ser más fácil de probar que un solo agente monolítico.</li>
+        </ul>
+    </div>
+
+    <div class="info-div closed">
+        <h4 class="test-h4 closed">
+            IA para generación y revisión de casos de prueba
+            <i class="fa-solid fa-caret-left fa-rotate-270"></i>
+        </h4>
+        <p>Usos concretos que me han funcionado en el día a día:</p>
+        <ul>
+            <li>Convertir una historia de usuario en escenarios Gherkin de punto de partida (que luego reviso y
+                ajusto, nunca los dejo sin revisión).</li>
+            <li>Pedirle a la IA que revise un diff de código y señale escenarios de prueba que probablemente
+                faltan, en vez de escribir los tests por mí.</li>
+            <li>Dictar por voz un bug o un caso de prueba mientras lo reproduzco, y que la IA lo estructure
+                (tipo, pasos, resultado esperado) en vez de escribirlo manualmente después.</li>
+            <li>Usar un asistente de IA como "segundo par de ojos" antes de dar una suite por lista, señalando
+                aserciones débiles o datos de prueba poco realistas.</li>
+        </ul>
+        <p>La regla que sigo: la IA propone, la persona QA decide. Todo lo que genera pasa por revisión antes de
+            convertirse en una prueba real.</p>
+    </div>
+
+    <div class="info-div">
+        <div>
+            <h4>Sources:</h4>
+            <ul>
+                <li><a href="https://modelcontextprotocol.io" target="_blank">Model Context Protocol — Especificación oficial</a></li>
+                <li><a href="https://www.anthropic.com/news/model-context-protocol" target="_blank">Anthropic — Anuncio de MCP</a></li>
+                <li><a href="https://docs.claude.com/" target="_blank">Documentación de Claude</a></li>
+                <li><a href="https://platform.openai.com/docs/guides/structured-outputs" target="_blank">OpenAI — Structured Outputs</a></li>
+                <li><a href="https://cucumber.io/docs/gherkin/" target="_blank">Gherkin — Documentación oficial</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="info-div">
+        <div style="display: flex; justify-content: space-evenly; margin-top: 20px;">
+            <div>
+                <a href="https://github.com/ale-blanco-dev" target="_blank">
+                    <i class="fab fa-github" style="font-size: 30px;"></i>
+                    <p>GitHub</p>
+                </a>
+            </div>
+            <div>
+                <a href="https://www.linkedin.com/in/alejandro-blanco-sanchez" target="_blank">
+                    <i class="fab fa-linkedin" style="font-size: 30px;"></i>
+                    <p>LinkedIn</p>
+                </a>
+            </div>
+            <div>
+                <a href="https://portafolio-alejandro-blanco.web.app/" target="_blank">
+                    <i class="fas fa-id-badge" style="font-size: 30px;"></i>
+                    <p>Portafolio</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/api.js"></script>
+</body>
+
+</html>

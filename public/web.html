@@ -61,10 +61,19 @@
                         </ul>
                     </li>
                     <li id="Titulos-headers">
+                        <a href="/mobile" class="nav-link text">MOBILE</a>
+                    </li>
+                    <li id="Titulos-headers">
                         <a href="/performance" class="nav-link text">RENDIMIENTO</a>
                     </li>
                     <li id="Titulos-headers">
                         <a href="/istqb" class="nav-link text">ISTQB</a>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/ia" class="nav-link text">IA</a>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/data-cicd" class="nav-link text">DATA &amp; CI/CD</a>
                     </li>
                 </ul>
             </div>
@@ -118,11 +127,52 @@
                 específica.</li>
             <li><code>actor.attemptsTo(PerformOn.eachMatching(".checks", WebElementFacade::click));</code> - Realizar
                 acciones en una colección de elementos.</li>
-            <li><code>dina.attemptsTo(SetCheckbox.of(Target_id).toTrue());</code> - O tambien trabaja con diferentes
+            <li><code>actor.attemptsTo(SetCheckbox.of(Target_id).toTrue());</code> - O tambien trabaja con diferentes
                 checkboxes.</li>
-            <li><code>dina.attemptsTo(SelectFromOptions.byVisibleText("Pruebas 1").from(Target_id));</code> - Selección
+            <li><code>actor.attemptsTo(SelectFromOptions.byVisibleText("Pruebas 1").from(Target_id));</code> - Selección
                 el valor de una lista desplegable.</li>
         </ul>
+    </div>
+
+    <div class="info-div closed">
+        <h4 class="test-h4 closed">
+            Playwright (TypeScript)
+            <i class="fa-solid fa-caret-left fa-rotate-270"></i>
+        </h4>
+        <p>
+            Playwright es mi herramienta principal hoy en día para automatización web: corre sobre Chromium,
+            Firefox y WebKit con una sola API, y maneja de forma nativa esperas automáticas (auto-waiting), así
+            que no hay que estar agregando <code>sleep()</code> ni reintentos manuales para elementos que tardan
+            en aparecer.
+        </p>
+        <ul>
+            <li><code>page.getByRole('button', { name: 'Enviar' })</code> - Localizadores por rol/accesibilidad,
+                más estables que depender de clases CSS que cambian seguido.</li>
+            <li><code>page.getByTestId('login-form')</code> - Localizador por <code>data-testid</code>, el más
+                confiable cuando el equipo de desarrollo lo agrega a propósito para pruebas.</li>
+            <li><code>expect(locator).toBeVisible()</code> - Aserciones que ya esperan automáticamente a que la
+                condición se cumpla, en vez de fallar de inmediato si el elemento aún no cargó.</li>
+            <li><code>test.step('...', async () =&gt; { ... })</code> - Agrupa acciones relacionadas para que el
+                reporte muestre pasos claros, no solo una lista plana de aserciones.</li>
+        </ul>
+        <h6>Ejemplo simplificado de un test en TypeScript:</h6>
+        <pre>
+            <code>
+                import { test, expect } from '@playwright/test';
+
+                test('login con credenciales válidas', async ({ page }) => {
+                    await page.goto('/login');
+                    await page.getByLabel('Correo').fill('usuario@test.com');
+                    await page.getByLabel('Contraseña').fill('p4sw00rd123');
+                    await page.getByRole('button', { name: 'Ingresar' }).click();
+
+                    await expect(page.getByText('Bienvenido')).toBeVisible();
+                });
+            </code>
+        </pre>
+        <p>Playwright también trae su propio test runner (sin necesitar Cucumber/Gherkin), con reportes HTML y
+            trazas (trace viewer) que permiten revisar paso a paso qué pasó en una corrida que falló, incluyendo
+            capturas y la consola del navegador en ese momento.</p>
     </div>
 
     <div class="info-div">
@@ -134,6 +184,7 @@
                 </li>
                 <li><a href="https://www.selenium.dev/documentation/" target="Selenium">Selenium - Documentación
                         Oficial</a></li>
+                <li><a href="https://playwright.dev/" target="Playwright">Playwright - Documentación Oficial</a></li>
             </ul>
         </div>
     </div>
@@ -229,16 +280,16 @@
                 </a>
             </div>
             <div>
-                <a href="https://instagram.com/tu_usuario" target="_blank">
-                    <i class="fab fa-instagram" style="font-size: 30px;"></i>
-                    <p>Instagram</p>
+                <a href="https://www.linkedin.com/in/alejandro-blanco-sanchez" target="_blank">
+                    <i class="fab fa-linkedin" style="font-size: 30px;"></i>
+                    <p>LinkedIn</p>
                 </a>
             </div>
 
             <div>
-                <a href="https://twitter.com/tu_usuario" target="_blank">
-                    <i class="fab fa-twitter" style="font-size: 30px;"></i>
-                    <p>Twitter</p>
+                <a href="https://portafolio-alejandro-blanco.web.app/" target="_blank">
+                    <i class="fas fa-id-badge" style="font-size: 30px;"></i>
+                    <p>Portafolio</p>
                 </a>
             </div>
         </div>

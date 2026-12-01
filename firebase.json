@@ -23,6 +23,18 @@
         "destination": "/istqb.html"
       },
       {
+        "source": "/ia",
+        "destination": "/ia.html"
+      },
+      {
+        "source": "/mobile",
+        "destination": "/mobile.html"
+      },
+      {
+        "source": "/data-cicd",
+        "destination": "/data-cicd.html"
+      },
+      {
         "source": "/performance",
         "destination": "/performance.html"
       },

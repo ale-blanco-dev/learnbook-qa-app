@@ -37,10 +37,19 @@
                         <ul id="menu-options" class="nav-link text-decoration-none"></ul>
                     </li>
                     <li id="Titulos-headers">
+                        <a href="/mobile" class="nav-link text">MOBILE</a>
+                    </li>
+                    <li id="Titulos-headers">
                         <a href="/performance" class="nav-link text">RENDIMIENTO</a>
                     </li>
                     <li id="Titulos-headers">
                         <a href="/istqb" class="nav-link text">ISTQB</a>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/ia" class="nav-link text">IA</a>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/data-cicd" class="nav-link text">DATA &amp; CI/CD</a>
                     </li>
                 </ul>
             </div>
@@ -66,7 +75,7 @@
     </div>
 
     <div class="info-div">
-        <h3 style="margin-bottom: 4%;">Herramientas de Pruebas de API:</h3>
+        <h3 style="margin-bottom: 4%;">Herramientas de Pruebas de Rendimiento:</h3>
         <div style="display: flex; justify-content: space-evenly; margin-top: 20px;">
             <div class="icon-media-examples">
                 <a href="https://grafana.com/docs/k6/latest/" target="_blank">
@@ -158,20 +167,50 @@
         </p>
     </div>
 
+    <div class="info-div closed">
+        <h4 class="test-h4 closed">
+            Observabilidad: Grafana, New Relic y CloudWatch
+            <i class="fa-solid fa-caret-left fa-rotate-270"></i>
+        </h4>
+        <p>
+            Correr una prueba de carga y obtener un número de TPS no dice todo. La observabilidad es lo que
+            permite entender <em>por qué</em> el sistema se comportó así, viendo métricas reales de la plataforma
+            mientras corre la prueba (y también cuando algo falla en producción, no solo en pruebas).
+        </p>
+        <ul>
+            <li><strong>Grafana:</strong> dashboards para visualizar métricas en tiempo real (latencia, tasa de
+                error, uso de CPU/memoria) durante una prueba de carga, y para investigar incidentes después del
+                hecho correlacionando varias métricas en la misma línea de tiempo.</li>
+            <li><strong>New Relic:</strong> monitoreo de aplicación (APM) que permite rastrear una transacción de
+                punta a punta y encontrar en qué paso exacto se originó una falla o una lentitud, incluyendo
+                trazas de errores nativos en apps móviles.</li>
+            <li><strong>AWS CloudWatch:</strong> métricas y logs de la infraestructura en AWS — útil para
+                confirmar si un problema de rendimiento viene de la aplicación o de un recurso de infraestructura
+                (CPU, memoria, conexiones de base de datos) llegando a su límite.</li>
+        </ul>
+        <p>En pruebas de rendimiento reales he validado plataformas a hasta 150 TPS y 100,000 transacciones por
+            hora, siempre cruzando el resultado de la herramienta de carga con lo que mostraban estas
+            plataformas de observabilidad — un TPS "bueno" en el reporte de la herramienta no sirve de mucho si
+            la base de datos ya estaba saturada del lado del servidor.</p>
+    </div>
+
     <div class="info-div">
         <h4>Sources:</h4>
         <ul>
-            <li><a href="https://grafana.com/docs/k6/latest/" target="Postman">Documentación de K6</a></li>
-            <li><a href="https://github.com/grafana/k6/tree/master/examples" target="Insomnia">
+            <li><a href="https://grafana.com/docs/k6/latest/" target="_blank">Documentación de K6</a></li>
+            <li><a href="https://github.com/grafana/k6/tree/master/examples" target="_blank">
                     Ejemplos de codigo del repositorio de K6</a></li>
-            <li><a href="https://www.selenium.dev/documentation/" target="RestAssured">
-                    Blog de pruebas de rendimiento con K6
+            <li><a href="https://k6.io/blog/" target="_blank">
+                    Blog oficial de K6
                 </a></li>
-            <li><a href="https://jmeter.apache.org/usermanual/best-practices.html/" target="">
+            <li><a href="https://jmeter.apache.org/usermanual/best-practices.html/" target="_blank">
                     Mejores practicas de pruebas JMeter</a></li>
-            <li><a href="https://jmeter.apache.org/usermanual/index.html" target="">Manual de usuario de JMeter</a></li>
-            <li><a href="https://medium.com/testvagrant/jmeter-vs-k6-who-makes-a-stronger-case-ee0587e2dd1" target="">
+            <li><a href="https://jmeter.apache.org/usermanual/index.html" target="_blank">Manual de usuario de JMeter</a></li>
+            <li><a href="https://medium.com/testvagrant/jmeter-vs-k6-who-makes-a-stronger-case-ee0587e2dd1" target="_blank">
                     JMeter vs K6</a></li>
+            <li><a href="https://grafana.com/docs/grafana/latest/" target="_blank">Grafana - Documentación Oficial</a></li>
+            <li><a href="https://docs.newrelic.com/" target="_blank">New Relic - Documentación Oficial</a></li>
+            <li><a href="https://docs.aws.amazon.com/cloudwatch/" target="_blank">AWS CloudWatch - Documentación Oficial</a></li>
         </ul>
     </div>
 
@@ -223,15 +262,15 @@
                 </a>
             </div>
             <div>
-                <a href="https://github.com/ale-blanco-dev" target="_blank">
-                    <i class="fab fa-instagram" style="font-size: 30px;"></i>
-                    <p>Instagram</p>
+                <a href="https://www.linkedin.com/in/alejandro-blanco-sanchez" target="_blank">
+                    <i class="fab fa-linkedin" style="font-size: 30px;"></i>
+                    <p>LinkedIn</p>
                 </a>
             </div>
             <div>
-                <a href="https://twitter.com/tu_usuario" target="_blank">
-                    <i class="fab fa-twitter" style="font-size: 30px;"></i>
-                    <p>Twitter</p>
+                <a href="https://portafolio-alejandro-blanco.web.app/" target="_blank">
+                    <i class="fas fa-id-badge" style="font-size: 30px;"></i>
+                    <p>Portafolio</p>
                 </a>
             </div>
         </div>

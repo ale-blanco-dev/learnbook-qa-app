@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dev Ale Blanco</title>
+    <link rel="icon" href="/images/img-index2/act_pc_80s.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+        integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="/css/styles.css">
+    <script src="https://kit.fontawesome.com/66112f4a82.js" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <div class="center">
+                <ul class="nav col-12 col-lg-auto my-2 justify-content-center my-md-0 text-small" id="nav-doit">
+                    <li>
+                        <a href="/home" class="nav-link text-decoration-none" id="title_dtestguard">
+                            DEV TESTING ALE
+                        </a>
+                        <button class="menu-toggle" id="menuToggleBtn">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/web" class="nav-link text">WEB</a>
+                    </li>
+                    <li id="Titulos-headers" class="menu-productos">
+                        <a href="/api" class="nav-link text">API</a>
+                        <ul id="menu-options" class="nav-link text-decoration-none"></ul>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/mobile" class="nav-link text">MOBILE</a>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/performance" class="nav-link text">RENDIMIENTO</a>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/istqb" class="nav-link text">ISTQB</a>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/ia" class="nav-link text">IA</a>
+                    </li>
+                    <li id="Titulos-headers">
+                        <a href="/data-cicd" class="nav-link text">DATA &amp; CI/CD</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <div class="info-div first">
+        <h2>Datos de prueba, ETL y CI/CD</h2>
+        <p>
+            Automatizar pruebas que pasan no sirve de mucho si los datos de entrada no son confiables, o si nadie
+            las ejecuta después de cada cambio. Esta sección junta dos piezas que sostienen cualquier framework de
+            automatización: la calidad de los datos de prueba y la integración continua que los ejecuta.
+        </p>
+    </div>
+
+    <div class="info-div closed">
+        <h4 class="test-h4 closed">
+            Validación de datos y ETL
+            <i class="fa-solid fa-caret-left fa-rotate-270"></i>
+        </h4>
+        <p>
+            Validar un ETL (Extract, Transform, Load) significa confirmar que los datos llegaron completos, sin
+            duplicados y correctamente transformados entre el origen y el destino — no solo que el proceso
+            "corrió sin error".
+        </p>
+        <ul>
+            <li><strong>Conteo y reconciliación:</strong> comparar el número de registros (y, idealmente, sumas de
+                control) entre origen y destino.</li>
+            <li><strong>Reglas de transformación:</strong> verificar que los campos calculados/mapeados siguen la
+                regla de negocio esperada, no solo que existen.</li>
+            <li><strong>Integridad referencial:</strong> que las llaves foráneas sigan apuntando a registros
+                válidos después de la carga.</li>
+            <li><strong>Datos de prueba reutilizables:</strong> scripts que restauran un estado conocido de datos
+                antes de cada corrida, en vez de depender de datos "que ya estaban ahí" (frágil y no repetible).
+            </li>
+        </ul>
+        <h6>Ejemplo de validación simple en SQL:</h6>
+        <pre>
+            <code>
+                -- Verifica que el conteo migrado coincide con el origen
+                SELECT (SELECT COUNT(*) FROM origen.pedidos) AS total_origen,
+                       (SELECT COUNT(*) FROM destino.pedidos) AS total_destino;
+            </code>
+        </pre>
+        <p>Motores de datos comunes en estas validaciones: SQL relacional, Oracle, MongoDB y Firestore
+            (documentales) — la lógica de reconciliación es la misma, cambia solo la forma de consultar cada uno.</p>
+    </div>
+
+    <div class="info-div closed">
+        <h4 class="test-h4 closed">
+            CI/CD para pruebas automatizadas
+            <i class="fa-solid fa-caret-left fa-rotate-270"></i>
+        </h4>
+        <p>
+            Una suite de automatización que vive solo en la laptop de quien la escribió no protege a nadie más.
+            El objetivo de CI/CD aplicado a QA es que la suite corra sola, en cada cambio, y bloquee el release si
+            algo crítico falla.
+        </p>
+        <ul>
+            <li><strong>Trigger en pull request:</strong> correr la suite de regresión automáticamente al abrir o
+                actualizar un PR, antes de aprobar el merge.</li>
+            <li><strong>Reportes como salida del pipeline:</strong> publicar el reporte (pass/fail, tiempos,
+                evidencia) como artefacto de la corrida, no solo como texto en consola.</li>
+            <li><strong>Gates de calidad:</strong> definir qué falla bloquea el pipeline (ej. un smoke test) y qué
+                solo genera una alerta (ej. un test flaky conocido).</li>
+        </ul>
+        <h6>Ejemplo simplificado de pipeline (sintaxis estilo Azure DevOps/GitHub Actions):</h6>
+        <pre>
+            <code>
+                on: [pull_request]
+                jobs:
+                  regression:
+                    runs-on: ubuntu-latest
+                    steps:
+                      - uses: actions/checkout@v4
+                      - run: npm ci
+                      - run: npm run test:regression
+                      - uses: actions/upload-artifact@v4
+                        with:
+                          name: test-report
+                          path: reports/
+            </code>
+        </pre>
+        <p>Herramientas comunes: Azure DevOps, GitHub Actions y Jenkins para orquestar; Docker para entornos
+            reproducibles; Git como base de todo el flujo.</p>
+    </div>
+
+    <div class="info-div closed">
+        <h4 class="test-h4 closed">
+            Gestión de pruebas y trazabilidad
+            <i class="fa-solid fa-caret-left fa-rotate-270"></i>
+        </h4>
+        <p>
+            La automatización dice si algo falló; las herramientas de gestión dicen por qué importa y quién debe
+            saberlo. Documentar bien un caso o un defecto es lo que permite medir cobertura real y dar
+            trazabilidad a un equipo o a auditoría.
+        </p>
+        <ul>
+            <li><strong>Jira / Confluence (Atlassian):</strong> seguimiento de historias, defectos y documentación
+                técnica versionada junto al trabajo.</li>
+            <li><strong>TestRail:</strong> gestión de casos de prueba y planes de ejecución, con métricas de
+                cobertura por release.</li>
+            <li><strong>Monday.com:</strong> tableros de trabajo más ligeros, útiles cuando el equipo necesita
+                visibilidad rápida sin la estructura completa de un gestor de pruebas dedicado.</li>
+        </ul>
+        <p>Una buena práctica, sea cual sea la herramienta: el defecto debe incluir pasos para reproducir,
+            resultado esperado vs. real, severidad y evidencia (captura, log o video) — eso reduce idas y vueltas
+            con desarrollo.</p>
+    </div>
+
+    <div class="info-div">
+        <div>
+            <h4>Sources:</h4>
+            <ul>
+                <li><a href="https://learn.microsoft.com/azure/devops/pipelines/" target="_blank">Azure DevOps Pipelines — Documentación</a></li>
+                <li><a href="https://docs.github.com/actions" target="_blank">GitHub Actions — Documentación</a></li>
+                <li><a href="https://www.jenkins.io/doc/" target="_blank">Jenkins — Documentación oficial</a></li>
+                <li><a href="https://www.mongodb.com/docs/" target="_blank">MongoDB — Documentación oficial</a></li>
+                <li><a href="https://support.testrail.com/" target="_blank">TestRail — Centro de ayuda</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="info-div">
+        <div style="display: flex; justify-content: space-evenly; margin-top: 20px;">
+            <div>
+                <a href="https://github.com/ale-blanco-dev" target="_blank">
+                    <i class="fab fa-github" style="font-size: 30px;"></i>
+                    <p>GitHub</p>
+                </a>
+            </div>
+            <div>
+                <a href="https://www.linkedin.com/in/alejandro-blanco-sanchez" target="_blank">
+                    <i class="fab fa-linkedin" style="font-size: 30px;"></i>
+                    <p>LinkedIn</p>
+                </a>
+            </div>
+            <div>
+                <a href="https://portafolio-alejandro-blanco.web.app/" target="_blank">
+                    <i class="fas fa-id-badge" style="font-size: 30px;"></i>
+                    <p>Portafolio</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/js/api.js"></script>
+</body>
+
+</html>
