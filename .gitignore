@@ -77,7 +77,7 @@ firestore-debug.log
 
 # imagenes
 functions/images/
-public/images/dist/
+dist/
 .astro/
 test-results/
 playwright-report/
