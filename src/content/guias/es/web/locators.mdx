@@ -1,0 +1,66 @@
+---
+titulo: Locators como contrato con desarrollo
+resumen: Un locator frágil casi nunca se arregla con otro selector más ingenioso. Se arregla acordando qué parte de la interfaz es estable y quién avisa cuando cambia.
+tema: web
+nivel: Mid
+orden: 3
+revisado: 2026-12-25
+---
+
+`div.card > div:nth-child(3) > button` funciona hoy. Mañana alguien agrega un banner, nadie rompió nada y diez tests fallan. El selector dependía de algo que nadie prometió mantener.
+
+## Depender de lo que ya es una promesa
+
+| Locator | Se rompe cuando | Úsalo para |
+| --- | --- | --- |
+| `getByRole` con nombre | Cambia lo que el usuario percibe | Botones, enlaces, campos, diálogos |
+| `getByLabel` | Cambia la etiqueta del campo | Formularios |
+| `getByText` | Cambia el texto | Contenido que el usuario lee |
+| `getByTestId` | Alguien borra el atributo | Elementos sin rol ni texto propio |
+| CSS o XPath por estructura | Cambia el diseño | Casi nunca |
+
+La documentación de Playwright recomienda dar prioridad a los locators por rol y dejar los test ids para cuando el rol o el texto no alcanzan. Hay una razón adicional para empezar por el rol: si `getByRole('button', { name: 'Pagar' })` no lo encuentra, es posible que un lector de pantalla tampoco.
+
+## Identificar por negocio, no por posición
+
+En una tabla, "la tercera fila" depende del orden y de los datos. "La fila de la factura FV-2041" no:
+
+<Ejemplo archivo="locators.ts" />
+
+El `exact: true` evita que `FV-2041` coincida también con `FV-20418`. Es el tipo de fallo que aparece meses después, cuando los datos crecen.
+
+## Acordar el contrato
+
+Los test ids sirven si las dos partes saben qué significan. Un acuerdo que cabe en la guía del repositorio:
+
+- El nombre describe **qué es**, no cómo se ve: `estado-factura`, no `etiqueta-verde`.
+- No llevan posiciones ni ids de base de datos. Para distinguir filas se usa el contenido.
+- Quitar o renombrar uno es un cambio que rompe a alguien, y se revisa como tal.
+- Un componente personalizado sin rol, como un selector hecho con `div`, se corrige en el producto antes que en el test.
+
+La última suele encontrar resistencia. Ayuda llevarla como un defecto de accesibilidad, con el elemento concreto y a quién deja por fuera.
+
+## Los que engañan
+
+**Texto en varios idiomas.** Si la suite corre en español e inglés, los nombres salen de los mismos archivos de traducción que usa la aplicación. Copiarlos en el test garantiza que se desincronicen.
+
+**`.first()` para callar un error.** Cuando el locator encuentra dos elementos, Playwright falla a propósito. Poner `.first()` esconde la pregunta de por qué hay dos.
+
+**Textos con datos variables.** "Tienes 3 mensajes" cambia con el ambiente. Usa una expresión regular o crea el dato en el test.
+
+## Cuándo sí usar CSS o XPath
+
+Cuando no controlas la aplicación: un tercero embebido, un sistema heredado sin equipo que lo mantenga. Concéntralos en un solo archivo y elige el atributo menos dado a cambiar. El costo sigue ahí, pero queda en un lugar conocido.
+
+## Antes de aprobar el cambio
+
+- El locator dice qué elemento es sin mirar la pantalla.
+- No depende del orden ni de clases de estilo.
+- Falla si aparecen dos elementos iguales.
+- Los test ids nuevos están en el código del producto, no inyectados por el test.
+
+## Fuentes
+
+- [Playwright: locators](https://playwright.dev/docs/locators)
+- [Testing Library: prioridad de las consultas](https://testing-library.com/docs/queries/about/#priority)
+- [W3C: roles ARIA](https://www.w3.org/TR/wai-aria-1.2/#role_definitions)

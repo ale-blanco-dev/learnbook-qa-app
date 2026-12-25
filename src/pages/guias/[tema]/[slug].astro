@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Guias from '../../../layouts/Guias.astro';
+import Ejemplo from '../../../components/Ejemplo.astro';
 import Tabla from '../../../components/Tabla.astro';
 import { TEMAS } from '../../../temas';
 import { guiasPublicadas, slugDe, minutosDe, fecha } from '../../../guias';
@@ -20,7 +21,7 @@ const { Content, headings } = await render(g);
       <div><dt>Revisada</dt><dd>{fecha(g.data.revisado)}</dd></div>
       {g.data.lab && <div><dt>Práctica</dt><dd><a href={g.data.lab.ruta}>{g.data.lab.titulo}</a></dd></div>}
     </dl>
-    <div class="prosa"><Content components={{ table: Tabla }} /></div>
+    <div class="prosa"><Content components={{ table: Tabla, Ejemplo }} /></div>
   </article>
 </Guias>
 <style>

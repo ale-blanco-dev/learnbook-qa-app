@@ -1,0 +1,70 @@
+---
+titulo: Métricas de calidad que sirven para decidir
+resumen: Una métrica es útil si alguien haría algo distinto cuando cambia. Con esa prueba caen varias de las que más se reportan.
+tema: estrategia
+nivel: Senior
+orden: 3
+revisado: 2026-12-25
+---
+
+El tablero dice 96 % de casos aprobados y 1.240 tests automatizados. ¿Se puede salir a producción? El tablero no lo responde. Muestra actividad, y la pregunta era por el riesgo.
+
+## La prueba de la decisión
+
+Antes de agregar un número al tablero, completa esta frase: "Si sube de __ , vamos a __". Si no hay con qué llenar el segundo espacio, el número es decoración.
+
+## Las que engañan
+
+| Métrica | Por qué engaña | Qué mirar en su lugar |
+| --- | --- | --- |
+| Cantidad de tests | Sube igual con tests buenos y con copias | Riesgos altos sin cobertura |
+| Porcentaje aprobado | Un 96 % no dice si el 4 % es el pago o un texto | Qué falló y qué impacto tiene |
+| Cobertura de código | Mide lo ejecutado, no lo comprobado | Cobertura baja en código crítico, como alarma y no como meta |
+| Defectos por tester | Premia reportar mucho y partir en pedazos | Defectos que llegaron a producción |
+| Porcentaje automatizado | El denominador lo define uno mismo | Tiempo hasta saber si un cambio rompió algo |
+
+La cobertura merece una aclaración. Un test sin aserciones cubre líneas igual que uno bueno. Sirve para encontrar zonas que nadie toca, y deja de servir el día que se vuelve objetivo.
+
+## Las que sí mueven algo
+
+**Defectos escapados, con su causa.** Cuántos encontró un usuario antes que el equipo, y en qué nivel se habrían podido detectar. Si tres seguidos eran detectables en API, la próxima inversión está decidida.
+
+**Tiempo hasta la señal.** Desde que se sube un cambio hasta que se sabe si es seguro. Cuando pasa de cierto punto, la gente deja de esperar y mezcla sin mirar.
+
+**Rojos falsos.** Qué parte de las corridas rojas no correspondía a un defecto. Es la medida de cuánto le cree el equipo a la suite.
+
+**Tests que pasaron solo al reintentar.** Playwright los cuenta aparte en su reporte JSON, así que se puede seguir por corrida:
+
+<Ejemplo archivo="tasa-flaky.mjs" />
+
+```bash
+npx playwright test --reporter=json > reporte.json
+node tasa-flaky.mjs reporte.json
+```
+
+El número solo no alcanza. Un equipo que lo sigue acuerda de antemano qué hace al pasar el límite, por ejemplo dejar de agregar tests hasta bajar de ahí.
+
+## Lo que pasa cuando la métrica es una meta
+
+Un número que se usa para evaluar personas empieza a mejorar sin que mejore lo que medía. Si se premia la cantidad de defectos, aparecen más reportes pequeños. Si se castigan los escapados, aparecen discusiones sobre si eso contaba como defecto.
+
+Dos formas de reducirlo: reportar siempre en pares que se compensen, como velocidad junto a defectos escapados, y medir el proceso, no a la persona.
+
+## Cuándo no medir
+
+- **En un equipo de tres personas que hablan a diario.** La conversación tiene mejor resolución que el tablero.
+- **Cuando la muestra es mínima.** Pasar de un defecto escapado a dos no es un aumento del 100 %, es ruido.
+- **Cuando nadie revisa el número hace un mes.** Quítalo y mira si alguien pregunta.
+
+## Antes de publicar el tablero
+
+- Cada métrica tiene una acción acordada cuando cambia.
+- Ninguna evalúa a una persona.
+- Se ve la tendencia, no solo el valor de hoy.
+- Quien decide el release puede leerlo sin ayuda.
+
+## Fuentes
+
+- [DORA: métricas de entrega de software](https://dora.dev/guides/dora-metrics-four-keys/)
+- [Martin Fowler: Test Coverage](https://martinfowler.com/bliki/TestCoverage.html)
+- [Playwright: reporteros](https://playwright.dev/docs/test-reporters)

@@ -1,0 +1,10 @@
+---
+import { Code } from 'astro:components';
+interface Props { archivo: string }
+const { archivo } = Astro.props;
+const fuentes = import.meta.glob<string>('../ejemplos/*', { query: '?raw', import: 'default', eager: true });
+const codigo = fuentes[`../ejemplos/${archivo}`];
+if (!codigo) throw new Error(`No existe src/ejemplos/${archivo}`);
+const lang = archivo.split('.').at(-1) as 'ts';
+---
+<Code code={codigo.trim()} lang={lang} theme="github-light-high-contrast" />

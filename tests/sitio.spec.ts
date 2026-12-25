@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const RUTAS = ['/', '/guias', '/guias/web', '/guias/web/tests-flaky', '/labs', '/labs/busqueda', '/404'];
+const RUTAS = ['/', '/guias', '/guias/web', '/guias/web/tests-flaky', '/guias/estrategia/priorizar-por-riesgo', '/guias/estrategia/que-automatizar', '/guias/estrategia/metricas', '/guias/web/arquitectura-de-suites', '/guias/web/locators', '/guias/api/contrato-o-integracion', '/guias/api/casos-negativos', '/guias/api/restassured', '/labs', '/labs/busqueda', '/404'];
 
 for (const ruta of RUTAS) {
   for (const ancho of [375, 768, 1280, 1920]) {
@@ -39,8 +39,8 @@ test('en móvil el índice de guías se abre y navega', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/guias/web/tests-flaky');
   await page.locator('summary', { hasText: 'Índice de guías' }).click();
-  await page.locator('details').getByRole('link', { name: 'Rendimiento' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Rendimiento' })).toBeVisible();
+  await page.locator('details').getByRole('link', { name: 'API', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'API' })).toBeVisible();
 });
 
 test('el lab con defecto muestra la respuesta vieja cuando llega de última', async ({ page }) => {

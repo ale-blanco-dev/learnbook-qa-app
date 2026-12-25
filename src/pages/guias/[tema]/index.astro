@@ -2,7 +2,11 @@
 import Guias from '../../../layouts/Guias.astro';
 import TablaGuias from '../../../components/TablaGuias.astro';
 import { TEMAS, CLAVES } from '../../../temas';
-export const getStaticPaths = () => CLAVES.map((tema) => ({ params: { tema }, props: { tema } }));
+import { guiasPublicadas } from '../../../guias';
+export const getStaticPaths = async () => {
+  const guias = await guiasPublicadas();
+  return CLAVES.filter((c) => guias.some((g) => g.data.tema === c)).map((tema) => ({ params: { tema }, props: { tema } }));
+};
 const { tema } = Astro.props;
 ---
 <Guias titulo={`${TEMAS[tema].nombre} | Alejandro Blanco`} descripcion={TEMAS[tema].resumen}>

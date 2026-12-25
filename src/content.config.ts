@@ -10,6 +10,7 @@ const guias = defineCollection({
     resumen: z.string(),
     tema: z.enum(CLAVES),
     nivel: z.enum(['Mid', 'Senior']),
+    orden: z.number(),
     revisado: z.coerce.date(),
     lang: z.enum(['es', 'en']).default('es'),
     lab: z.object({ titulo: z.string(), ruta: z.string() }).optional(),

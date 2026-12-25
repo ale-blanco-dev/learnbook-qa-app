@@ -1,0 +1,79 @@
+---
+titulo: Priorizar pruebas por riesgo cuando todo parece prioritario
+resumen: Si todos los casos son de prioridad alta, nadie priorizó. Esta es una forma de ordenar el trabajo con señales que ya existen en el repositorio y en producción.
+tema: estrategia
+nivel: Senior
+orden: 1
+revisado: 2026-12-25
+---
+
+Faltan dos días para el release y la lista tiene 140 casos en prioridad alta. Se van a ejecutar los que alcancen, en el orden en que alguien los escribió. Eso también es una decisión sobre riesgo, solo que nadie la tomó a propósito.
+
+## Separar las dos preguntas
+
+El riesgo combina cuánto daño causa una falla y qué tan probable es. Se estiman por separado porque las responde gente distinta y con datos distintos.
+
+| Aspecto | Impacto | Probabilidad |
+| --- | --- | --- |
+| Pregunta | ¿Qué pasa si falla y nadie lo nota en un día? | ¿Qué tan fácil es que esto se haya roto? |
+| Quién sabe | Negocio, soporte, legal | Desarrollo, QA |
+| Señales | Dinero, datos personales, usuarios afectados, si se puede revertir | Cambios recientes, defectos previos, dependencias, código sin tests |
+
+Una opinión mezclada produce "todo es crítico". Dos preguntas separadas producen desacuerdos concretos, y esos sí se pueden resolver.
+
+## Usar señales antes que opiniones
+
+La probabilidad deja rastro en el repositorio. Los archivos que más cambian son buenos candidatos a tener la próxima falla:
+
+```bash
+git log --since="6 months ago" --name-only --pretty=format: -- src \
+  | grep . | sort | uniq -c | sort -rn | head -20
+```
+
+Cruza esa lista con los defectos de los últimos releases. Un módulo que aparece en las dos merece más atención que uno que alguien recuerda como delicado.
+
+El impacto está en otros lugares: volumen de uso por pantalla, tickets de soporte, y la pregunta de si la operación se puede deshacer. Un reporte mal alineado se corrige mañana. Una transferencia duplicada ya salió.
+
+## Convertir el riesgo en profundidad
+
+El resultado útil no es un puntaje, es qué se hace distinto en cada nivel. Un ejemplo para una app de pagos:
+
+| Área | Impacto | Probabilidad | Qué se hace |
+| --- | --- | --- | --- |
+| Confirmar transferencia | Alto | Alta, cambió este sprint | Reglas en API, concurrencia, reintentos, sesión exploratoria y un flujo de interfaz |
+| Inicio de sesión | Alto | Baja, sin cambios en meses | Regresión automática existente |
+| Filtros del historial | Bajo | Alta, se reescribió | Pruebas de componente y revisión corta |
+| Textos de ayuda | Bajo | Baja | Nada en este release, y se deja escrito |
+
+La última fila es la importante. Si ningún área recibe "nada", la priorización no liberó tiempo para las de arriba.
+
+## Escribir lo que queda por fuera
+
+Lo que no se probó es información para quien decide el release. Una nota que se pueda leer en un minuto:
+
+- **Qué quedó sin probar:** pagos con saldo en dos monedas.
+- **Por qué:** el ambiente no tiene cuentas de ese tipo.
+- **Qué podría pasar:** un redondeo distinto al del extracto.
+- **Cómo nos enteraríamos:** alerta de diferencia en la conciliación diaria.
+- **Quién lo aceptó:** nombre y fecha.
+
+Con eso, salir a producción es una decisión compartida. Sin eso, el riesgo aparece por primera vez en el incidente.
+
+## Cuándo no usarlo
+
+- **Cuando una norma define el mínimo.** Si una regulación exige evidencia de ciertos casos, se ejecutan. El riesgo ordena lo que queda después.
+- **Cuando la suite completa tarda diez minutos.** Ejecútala entera. Seleccionar cuesta más que correr.
+- **Cuando no hay con quién discutir el impacto.** Un QA que adivina solo el impacto produce una matriz con aspecto serio y sin respaldo.
+
+## Antes de presentar la matriz
+
+- Impacto y probabilidad los estimaron personas distintas.
+- Cada probabilidad alta tiene una señal detrás, no una sensación.
+- Al menos un área quedó en "no se prueba ahora".
+- Los riesgos aceptados tienen nombre y fecha.
+- Hay una fecha para rehacerla, porque la probabilidad cambia con cada sprint.
+
+## Fuentes
+
+- [ISTQB: syllabus Foundation Level v4.0](https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/), sección de gestión del riesgo
+- [Git: documentación de git log](https://git-scm.com/docs/git-log)

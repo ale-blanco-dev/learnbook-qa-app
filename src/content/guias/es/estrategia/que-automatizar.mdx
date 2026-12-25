@@ -1,0 +1,73 @@
+---
+titulo: Qué automatizar, en qué nivel y qué dejar manual
+resumen: Automatizar es comprar respuestas repetidas. Antes de escribir el test conviene saber cuántas veces se va a hacer la pregunta y cuál es el lugar más barato para responderla.
+tema: estrategia
+nivel: Mid
+orden: 2
+revisado: 2026-12-25
+---
+
+"Automatizar el 80 % de los casos" es una meta fácil de reportar y mala para decidir. Trata igual al caso que se ejecuta en cada commit y al que se ejecuta una vez al año, y no dice nada del costo de mantenerlos.
+
+## Hacer la cuenta
+
+Un test automatizado se paga cuando el tiempo que ahorra supera lo que cuesta construirlo y mantenerlo:
+
+```text
+meses para recuperar = construcción / (ahorro mensual - mantenimiento mensual)
+```
+
+Dos casos con los mismos números de partida: 8 horas para construirlo, 30 minutos cada ejecución manual y 30 minutos de mantenimiento al mes.
+
+| Concepto | 12 ejecuciones al mes | 1 ejecución al mes |
+| --- | --- | --- |
+| Ahorro mensual | 6 h | 0,5 h |
+| Menos mantenimiento | 5,5 h | 0 h |
+| Se recupera en | mes y medio | nunca |
+
+La cuenta deja por fuera algo valioso: saber en diez minutos que un cambio rompió algo. Si el test protege un flujo crítico, puede valer la pena aunque no ahorre horas. Lo que conviene es decirlo así y no disfrazarlo de ahorro.
+
+## Elegir el nivel más bajo que vea la falla
+
+La pregunta útil es qué tan abajo se puede detectar el mismo problema.
+
+| Si la falla que te preocupa es | Pruébala en | Porque |
+| --- | --- | --- |
+| Un cálculo o una regla de negocio | Unidad | Cubres todos los límites en milisegundos |
+| Permisos, validaciones, códigos de error | API | La interfaz esconde la mitad de los casos |
+| Dos servicios que dejaron de entenderse | Contrato | No necesitas los dos desplegados |
+| Un componente que no refleja su estado | Componente | Evitas armar todo el flujo |
+| Que las piezas juntas completan la tarea | Interfaz, de punta a punta | Es lo único que lo demuestra |
+
+Diez combinaciones de descuento probadas por la interfaz son diez inicios de sesión para comprobar una multiplicación. Prueba la regla abajo con todas sus combinaciones y deja arriba un recorrido que confirme que está conectada.
+
+## Lo que conviene dejar manual
+
+- **Lo que todavía cambia cada semana.** El test se reescribe más de lo que se ejecuta.
+- **Lo que se juzga mirando.** Si un mensaje de error se entiende lo decide una persona.
+- **Lo que nadie sabe cómo debería funcionar.** Explora primero. Automatizar una duda la congela.
+- **Lo que se ejecuta una vez.** Una migración se verifica con un script que después se borra.
+
+Exploración y automatización se alimentan: la sesión manual encuentra el caso interesante y la automatización evita volver a mirarlo a mano.
+
+## Cuándo borrar un test
+
+Una suite que solo crece termina ignorada. Un test es candidato a salir si ocurre alguna de estas:
+
+- Otro test de un nivel más bajo ya detecta la misma falla.
+- Lleva un año sin fallar por un defecto real y sí ha fallado por mantenimiento.
+- Nadie puede explicar qué riesgo cubre.
+
+Bórralo en un cambio aparte y con el motivo en el mensaje. Si alguien lo extraña, está en el historial.
+
+## Antes de escribir el test
+
+- Puedo decir en una frase qué defecto detectaría.
+- Está en el nivel más bajo donde ese defecto se ve.
+- Sé cada cuánto se ejecutará y quién mirará el resultado.
+- Lo vi fallar al menos una vez, rompiendo a propósito lo que protege.
+
+## Fuentes
+
+- [Martin Fowler: The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html)
+- [Playwright: buenas prácticas](https://playwright.dev/docs/best-practices)

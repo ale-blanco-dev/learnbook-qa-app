@@ -8,5 +8,4 @@ export const es = {
   ],
   indice: 'Índice de guías',
   enEstaPagina: 'En esta página',
-  enRedaccion: 'En redacción',
 };

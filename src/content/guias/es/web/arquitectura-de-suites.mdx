@@ -1,0 +1,68 @@
+---
+titulo: Fixtures, Page Objects o Screenplay
+resumen: Las tres organizan una suite y resuelven problemas distintos. La elección depende de qué te está costando más, si preparar datos, seguir los cambios de pantalla o expresar tareas de varios actores.
+tema: web
+nivel: Senior
+orden: 2
+revisado: 2026-12-25
+---
+
+Una suite de 30 tests aguanta casi cualquier organización. Con 300, cada cambio de pantalla toca veinte archivos y la preparación de datos vive copiada en los `beforeEach`. El patrón se elige por el dolor que tienes, no por el que recomienda el framework.
+
+## Qué resuelve cada uno
+
+| Patrón | Resuelve | Cuesta |
+| --- | --- | --- |
+| Page Object | Que un cambio de interfaz se arregle en un solo lugar | Clases que crecen hasta tener todo |
+| Fixture | Que preparar y limpiar no se copie en cada test | Un salto más para entender de dónde sale un dato |
+| Screenplay | Expresar tareas reutilizables de actores con distintas capacidades | Más piezas y una curva de entrada para el equipo |
+
+No compiten. Una suite de Playwright suele quedar bien con fixtures que entregan Page Objects ya preparados. Screenplay rinde cuando la misma tarea se ejecuta por distintos medios, como web, API y mobile, o cuando el equipo ya trabaja con Serenity.
+
+## Una combinación que escala
+
+El test pide lo que necesita y recibe un carrito con productos, sin saber cómo se creó:
+
+<Ejemplo archivo="fixtures.ts" />
+
+Tres decisiones en ese código:
+
+1. **Los datos se crean por API.** Lo que se prueba es quitar un producto. Agregarlos por la interfaz sumaría segundos y otra razón para fallar.
+2. **La limpieza va después de `use`.** Se ejecuta aunque el test falle, así que el siguiente no hereda basura.
+3. **La aserción está en el test.** El Page Object expone `total` y el test decide cuánto debe valer. Al leerlo se sabe qué comprueba sin abrir otro archivo.
+
+## Señales de que el patrón se torció
+
+**El Page Object gigante.** Si tiene 60 métodos, no describe una página. Pártelo por componentes: el encabezado, la tabla y el diálogo suelen repetirse en varias pantallas.
+
+**Métodos que esconden aserciones.** `verificarTodo()` hace que el reporte diga que falló sin decir qué.
+
+**Una capa que solo repite.** Si `clickEnGuardar()` contiene una línea que hace clic en guardar y se usa una vez, el test quedaba más claro sin ella.
+
+**Herencia profunda.** `BasePage`, `BaseFormPage`, `BaseCheckoutPage`. Componer objetos pequeños se entiende mejor y se cambia con menos miedo.
+
+## Cómo migrar una suite existente
+
+Reescribir todo detiene al equipo durante semanas y deja dos suites a medias. Funciona mejor por goteo:
+
+1. Escribe la forma nueva para un solo flujo y revísala con el equipo.
+2. Todo test nuevo usa esa forma.
+3. Cuando un test viejo se rompe por un cambio de interfaz, se migra en ese momento.
+4. Lo que nunca se rompe, no se toca.
+
+## Cuándo no usar ninguno
+
+Una suite de humo con cinco tests puede vivir en un solo archivo con locators directos. La abstracción se gana el lugar cuando algo se repite por tercera vez, no antes.
+
+## Antes de aprobar el cambio
+
+- El test se entiende sin abrir otros archivos.
+- Ningún test depende de que otro haya corrido antes.
+- La limpieza se ejecuta aunque el test falle.
+- Los Page Objects no deciden si algo está bien o mal.
+
+## Fuentes
+
+- [Playwright: fixtures](https://playwright.dev/docs/test-fixtures)
+- [Playwright: Page Object Models](https://playwright.dev/docs/pom)
+- [Serenity BDD: Screenplay](https://serenity-bdd.github.io/docs/screenplay/screenplay_fundamentals)
