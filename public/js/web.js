@@ -13,7 +13,7 @@ document.getElementById('menuToggleBtn').addEventListener('click', function () {
         titulosHeaders[i].style.display = (displayValue === 'none' || displayValue === '') ? 'block' : 'none';
     }
     var header = document.querySelector('header');
-    header.style.height = (header.style.height === '60px' || header.style.height === '') ? '370px' : '60px';
+    header.style.height = (header.style.height === '60px' || header.style.height === '') ? '460px' : '60px';
     var infoDivFirst = document.querySelector('.info-div.first');
     infoDivFirst.classList.toggle('active');
 });

@@ -15,10 +15,11 @@ document.getElementById('menuToggleBtn').addEventListener('click', function () {
       titulosHeaders[i].style.display = (displayValue === 'none' || displayValue === '') ? 'block' : 'none';
   }
   var header = document.querySelector('header');
-  header.style.height = (header.style.height === '60px' || header.style.height === '') ? '370px' : '60px';
-  var homeContainer = document.querySelector('.home-container');
-  homeContainer.style.marginTop = (homeContainer.style.marginTop === '20px' || homeContainer.style.marginTop === '') ? '350px' : '20px';
-
+  header.style.height = (header.style.height === '60px' || header.style.height === '') ? '460px' : '60px';
+  var inConstruction = document.querySelector('.in-construction');
+  if (inConstruction) {
+    inConstruction.classList.toggle('active');
+  }
 });
 
 var typed = new Typed("#typed-text", {

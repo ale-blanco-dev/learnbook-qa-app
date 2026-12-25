@@ -1,3 +1,18 @@
+document.getElementById('menuToggleBtn').addEventListener('click', function () {
+    var titulosHeaders = document.querySelectorAll('#nav-doit #Titulos-headers');
+
+    for (var i = 0; i < titulosHeaders.length; i++) {
+        var displayValue = titulosHeaders[i].style.display;
+        titulosHeaders[i].style.display = (displayValue === 'none' || displayValue === '') ? 'block' : 'none';
+    }
+    var header = document.querySelector('header');
+    header.style.height = (header.style.height === '60px' || header.style.height === '') ? '460px' : '60px';
+    var firstInfoDiv = document.querySelector('.info-div.form-first');
+    if (firstInfoDiv) {
+        firstInfoDiv.classList.toggle('menu-open');
+    }
+});
+
 document.querySelectorAll('.form-header').forEach(title => {
     console.log("title", title);
     title.addEventListener('click', function () {
