@@ -1,0 +1,60 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const RUTAS = ['/', '/guias', '/guias/web', '/guias/web/tests-flaky', '/labs', '/labs/busqueda', '/404'];
+
+for (const ruta of RUTAS) {
+  for (const ancho of [375, 768, 1280, 1920]) {
+    test(`${ruta} a ${ancho}px`, async ({ page }) => {
+      const errores: string[] = [];
+      page.on('console', (m) => m.type() === 'error' && !(ruta === '/404' && m.text().includes('404')) && errores.push(m.text()));
+      page.on('pageerror', (e) => errores.push(e.message));
+      page.on('response', (r) => r.status() >= 400 && ruta !== '/404' && errores.push(`${r.status()} ${r.url()}`));
+
+      await page.setViewportSize({ width: ancho, height: 900 });
+      await page.goto(ruta);
+      await expect(page.locator('h1')).toHaveCount(1);
+      await page.evaluate(() => document.fonts.ready);
+      const desborde = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(desborde).toBe(0);
+
+      const axe = await new AxeBuilder({ page }).analyze();
+      expect(axe.violations.map((v) => `${v.id}: ${v.nodes[0].target}`)).toEqual([]);
+      expect(errores).toEqual([]);
+      await page.screenshot({ path: `test-results/capturas/${ruta.replaceAll('/', '_')}-${ancho}.png`, fullPage: true });
+    });
+  }
+}
+
+test('los enlaces internos existen', async ({ page, request }) => {
+  const hallados = new Set<string>();
+  for (const ruta of RUTAS) {
+    await page.goto(ruta);
+    for (const h of await page.locator('a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) hallados.add(h);
+  }
+  for (const h of hallados) expect((await request.get(h)).status(), h).toBe(200);
+});
+
+test('en móvil el índice de guías se abre y navega', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/guias/web/tests-flaky');
+  await page.locator('summary', { hasText: 'Índice de guías' }).click();
+  await page.locator('details').getByRole('link', { name: 'Rendimiento' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Rendimiento' })).toBeVisible();
+});
+
+test('el lab con defecto muestra la respuesta vieja cuando llega de última', async ({ page }) => {
+  let soltar = () => {};
+  const espera = new Promise<void>((ok) => (soltar = ok));
+  await page.route('**/lab-data/clientes.json?*', async (route) => {
+    const q = new URL(route.request().url()).searchParams.get('q');
+    if (q === 'an') await espera;
+    await route.fulfill({ json: { demoraMs: [0, 0], clientes: [{ id: '1', nombre: q === 'an' ? 'Ana' : 'Luis', ciudad: '-' }] } });
+  });
+  await page.goto('/labs/busqueda');
+  await page.getByRole('searchbox').fill('an');
+  await page.getByRole('searchbox').fill('lu');
+  await expect(page.getByTestId('fila-cliente')).toContainText(['Luis']);
+  soltar();
+  await expect(page.getByTestId('fila-cliente')).toContainText(['Ana']);
+});

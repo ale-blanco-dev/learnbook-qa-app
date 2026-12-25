@@ -1,0 +1,47 @@
+---
+import Base from './Base.astro';
+import Indice from '../components/Indice.astro';
+import { es as t } from '../i18n/es';
+interface Props { titulo: string; descripcion: string; secciones?: { slug: string; text: string; depth: number }[] }
+const { titulo, descripcion, secciones = [] } = Astro.props;
+const h2 = secciones.filter((s) => s.depth === 2);
+---
+<Base titulo={titulo} descripcion={descripcion}>
+  <div class="envoltura rejilla">
+    <div class="lateral"><Indice /></div>
+    <details class="plegado"><summary>{t.indice}</summary><Indice /></details>
+    <main id="contenido"><slot /></main>
+    {h2.length > 0 && (
+      <div class="toc">
+        <nav aria-label={t.enEstaPagina}>
+          <p>{t.enEstaPagina}</p>
+          <ul>{h2.map((s) => <li><a href={`#${s.slug}`}>{s.text}</a></li>)}</ul>
+        </nav>
+      </div>
+    )}
+  </div>
+</Base>
+<style>
+  .rejilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 3.5rem; padding-top: 1.25rem; }
+  main { min-width: 0; padding-top: 1.75rem; }
+  .lateral, .toc { display: none; }
+  .plegado { border-bottom: 1px solid var(--linea); padding-bottom: 0.9rem; }
+  .plegado summary { cursor: pointer; font-weight: 650; padding-block: 0.4rem; }
+  .plegado[open] summary { margin-bottom: 1rem; }
+  .toc { font-size: 0.92rem; line-height: 1.4; }
+  .toc p { font-weight: 700; }
+  .toc ul { list-style: none; margin: 0.35rem 0 0; padding: 0; }
+  .toc a { display: block; padding: 0.28rem 0; color: var(--tinta-2); text-decoration: none; }
+  .toc a:hover { color: var(--tinta); text-decoration: underline; }
+  @media (min-width: 60rem) {
+    .rejilla { grid-template-columns: 15rem minmax(0, 1fr); padding-top: 2.5rem; }
+    .plegado { display: none; }
+    .lateral { display: block; }
+    main { padding-top: 0; }
+  }
+  @media (min-width: 78rem) {
+    .rejilla:has(.toc) { grid-template-columns: 15rem minmax(0, 1fr) 12rem; }
+    .toc { display: block; }
+    .toc nav { position: sticky; top: 2rem; }
+  }
+</style>

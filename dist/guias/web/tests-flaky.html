@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="es" data-astro-cid-hkbrpulz><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Diagnosticar un test flaky antes de reintentarlo | Alejandro Blanco</title><meta name="description" content="Un reintento que pasa pone el pipeline en verde y deja el defecto donde estaba. Esta es la secuencia para encontrar la causa, medir la frecuencia y decidir qué hacer con el test."><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/_astro/Base.CplAHoaU.css"><style>nav[data-astro-cid-wp2f3duq]{font-size:.92rem;line-height:1.4}div[data-astro-cid-wp2f3duq]+div[data-astro-cid-wp2f3duq]{margin-top:1.35rem}.tema[data-astro-cid-wp2f3duq]{color:var(--tinta);font-weight:700;text-decoration:none}.tema[data-astro-cid-wp2f3duq]:hover{text-decoration:underline}ul[data-astro-cid-wp2f3duq]{margin:.35rem 0 0;padding:0;list-style:none}li[data-astro-cid-wp2f3duq] a[data-astro-cid-wp2f3duq],.prevista[data-astro-cid-wp2f3duq]{padding:.28rem 0;display:block}li[data-astro-cid-wp2f3duq] a[data-astro-cid-wp2f3duq]{color:var(--tinta);text-decoration:none}li[data-astro-cid-wp2f3duq] a[data-astro-cid-wp2f3duq]:hover{text-decoration:underline}[data-astro-cid-wp2f3duq][aria-current]{font-weight:700;text-decoration:underline 2px}.prevista[data-astro-cid-wp2f3duq]{color:var(--tinta-2)}.rejilla[data-astro-cid-fn4qr3sh]{grid-template-columns:minmax(0,1fr);gap:0 3.5rem;padding-top:1.25rem;display:grid}main[data-astro-cid-fn4qr3sh]{min-width:0;padding-top:1.75rem}.lateral[data-astro-cid-fn4qr3sh],.toc[data-astro-cid-fn4qr3sh]{display:none}.plegado[data-astro-cid-fn4qr3sh]{border-bottom:1px solid var(--linea);padding-bottom:.9rem}.plegado[data-astro-cid-fn4qr3sh] summary[data-astro-cid-fn4qr3sh]{cursor:pointer;padding-block:.4rem;font-weight:650}.plegado[data-astro-cid-fn4qr3sh][open] summary[data-astro-cid-fn4qr3sh]{margin-bottom:1rem}.toc[data-astro-cid-fn4qr3sh]{font-size:.92rem;line-height:1.4}.toc[data-astro-cid-fn4qr3sh] p[data-astro-cid-fn4qr3sh]{font-weight:700}.toc[data-astro-cid-fn4qr3sh] ul[data-astro-cid-fn4qr3sh]{margin:.35rem 0 0;padding:0;list-style:none}.toc[data-astro-cid-fn4qr3sh] a[data-astro-cid-fn4qr3sh]{color:var(--tinta-2);padding:.28rem 0;text-decoration:none;display:block}.toc[data-astro-cid-fn4qr3sh] a[data-astro-cid-fn4qr3sh]:hover{color:var(--tinta);text-decoration:underline}@media (width>=60rem){.rejilla[data-astro-cid-fn4qr3sh]{grid-template-columns:15rem minmax(0,1fr);padding-top:2.5rem}.plegado[data-astro-cid-fn4qr3sh]{display:none}.lateral[data-astro-cid-fn4qr3sh]{display:block}main[data-astro-cid-fn4qr3sh]{padding-top:0}}@media (width>=78rem){.rejilla[data-astro-cid-fn4qr3sh]:has(.toc){grid-template-columns:15rem minmax(0,1fr) 12rem}.toc[data-astro-cid-fn4qr3sh]{display:block}.toc[data-astro-cid-fn4qr3sh] nav[data-astro-cid-fn4qr3sh]{position:sticky;top:2rem}}
+h1[data-astro-cid-sr2c3nyc]{max-width:46rem}.resumen[data-astro-cid-sr2c3nyc]{max-width:43rem;margin-top:1.1rem;font-size:1.25rem;line-height:1.5}dl[data-astro-cid-sr2c3nyc]{border-block:1px solid var(--linea);border-top:2px solid var(--linea-fuerte);flex-wrap:wrap;gap:.75rem 2.25rem;max-width:43rem;margin:2rem 0 2.5rem;padding-block:.9rem;font-size:.95rem;line-height:1.4;display:flex}dt[data-astro-cid-sr2c3nyc]{color:var(--tinta-2)}dd[data-astro-cid-sr2c3nyc]{margin:0;font-weight:600}
+</style></head><body data-astro-cid-hkbrpulz><a class="saltar" href="#contenido" data-astro-cid-hkbrpulz>Saltar al contenido</a><header data-astro-cid-hkbrpulz><div class="envoltura" data-astro-cid-hkbrpulz><a class="marca" href="/" data-astro-cid-hkbrpulz><strong data-astro-cid-hkbrpulz>Alejandro Blanco</strong> <span data-astro-cid-hkbrpulz>Ingeniería de calidad</span></a><nav aria-label="Principal" data-astro-cid-hkbrpulz><a href="/guias" aria-current="true" data-astro-cid-hkbrpulz>Guías</a><a href="/labs" data-astro-cid-hkbrpulz>Labs</a></nav></div></header><div class="envoltura rejilla" data-astro-cid-fn4qr3sh><div class="lateral" data-astro-cid-fn4qr3sh><nav aria-label="Índice de guías" data-astro-cid-wp2f3duq><div data-astro-cid-wp2f3duq><a class="tema" href="/guias/estrategia" data-astro-cid-wp2f3duq>Estrategia</a><ul data-astro-cid-wp2f3duq><li class="prevista" data-astro-cid-wp2f3duq>Priorizar por riesgo</li><li class="prevista" data-astro-cid-wp2f3duq>Qué automatizar y qué no</li><li class="prevista" data-astro-cid-wp2f3duq>Métricas que sirven y las que engañan</li></ul></div><div data-astro-cid-wp2f3duq><a class="tema" href="/guias/web" data-astro-cid-wp2f3duq>Web</a><ul data-astro-cid-wp2f3duq><li data-astro-cid-wp2f3duq><a href="/guias/web/tests-flaky" aria-current="page" data-astro-cid-wp2f3duq>Diagnosticar un test flaky antes de reintentarlo</a></li><li class="prevista" data-astro-cid-wp2f3duq>Fixtures, Page Objects y Screenplay</li><li class="prevista" data-astro-cid-wp2f3duq>Locators y contratos de testabilidad</li></ul></div><div data-astro-cid-wp2f3duq><a class="tema" href="/guias/api" data-astro-cid-wp2f3duq>API</a><ul data-astro-cid-wp2f3duq><li class="prevista" data-astro-cid-wp2f3duq>Pruebas de contrato o de integración</li><li class="prevista" data-astro-cid-wp2f3duq>Casos negativos, idempotencia y autorización</li><li class="prevista" data-astro-cid-wp2f3duq>RestAssured con modelos y schema</li></ul></div><div data-astro-cid-wp2f3duq><a class="tema" href="/guias/mobile" data-astro-cid-wp2f3duq>Mobile</a><ul data-astro-cid-wp2f3duq><li class="prevista" data-astro-cid-wp2f3duq>Matriz de dispositivos por riesgo</li><li class="prevista" data-astro-cid-wp2f3duq>Appium estable: esperas, contextos y permisos</li></ul></div><div data-astro-cid-wp2f3duq><a class="tema" href="/guias/rendimiento" data-astro-cid-wp2f3duq>Rendimiento</a><ul data-astro-cid-wp2f3duq><li class="prevista" data-astro-cid-wp2f3duq>De un requisito a un SLO con thresholds</li><li class="prevista" data-astro-cid-wp2f3duq>Modelos de carga abiertos y cerrados</li><li class="prevista" data-astro-cid-wp2f3duq>Percentiles y saturación</li></ul></div><div data-astro-cid-wp2f3duq><a class="tema" href="/guias/datos" data-astro-cid-wp2f3duq>Datos y CI/CD</a><ul data-astro-cid-wp2f3duq><li class="prevista" data-astro-cid-wp2f3duq>Reconciliar un ETL más allá del COUNT</li><li class="prevista" data-astro-cid-wp2f3duq>Gates, sharding y cuarentena</li><li class="prevista" data-astro-cid-wp2f3duq>Datos de prueba aislados</li></ul></div><div data-astro-cid-wp2f3duq><a class="tema" href="/guias/ia" data-astro-cid-wp2f3duq>IA en QA</a><ul data-astro-cid-wp2f3duq><li class="prevista" data-astro-cid-wp2f3duq>Evaluar salidas no deterministas</li><li class="prevista" data-astro-cid-wp2f3duq>Agentes con gates deterministas</li><li class="prevista" data-astro-cid-wp2f3duq>Diseñar un servidor MCP para testing</li></ul></div></nav></div><details class="plegado" data-astro-cid-fn4qr3sh><summary data-astro-cid-fn4qr3sh>Índice de guías</summary><nav aria-label="Índice de guías" data-astro-cid-wp2f3duq><div data-astro-cid-wp2f3duq><a class="tema" href="/guias/estrategia" data-astro-cid-wp2f3duq>Estrategia</a><ul data-astro-cid-wp2f3duq><li class="prevista" data-astro-cid-wp2f3duq>Priorizar por riesgo</li><li class="prevista" data-astro-cid-wp2f3duq>Qué automatizar y qué no</li><li class="prevista" data-astro-cid-wp2f3duq>Métricas que sirven y las que engañan</li></ul></div><div data-astro-cid-wp2f3duq><a class="tema" href="/guias/web" data-astro-cid-wp2f3duq>Web</a><ul data-astro-cid-wp2f3duq><li data-astro-cid-wp2f3duq><a href="/guias/web/tests-flaky" aria-current="page" data-astro-cid-wp2f3duq>Diagnosticar un test flaky antes de reintentarlo</a></li><li class="prevista" data-astro-cid-wp2f3duq>Fixtures, Page Objects y Screenplay</li><li class="prevista" data-astro-cid-wp2f3duq>Locators y contratos de testabilidad</li></ul></div><div data-astro-cid-wp2f3duq><a class="tema" href="/guias/api" data-astro-cid-wp2f3duq>API</a><ul data-astro-cid-wp2f3duq><li class="prevista" data-astro-cid-wp2f3duq>Pruebas de contrato o de integración</li><li class="prevista" data-astro-cid-wp2f3duq>Casos negativos, idempotencia y autorización</li><li class="prevista" data-astro-cid-wp2f3duq>RestAssured con modelos y schema</li></ul></div><div data-astro-cid-wp2f3duq><a class="tema" href="/guias/mobile" data-astro-cid-wp2f3duq>Mobile</a><ul data-astro-cid-wp2f3duq><li class="prevista" data-astro-cid-wp2f3duq>Matriz de dispositivos por riesgo</li><li class="prevista" data-astro-cid-wp2f3duq>Appium estable: esperas, contextos y permisos</li></ul></div><div data-astro-cid-wp2f3duq><a class="tema" href="/guias/rendimiento" data-astro-cid-wp2f3duq>Rendimiento</a><ul data-astro-cid-wp2f3duq><li class="prevista" data-astro-cid-wp2f3duq>De un requisito a un SLO con thresholds</li><li class="prevista" data-astro-cid-wp2f3duq>Modelos de carga abiertos y cerrados</li><li class="prevista" data-astro-cid-wp2f3duq>Percentiles y saturación</li></ul></div><div data-astro-cid-wp2f3duq><a class="tema" href="/guias/datos" data-astro-cid-wp2f3duq>Datos y CI/CD</a><ul data-astro-cid-wp2f3duq><li class="prevista" data-astro-cid-wp2f3duq>Reconciliar un ETL más allá del COUNT</li><li class="prevista" data-astro-cid-wp2f3duq>Gates, sharding y cuarentena</li><li class="prevista" data-astro-cid-wp2f3duq>Datos de prueba aislados</li></ul></div><div data-astro-cid-wp2f3duq><a class="tema" href="/guias/ia" data-astro-cid-wp2f3duq>IA en QA</a><ul data-astro-cid-wp2f3duq><li class="prevista" data-astro-cid-wp2f3duq>Evaluar salidas no deterministas</li><li class="prevista" data-astro-cid-wp2f3duq>Agentes con gates deterministas</li><li class="prevista" data-astro-cid-wp2f3duq>Diseñar un servidor MCP para testing</li></ul></div></nav></details><main id="contenido" data-astro-cid-fn4qr3sh><article data-astro-cid-sr2c3nyc><h1 data-astro-cid-sr2c3nyc>Diagnosticar un test flaky antes de reintentarlo</h1><p class="resumen" data-astro-cid-sr2c3nyc>Un reintento que pasa pone el pipeline en verde y deja el defecto donde estaba. Esta es la secuencia para encontrar la causa, medir la frecuencia y decidir qué hacer con el test.</p><dl data-astro-cid-sr2c3nyc><div data-astro-cid-sr2c3nyc><dt data-astro-cid-sr2c3nyc>Tema</dt><dd data-astro-cid-sr2c3nyc><a href="/guias/web" data-astro-cid-sr2c3nyc>Web</a></dd></div><div data-astro-cid-sr2c3nyc><dt data-astro-cid-sr2c3nyc>Nivel</dt><dd data-astro-cid-sr2c3nyc>Senior</dd></div><div data-astro-cid-sr2c3nyc><dt data-astro-cid-sr2c3nyc>Lectura</dt><dd data-astro-cid-sr2c3nyc>6 min</dd></div><div data-astro-cid-sr2c3nyc><dt data-astro-cid-sr2c3nyc>Revisada</dt><dd data-astro-cid-sr2c3nyc>25 de dic de 2026</dd></div><div data-astro-cid-sr2c3nyc><dt data-astro-cid-sr2c3nyc>Práctica</dt><dd data-astro-cid-sr2c3nyc><a href="/labs/busqueda" data-astro-cid-sr2c3nyc>Búsqueda con respuestas desordenadas</a></dd></div></dl><div class="prosa" data-astro-cid-sr2c3nyc><p>Un test falla en la noche, alguien vuelve a lanzar el pipeline, pasa y el cambio sale. La pregunta que quedó sin responder es si el inestable era el test o el producto. Una condición de carrera en la aplicación se ve igual que una espera mal escrita: falla a veces.</p>
+<h2 id="por-qué-un-porcentaje-pequeño-importa">Por qué un porcentaje pequeño importa</h2>
+<p>La inestabilidad se acumula. Si cada test falla sin motivo una fracción <code>p</code> de las veces y los fallos son independientes, la probabilidad de que una corrida completa tenga al menos un rojo falso es <code>1 - (1 - p)^n</code>.</p>
+<div class="tabla" tabindex="0"><table>
+<thead>
+<tr>
+<th>Tests en la suite</th>
+<th>Falla el 0,1 %</th>
+<th>Falla el 0,5 %</th>
+<th>Falla el 1 %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100</td>
+<td>10 %</td>
+<td>39 %</td>
+<td>63 %</td>
+</tr>
+<tr>
+<td>500</td>
+<td>39 %</td>
+<td>92 %</td>
+<td>99 %</td>
+</tr>
+<tr>
+<td>1.000</td>
+<td>63 %</td>
+<td>99 %</td>
+<td>casi siempre</td>
+</tr>
+</tbody>
+</table></div>
+<p>Con 500 tests que fallan apenas una vez de cada mil, cuatro de cada diez corridas salen rojas sin que nadie haya roto nada. En ese punto el equipo aprende a ignorar el rojo, y la suite deja de cumplir su función aunque siga corriendo.</p>
+<h2 id="reproducirlo-con-un-número">Reproducirlo con un número</h2>
+<p>Antes de cambiar una línea, mide. <code>--repeat-each</code> ejecuta cada test varias veces y <code>--retries=0</code> evita que un reintento esconda el resultado:</p>
+<pre class="astro-code github-light-high-contrast" style="background-color:#ffffff;color:#010409;overflow-x:auto" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#702C00">npx</span><span style="color:#032563"> playwright</span><span style="color:#032563"> test</span><span style="color:#032563"> checkout.spec.ts</span><span style="color:#023B95"> --repeat-each=60</span><span style="color:#A0111F"> \</span></span>
+<span class="line"><span style="color:#023B95">  --retries=0</span><span style="color:#023B95"> --trace=retain-on-failure</span></span></code></pre>
+<p>El 60 tiene una razón. Si un test falla el 5 % de las veces, 20 repeticiones salen todas verdes en más de un tercio de los intentos (<code>0,95^20 ≈ 36 %</code>). Para tener un 95 % de probabilidad de ver al menos un fallo se necesitan unas <code>3 / p</code> repeticiones: 60 para un 5 %, 300 para un 1 %.</p>
+<p>El mismo número sirve para cerrar el caso. Si corregiste algo que fallaba el 5 % de las veces y lo verificaste con diez corridas, todavía no sabes si lo corregiste.</p>
+<h2 id="aislar-la-causa">Aislar la causa</h2>
+<p>Cambia una sola variable por corrida y mira si la frecuencia se mueve.</p>
+<div class="tabla" tabindex="0"><table>
+<thead>
+<tr>
+<th>El fallo desaparece al</th>
+<th>Lo que indica</th>
+<th>Mira primero</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Usar <code>--workers=1</code></td>
+<td>Los tests se estorban</td>
+<td>Usuarios, registros o archivos compartidos</td>
+</tr>
+<tr>
+<td>Ejecutar solo ese test</td>
+<td>Depende del orden</td>
+<td>Estado que otro test deja o necesita</td>
+</tr>
+<tr>
+<td>Correrlo en tu equipo y no en CI</td>
+<td>Depende de recursos</td>
+<td>CPU, resolución, zona horaria, idioma</td>
+</tr>
+<tr>
+<td>Responder la API desde el test</td>
+<td>Depende del backend</td>
+<td>Datos cambiantes, latencia, límites de peticiones</td>
+</tr>
+<tr>
+<td>Fijar el reloj</td>
+<td>Depende de la fecha</td>
+<td>Cambio de día, fin de mes, expiraciones</td>
+</tr>
+</tbody>
+</table></div>
+<p>Si nada mueve la frecuencia, queda la hipótesis incómoda: el test está encontrando una carrera real en el producto. Abre la traza de una corrida fallida junto a una exitosa y compara el orden de las respuestas de red con el orden de los cambios en pantalla.</p>
+<h2 id="las-tres-causas-que-más-se-disfrazan">Las tres causas que más se disfrazan</h2>
+<h3 id="la-aserción-que-no-espera">La aserción que no espera</h3>
+<pre class="astro-code github-light-high-contrast" style="background-color:#ffffff;color:#010409;overflow-x:auto" tabindex="0" data-language="ts"><code><span class="line"><span style="color:#59636E">// Lee el estado una sola vez, en ese instante</span></span>
+<span class="line"><span style="color:#512598">expect</span><span style="color:#010409">(</span><span style="color:#A0111F">await</span><span style="color:#010409"> page.</span><span style="color:#512598">getByText</span><span style="color:#010409">(</span><span style="color:#032563">&#39;Pago aprobado&#39;</span><span style="color:#010409">).</span><span style="color:#512598">isVisible</span><span style="color:#010409">()).</span><span style="color:#512598">toBe</span><span style="color:#010409">(</span><span style="color:#023B95">true</span><span style="color:#010409">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#59636E">// Reintenta hasta que se cumpla o se agote el tiempo</span></span>
+<span class="line"><span style="color:#A0111F">await</span><span style="color:#512598"> expect</span><span style="color:#010409">(page.</span><span style="color:#512598">getByText</span><span style="color:#010409">(</span><span style="color:#032563">&#39;Pago aprobado&#39;</span><span style="color:#010409">)).</span><span style="color:#512598">toBeVisible</span><span style="color:#010409">();</span></span></code></pre>
+<p>Las dos líneas se parecen y la primera pasa casi siempre en un equipo rápido. Por eso sobrevive a la revisión de código.</p>
+<h3 id="la-espera-por-tiempo">La espera por tiempo</h3>
+<pre class="astro-code github-light-high-contrast" style="background-color:#ffffff;color:#010409;overflow-x:auto" tabindex="0" data-language="ts"><code><span class="line"><span style="color:#59636E">// Apuesta a que dos segundos alcanzan</span></span>
+<span class="line"><span style="color:#A0111F">await</span><span style="color:#010409"> page.</span><span style="color:#512598">waitForTimeout</span><span style="color:#010409">(</span><span style="color:#023B95">2000</span><span style="color:#010409">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#59636E">// Espera la señal que indica que terminó</span></span>
+<span class="line"><span style="color:#A0111F">await</span><span style="color:#512598"> expect</span><span style="color:#010409">(page.</span><span style="color:#512598">getByRole</span><span style="color:#010409">(</span><span style="color:#032563">&#39;region&#39;</span><span style="color:#010409">, { name: </span><span style="color:#032563">&#39;Resultados&#39;</span><span style="color:#010409"> }))</span></span>
+<span class="line"><span style="color:#010409">  .</span><span style="color:#512598">toHaveAttribute</span><span style="color:#010409">(</span><span style="color:#032563">&#39;aria-busy&#39;</span><span style="color:#010409">, </span><span style="color:#032563">&#39;false&#39;</span><span style="color:#010409">);</span></span></code></pre>
+<p>Una pausa fija es lenta cuando sobra e inestable cuando falta. Si la aplicación no expone ninguna señal de que terminó, pídela. Un <code>aria-busy</code> correcto también le sirve a quien usa lector de pantalla, así que es una mejora del producto y se puede defender como tal.</p>
+<h3 id="el-defecto-real">El defecto real</h3>
+<p>Una búsqueda lanza una petición por cada tecla. Si la respuesta de “an” llega después de la de “lu”, la pantalla muestra resultados de “an” con “lu” escrito en la caja. El test falla de vez en cuando porque la red ordena las respuestas distinto de vez en cuando.</p>
+<p>Aquí un reintento oculta un error que tus usuarios sí ven. Lo correcto es forzar el orden malo para que el test falle siempre, reportar el defecto con esa evidencia y dejar el test como regresión. Puedes hacerlo paso a paso en el lab <a href="/labs/busqueda">Búsqueda con respuestas desordenadas</a>.</p>
+<h2 id="decidir-qué-hacer-con-el-test">Decidir qué hacer con el test</h2>
+<div class="tabla" tabindex="0"><table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>Decisión</th>
+<th>Condición</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Causa conocida en el test</td>
+<td>Corregir ya</td>
+<td>Verificar con el mismo número de repeticiones</td>
+</tr>
+<tr>
+<td>Causa conocida en el producto</td>
+<td>Reportar y volverlo determinista</td>
+<td>Queda en rojo o marcado con el defecto enlazado</td>
+</tr>
+<tr>
+<td>Causa desconocida, flujo crítico</td>
+<td>Cuarentena corta</td>
+<td>Responsable y fecha, con otra cobertura mientras tanto</td>
+</tr>
+<tr>
+<td>Causa desconocida, flujo menor</td>
+<td>Borrarlo es una opción válida</td>
+<td>Dejar escrito qué riesgo queda sin cubrir</td>
+</tr>
+</tbody>
+</table></div>
+<p>La cuarentena consiste en seguir ejecutando el test sin que bloquee. Si deja de correr, nadie se entera de que ya se puede sacar:</p>
+<pre class="astro-code github-light-high-contrast" style="background-color:#ffffff;color:#010409;overflow-x:auto" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#59636E"># Bloquea el merge</span></span>
+<span class="line"><span style="color:#702C00">npx</span><span style="color:#032563"> playwright</span><span style="color:#032563"> test</span><span style="color:#023B95"> --grep-invert</span><span style="color:#032563"> @cuarentena</span><span style="color:#023B95"> --fail-on-flaky-tests</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#59636E"># Informa, no bloquea</span></span>
+<span class="line"><span style="color:#702C00">npx</span><span style="color:#032563"> playwright</span><span style="color:#032563"> test</span><span style="color:#023B95"> --grep</span><span style="color:#032563"> @cuarentena</span><span style="color:#023B95"> --repeat-each=10</span></span></code></pre>
+<p><code>--fail-on-flaky-tests</code> hace fallar la corrida cuando un test necesitó un reintento para pasar. Conserva la traza que da el reintento sin regalar el verde.</p>
+<h2 id="cuándo-sí-reintentar">Cuándo sí reintentar</h2>
+<p>Los reintentos tienen un uso legítimo cuando la inestabilidad está fuera de lo que pruebas y no la puedes controlar: un ambiente compartido, una pasarela de terceros en modo de prueba, una granja de dispositivos. Dos condiciones:</p>
+<ul>
+<li>Que el reporte separe los tests que pasaron de los que pasaron al reintentar.</li>
+<li>Que alguien mire esa segunda lista. Con dos reintentos, un test que falla el 20 % de las veces aparece en rojo menos del 1 %.</li>
+</ul>
+<p>Reintentar la petición exacta que falló, como un <code>429</code> que trae <code>Retry-After</code>, es más preciso que repetir el test completo.</p>
+<h2 id="antes-de-dar-el-caso-por-cerrado">Antes de dar el caso por cerrado</h2>
+<ul>
+<li>La causa está escrita en una frase, y no es “timing”.</li>
+<li>Hay un número de repeticiones antes y otro después.</li>
+<li>Si el defecto era del producto, está reportado y el test lo reproduce siempre.</li>
+<li>No quedaron <code>waitForTimeout</code> ni un timeout más largo como arreglo.</li>
+<li>Se revisó si el mismo patrón aparece en otros tests.</li>
+</ul>
+<h2 id="fuentes">Fuentes</h2>
+<ul>
+<li><a href="https://playwright.dev/docs/test-retries">Playwright: reintentos y clasificación de tests flaky</a></li>
+<li><a href="https://playwright.dev/docs/actionability">Playwright: comprobaciones antes de cada acción</a></li>
+<li><a href="https://playwright.dev/docs/test-cli">Playwright: opciones de línea de comandos</a></li>
+<li><a href="https://playwright.dev/docs/best-practices">Playwright: buenas prácticas</a></li>
+</ul></div></article></main><div class="toc" data-astro-cid-fn4qr3sh><nav aria-label="En esta página" data-astro-cid-fn4qr3sh><p data-astro-cid-fn4qr3sh>En esta página</p><ul data-astro-cid-fn4qr3sh><li data-astro-cid-fn4qr3sh><a href="#por-qué-un-porcentaje-pequeño-importa" data-astro-cid-fn4qr3sh>Por qué un porcentaje pequeño importa</a></li><li data-astro-cid-fn4qr3sh><a href="#reproducirlo-con-un-número" data-astro-cid-fn4qr3sh>Reproducirlo con un número</a></li><li data-astro-cid-fn4qr3sh><a href="#aislar-la-causa" data-astro-cid-fn4qr3sh>Aislar la causa</a></li><li data-astro-cid-fn4qr3sh><a href="#las-tres-causas-que-más-se-disfrazan" data-astro-cid-fn4qr3sh>Las tres causas que más se disfrazan</a></li><li data-astro-cid-fn4qr3sh><a href="#decidir-qué-hacer-con-el-test" data-astro-cid-fn4qr3sh>Decidir qué hacer con el test</a></li><li data-astro-cid-fn4qr3sh><a href="#cuándo-sí-reintentar" data-astro-cid-fn4qr3sh>Cuándo sí reintentar</a></li><li data-astro-cid-fn4qr3sh><a href="#antes-de-dar-el-caso-por-cerrado" data-astro-cid-fn4qr3sh>Antes de dar el caso por cerrado</a></li><li data-astro-cid-fn4qr3sh><a href="#fuentes" data-astro-cid-fn4qr3sh>Fuentes</a></li></ul></nav></div></div><footer data-astro-cid-hkbrpulz><div class="envoltura" data-astro-cid-hkbrpulz><p data-astro-cid-hkbrpulz>Escrito por Alejandro Blanco, Bogotá.</p><nav aria-label="Perfiles" data-astro-cid-hkbrpulz><a href="https://github.com/ale-blanco-dev" data-astro-cid-hkbrpulz>GitHub</a><a href="https://www.linkedin.com/in/alejandro-blanco-sanchez" data-astro-cid-hkbrpulz>LinkedIn</a><a href="https://portafolio-alejandro-blanco.web.app/" data-astro-cid-hkbrpulz>Portafolio</a></nav></div></footer></body></html>

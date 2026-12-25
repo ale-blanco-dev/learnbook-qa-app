@@ -1,0 +1,32 @@
+---
+import { TEMAS, CLAVES } from '../temas';
+import { guiasPublicadas, rutaDe } from '../guias';
+import { es as t } from '../i18n/es';
+const guias = await guiasPublicadas();
+const actual = Astro.url.pathname.replace(/\.html$/, '');
+---
+<nav aria-label={t.indice}>
+  {CLAVES.map((c) => (
+    <div>
+      <a class="tema" href={`/guias/${c}`} aria-current={actual === `/guias/${c}` ? 'page' : undefined}>{TEMAS[c].nombre}</a>
+      <ul>
+        {guias.filter((g) => g.data.tema === c).map((g) => (
+          <li><a href={rutaDe(g)} aria-current={actual === rutaDe(g) ? 'page' : undefined}>{g.data.titulo}</a></li>
+        ))}
+        {TEMAS[c].previstas.map((p) => <li class="prevista">{p}</li>)}
+      </ul>
+    </div>
+  ))}
+</nav>
+<style>
+  nav { font-size: 0.92rem; line-height: 1.4; }
+  div + div { margin-top: 1.35rem; }
+  .tema { font-weight: 700; color: var(--tinta); text-decoration: none; }
+  .tema:hover { text-decoration: underline; }
+  ul { list-style: none; margin: 0.35rem 0 0; padding: 0; }
+  li a, .prevista { display: block; padding: 0.28rem 0; }
+  li a { color: var(--tinta); text-decoration: none; }
+  li a:hover { text-decoration: underline; }
+  [aria-current] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; }
+  .prevista { color: var(--tinta-2); }
+</style>

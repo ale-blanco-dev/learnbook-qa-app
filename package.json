@@ -1,0 +1,26 @@
+{
+  "name": "learnbook-qa-app",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "astro dev --port 8098",
+    "build": "astro check && astro build",
+    "preview": "astro preview --port 8098",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.1",
+    "@fontsource-variable/public-sans": "^6.0.0",
+    "@fontsource/ibm-plex-mono": "^6.0.0",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "typescript": "^5.9.3"
+  }
+}

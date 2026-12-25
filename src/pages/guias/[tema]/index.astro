@@ -1,0 +1,13 @@
+---
+import Guias from '../../../layouts/Guias.astro';
+import TablaGuias from '../../../components/TablaGuias.astro';
+import { TEMAS, CLAVES } from '../../../temas';
+export const getStaticPaths = () => CLAVES.map((tema) => ({ params: { tema }, props: { tema } }));
+const { tema } = Astro.props;
+---
+<Guias titulo={`${TEMAS[tema].nombre} | Alejandro Blanco`} descripcion={TEMAS[tema].resumen}>
+  <h1>{TEMAS[tema].nombre}</h1>
+  <p class="resumen">{TEMAS[tema].resumen}</p>
+  <TablaGuias temas={[tema]} />
+</Guias>
+<style>.resumen { margin: 0.9rem 0 2.5rem; font-size: 1.2rem; max-width: 40rem; }</style>

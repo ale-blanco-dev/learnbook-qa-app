@@ -1,0 +1,57 @@
+---
+import '@fontsource-variable/public-sans';
+import '@fontsource/ibm-plex-mono/400.css';
+import '../styles/global.css';
+import { es as t } from '../i18n/es';
+
+interface Props { titulo: string; descripcion: string }
+const { titulo, descripcion } = Astro.props;
+const actual = Astro.url.pathname.replace(/\.html$/, '');
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">{t.saltar}</a>
+    <header>
+      <div class="envoltura">
+        <a class="marca" href="/"><strong>{t.marca}</strong> <span>{t.oficio}</span></a>
+        <nav aria-label="Principal">
+          {t.nav.map((n) => <a href={n.href} aria-current={actual.startsWith(n.href) ? 'true' : undefined}>{n.texto}</a>)}
+        </nav>
+      </div>
+    </header>
+    <slot />
+    <footer>
+      <div class="envoltura">
+        <p>Escrito por Alejandro Blanco, Bogotá.</p>
+        <nav aria-label="Perfiles">
+          <a href="https://github.com/ale-blanco-dev">GitHub</a>
+          <a href="https://www.linkedin.com/in/alejandro-blanco-sanchez">LinkedIn</a>
+          <a href="https://portafolio-alejandro-blanco.web.app/">Portafolio</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
+<style>
+  header { border-bottom: 1px solid var(--linea); }
+  header .envoltura, footer .envoltura {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+    gap: 0.25rem 2rem; padding-block: 1rem;
+  }
+  nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  nav a { color: var(--tinta); text-decoration: none; padding-block: 0.4rem; }
+  nav a:hover { text-decoration: underline; }
+  nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
+  .marca { color: var(--tinta); text-decoration: none; }
+  .marca span { color: var(--tinta-2); margin-left: 0.4rem; }
+  footer { border-top: 1px solid var(--linea); margin-top: 6rem; color: var(--tinta-2); font-size: 0.95rem; }
+  footer .envoltura { padding-block: 1.75rem; }
+</style>

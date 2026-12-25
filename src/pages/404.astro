@@ -1,0 +1,13 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import caja from '../assets/caja.png';
+---
+<Base titulo="Página no encontrada | Alejandro Blanco" descripcion="Esta página no existe.">
+  <main id="contenido" class="envoltura">
+    <Image src={caja} alt="" width={220} />
+    <h1>Esta página no existe</h1>
+    <p>Puede que la guía haya cambiado de lugar. Todas están en el <a href="/guias">índice de guías</a>.</p>
+  </main>
+</Base>
+<style>main { padding-top: 3rem; } h1 { margin-block: 1rem; }</style>

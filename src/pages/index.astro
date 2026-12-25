@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import saludo from '../assets/saludo.png';
+import Base from '../layouts/Base.astro';
+import TablaGuias from '../components/TablaGuias.astro';
+---
+<Base titulo="Alejandro Blanco | Ingeniería de calidad" descripcion="Guías, casos y labs de ingeniería de calidad para QA con experiencia.">
+  <main id="contenido" class="envoltura">
+    <section class="inicio">
+      <div>
+        <h1>Lo difícil de probar software es decidir qué probar</h1>
+        <p>
+          Soy Alejandro Blanco, Senior QA Automation Engineer. Llevo siete años probando aplicaciones web, móviles,
+          APIs y datáfonos. Aquí escribo cómo tomo esas decisiones, con código que puedes ejecutar.
+        </p>
+      </div>
+      <Image src={saludo} alt="" width={340} loading="eager" />
+    </section>
+
+    <section class="destacada" aria-labelledby="destacada">
+      <div>
+        <h2 id="destacada"><a href="/guias/web/tests-flaky">Diagnosticar un test flaky antes de reintentarlo</a></h2>
+        <p>
+          Con 500 tests que fallan una vez de cada mil, cuatro de cada diez corridas salen rojas sin que nadie haya
+          roto nada. Reintentar las pone en verde y deja la causa donde estaba.
+        </p>
+        <p>Practícalo en el lab <a href="/labs/busqueda">Búsqueda con respuestas desordenadas</a>.</p>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Si cambias esto y deja de fallar</th><th scope="col">Mira primero</th></tr></thead>
+        <tbody>
+          <tr><td>Un solo worker</td><td>Datos compartidos entre tests</td></tr>
+          <tr><td>Ejecutarlo aislado</td><td>Estado que deja otro test</td></tr>
+          <tr><td>Correrlo fuera de CI</td><td>CPU, zona horaria, idioma</td></tr>
+          <tr><td>Nada de lo anterior</td><td>Una carrera real en el producto</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="guias">
+      <h2 id="guias">Guías</h2>
+      <TablaGuias />
+    </section>
+  </main>
+</Base>
+<style>
+  .inicio { display: flex; justify-content: space-between; align-items: end; gap: 2rem; padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(2.5rem, 6vw, 4.5rem); }
+  h1 { max-width: 17ch; font-size: clamp(2.5rem, 1.3rem + 5vw, 5rem); letter-spacing: -0.03em; line-height: 1.02; }
+  .inicio img { flex: none; width: clamp(12rem, 26vw, 21rem); }
+  @media (max-width: 47.99rem) { .inicio img { display: none; } }
+  .inicio p { margin-top: 1.6rem; max-width: 38rem; font-size: 1.25rem; line-height: 1.5; }
+  .destacada {
+    display: grid; gap: 2rem 4rem; padding: clamp(1.5rem, 4vw, 2.75rem);
+    margin-inline: calc(var(--margen) * -1); padding-inline: var(--margen);
+    background: var(--panel); margin-bottom: 4.5rem;
+  }
+  .destacada h2 a { color: var(--tinta); }
+  .destacada p { margin-top: 1rem; max-width: 34rem; }
+  .destacada tr:last-child td { border-bottom: 0; }
+  #guias { font-size: 2rem; }
+  @media (min-width: 60rem) { .destacada { grid-template-columns: 1fr 1fr; align-items: center; } }
+</style>
