@@ -27,10 +27,13 @@ html {
 }
 
 header {
-  background-color: var(--background_header);
-  height: 50px;
-  box-shadow: 0px 2px rgba(255, 255, 255, 0.858);
-  border-radius: 7px;
+  background-color: rgba(20, 6, 46, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  height: 56px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+  border-radius: 0;
   position: fixed;
   left: 0;
   top: 0;
@@ -40,7 +43,35 @@ header {
 
 body {
   background-color: var(--fondo);
-  padding-top: 3rem;
+  padding-top: 3.2rem;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  filter: blur(130px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+body::before {
+  top: -160px;
+  left: -160px;
+  background: var(--color);
+  opacity: 0.16;
+}
+
+body::after {
+  bottom: -200px;
+  right: -200px;
+  background: var(--title);
+  opacity: 0.2;
 }
 
 form {
@@ -62,9 +93,30 @@ h2 {
 }
 
 .nav-link.text {
+  position: relative;
   color: white;
   font-family: var(--h1);
   padding-top: 12px;
+  transition: color 0.2s ease-in-out;
+}
+
+.nav-link.text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 2px;
+  width: 0;
+  height: 2px;
+  background: var(--color);
+  transition: width 0.2s ease-in-out;
+}
+
+.nav-link.text:hover {
+  color: var(--color);
+}
+
+.nav-link.text:hover::after {
+  width: 100%;
 }
 
 label {
@@ -266,10 +318,41 @@ label {
   width: 60%;
   margin: 20px auto;
   background-color: var(--background-box);
-  padding: 20px;
+  padding: 20px 24px;
   border: 1px solid var(--card-border);
-  border-radius: 16px;
+  border-left: 4px solid var(--color);
+  border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.info-div.first {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 48px 20px 24px;
+}
+
+.info-div.first h2 {
+  text-align: center;
+  font-size: 2.4em;
+  background: linear-gradient(135deg, var(--title-light), var(--color));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  position: relative;
+  padding-bottom: 20px;
+}
+
+.info-div.first h2::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 70px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, var(--title-light), var(--color));
 }
 
 .info-div h2 {
@@ -348,7 +431,8 @@ label {
   background-color: var(--background-box);
   padding: 20px;
   border: 1px solid var(--card-border);
-  border-radius: 16px;
+  border-left: 4px solid var(--color);
+  border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
@@ -562,7 +646,8 @@ input[type="text"] {
   background-color: var(--background-box);
   padding: 20px;
   border: 1px solid var(--card-border);
-  border-radius: 16px;
+  border-left: 4px solid var(--color);
+  border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   text-align: left;
   align-items: flex-start;
@@ -666,7 +751,8 @@ div.definitions-details p {
   background-color: var(--background-box);
   padding: 20px;
   border: 1px solid var(--card-border);
-  border-radius: 16px;
+  border-left: 4px solid var(--color);
+  border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   display: flex;
   flex-direction: column;
@@ -780,7 +866,8 @@ input[type="checkbox"]:checked+label {
   background-color: var(--background-box);
   padding: 20px;
   border: 1px solid var(--card-border);
-  border-radius: 16px;
+  border-left: 4px solid var(--color);
+  border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
@@ -980,23 +1067,12 @@ input[type="checkbox"]:checked+label {
 
   .info-div.first {
     width: 90%;
-    margin-top: 20px;
     margin: 20px auto;
-    background-color: var(--background-box);
-    padding: 20px;
-    border: 1px solid var(--card-border);
-    border-radius: 16px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   }
 
   .info-div.first.active {
     width: 90%;
     margin-top: 440px;
-    background-color: var(--background-box);
-    padding: 20px;
-    border: 1px solid var(--card-border);
-    border-radius: 16px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   }
 
   .in-construction.active {
