@@ -104,14 +104,10 @@
                 Selenium: clic y escritura sobre el elemento ya localizado.</li>
         </ul>
         <h6>Ejemplo con Serenity BDD + Screenplay (el mismo patrón que en Web):</h6>
-        <pre>
-            <code>
-                actor.attemptsTo(Click.on(LOGIN_BUTTON));
-                actor.attemptsTo(Enter.theValue("usuario@test.com").into(EMAIL_FIELD));
-                actor.attemptsTo(Swipe.up().on(RESULTS_LIST));
-                actor.should(seeThat(HomeScreen.WELCOME_MESSAGE, isVisible()));
-            </code>
-        </pre>
+        <pre><code>actor.attemptsTo(Click.on(LOGIN_BUTTON));
+actor.attemptsTo(Enter.theValue("usuario@test.com").into(EMAIL_FIELD));
+actor.attemptsTo(Swipe.up().on(RESULTS_LIST));
+actor.should(seeThat(HomeScreen.WELCOME_MESSAGE, isVisible()));</code></pre>
         <p>Documentación oficial de Appium <a href="https://appium.io/docs/en/latest/" target="_blank">aquí</a></p>
     </div>
 

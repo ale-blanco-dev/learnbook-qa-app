@@ -82,7 +82,7 @@
         <div style="display: flex; justify-content: space-evenly; margin-top: 20px;">
             <div class="icon-media-examples">
                 <a href="https://www.postman.com" target="_blank">
-                    <i id="Postman" class="fa-solid fa-person" style="font-size: 30px;"></i>
+                    <i id="Postman" class="fa-solid fa-paper-plane" style="font-size: 30px;"></i>
                     <p id="Postman">Postman</p>
                 </a>
             </div>
@@ -136,26 +136,22 @@
             Para iniciar, se necesita configurar un proyecto con Rest-Assured y Java.
 
         <h5>Ejemplo de Prueba API con Rest-Assured (POST):</h5>
-        <pre>
-        <code>
-            String username = "Ale";
-            String email = "ale@gmail.com";
-            String password = "p4sw00rd123";
-            String requestBody = "{"
-                    + "\"username\": \"" + username + "\","
-                    + "\"email\": \"" + email + "\","
-                    + "\"password\": \"" + password + "\""
-                    + "}";
-            Response response = given()
-                    .contentType(ContentType.JSON)
-                    .body(requestBody)
-                .when()
-                    .post("https://api.example.com/users");
-            assertEquals(201, response.getStatusCode());
-            String userId = response.jsonPath().getString("id");
-            assertEquals("Ale", response.jsonPath().getString("username"));
-        </code>
-        </pre>
+        <pre><code>String username = "Ale";
+String email = "ale@gmail.com";
+String password = "p4sw00rd123";
+String requestBody = "{"
+        + "\"username\": \"" + username + "\","
+        + "\"email\": \"" + email + "\","
+        + "\"password\": \"" + password + "\""
+        + "}";
+Response response = given()
+        .contentType(ContentType.JSON)
+        .body(requestBody)
+    .when()
+        .post("https://api.example.com/users");
+assertEquals(201, response.getStatusCode());
+String userId = response.jsonPath().getString("id");
+assertEquals("Ale", response.jsonPath().getString("username"));</code></pre>
         <p>
             Para obtener más detalles sobre la integración de Rest-Assured con Cucumber, puedes explorar la
             documentación <a href="https://cucumber.io/docs/guides/10-minute-tutorial/" target="_blank">aquí</a>.

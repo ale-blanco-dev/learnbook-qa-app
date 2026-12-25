@@ -83,16 +83,12 @@
         <h2>Automatización de Pruebas Web</h2>
         <h5>Proceso de Ejecución de Pruebas</h5>
         <p>Cucumber simplifica la redacción de pruebas con Gherkin, un lenguaje fácil de entender. Ejemplo:</p>
-        <pre>
-            <code>
-            Feature: Registro de Usuarios
+        <pre><code>Feature: Registro de Usuarios
 
-                Scenario: Usuario válido se registra
-                    Given el usuario está en la página de registro
-                    When completa el formulario con nombre, correo y contraseña válidos
-                    Then se registra exitosamente
-            </code>
-        </pre>
+    Scenario: Usuario válido se registra
+        Given el usuario está en la página de registro
+        When completa el formulario con nombre, correo y contraseña válidos
+        Then se registra exitosamente</code></pre>
         <p>Despues el runner ejecuta las pruebas y en el step definitions añadimos la lógica.</p>
         <p>Esta estructura facilita la escritura y ejecución de pruebas de una manera entendible.</p>
     </div>
@@ -156,20 +152,16 @@
                 reporte muestre pasos claros, no solo una lista plana de aserciones.</li>
         </ul>
         <h6>Ejemplo simplificado de un test en TypeScript:</h6>
-        <pre>
-            <code>
-                import { test, expect } from '@playwright/test';
+        <pre><code>import { test, expect } from '@playwright/test';
 
-                test('login con credenciales válidas', async ({ page }) => {
-                    await page.goto('/login');
-                    await page.getByLabel('Correo').fill('usuario@test.com');
-                    await page.getByLabel('Contraseña').fill('p4sw00rd123');
-                    await page.getByRole('button', { name: 'Ingresar' }).click();
+test('login con credenciales válidas', async ({ page }) => {
+    await page.goto('/login');
+    await page.getByLabel('Correo').fill('usuario@test.com');
+    await page.getByLabel('Contraseña').fill('p4sw00rd123');
+    await page.getByRole('button', { name: 'Ingresar' }).click();
 
-                    await expect(page.getByText('Bienvenido')).toBeVisible();
-                });
-            </code>
-        </pre>
+    await expect(page.getByText('Bienvenido')).toBeVisible();
+});</code></pre>
         <p>Playwright también trae su propio test runner (sin necesitar Cucumber/Gherkin), con reportes HTML y
             trazas (trace viewer) que permiten revisar paso a paso qué pasó en una corrida que falló, incluyendo
             capturas y la consola del navegador en ese momento.</p>

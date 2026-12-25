@@ -107,18 +107,14 @@
             </li>
         </ul>
         <h6>Ejemplo simplificado de una llamada a una herramienta MCP:</h6>
-        <pre>
-            <code>
-                // Un cliente MCP pidiendo ejecutar la suite de pruebas
-                // y leer el resultado antes de sugerir un fix.
-                tool: "run_tests"
-                input: { "suite": "regression", "tag": "@smoke" }
+        <pre><code>// Un cliente MCP pidiendo ejecutar la suite de pruebas
+// y leer el resultado antes de sugerir un fix.
+tool: "run_tests"
+input: { "suite": "regression", "tag": "@smoke" }
 
-                // El servidor MCP ejecuta el comando real y responde
-                // con el resultado estructurado, no con una suposición.
-                output: { "passed": 42, "failed": 1, "failingTest": "login_invalid_password" }
-            </code>
-        </pre>
+// El servidor MCP ejecuta el comando real y responde
+// con el resultado estructurado, no con una suposición.
+output: { "passed": 42, "failed": 1, "failingTest": "login_invalid_password" }</code></pre>
     </div>
 
     <div class="info-div closed">
@@ -147,19 +143,15 @@
             </li>
         </ul>
         <h6>Ejemplo simplificado de un criterio de aceptación en JSON:</h6>
-        <pre>
-            <code>
-                {
-                  "caso": "clasificar_ticket_soporte",
-                  "entrada": "No me llega el código de verificación",
-                  "criterios_aceptacion": {
-                    "categoria_esperada": "autenticacion",
-                    "campos_requeridos": ["categoria", "prioridad", "resumen"],
-                    "debe_citar_contexto": true
-                  }
-                }
-            </code>
-        </pre>
+        <pre><code>{
+  "caso": "clasificar_ticket_soporte",
+  "entrada": "No me llega el código de verificación",
+  "criterios_aceptacion": {
+    "categoria_esperada": "autenticacion",
+    "campos_requeridos": ["categoria", "prioridad", "resumen"],
+    "debe_citar_contexto": true
+  }
+}</code></pre>
     </div>
 
     <div class="info-div closed">

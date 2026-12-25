@@ -104,15 +104,11 @@
             <li><strong>duration:</strong> Tiempo de duración de la prueba.</li>
             <li><strong>iteration:</strong> Número de veces que un usuario ejecuta un escenario.</li>
         </ul>
-        <pre>
-            <code>
-                export let options = {
-                    vus: 10, 
-                    duration: '30s',
-                    iterations: 20
-                };
-            </code>
-        </pre>
+        <pre><code>export let options = {
+    vus: 10,
+    duration: '30s',
+    iterations: 20
+};</code></pre>
         <p>Se puede ejecutar acorde a las peticiones.</p>
         <ul>
             <li><strong><code>http.get:</code></strong> Obtener datos.</li>
@@ -121,23 +117,19 @@
             <li><strong><code>http.del:</code></strong> Eliminar datos.</li>
         </ul>
         <p>Un ejemplo de prueba:</p>
-        <pre>
-            <code>
-                import http from 'k6/http';
-                import { sleep } from 'k6';
+        <pre><code>import http from 'k6/http';
+import { sleep } from 'k6';
 
-                export let options = {
-                    vus: 10,
-                    duration: '30s',
-                    iterations: 20
-                };
+export let options = {
+    vus: 10,
+    duration: '30s',
+    iterations: 20
+};
 
-                export default function () {
-                    http.get('https://api.ejemplo.com/usuario/ale');
-                    sleep(1);
-                }
-            </code>
-        </pre>
+export default function () {
+    http.get('https://api.ejemplo.com/usuario/ale');
+    sleep(1);
+}</code></pre>
         <p>Más documentación e información de K6 <a href="https://grafana.com/docs/k6/latest/">aquí</a></p>
     </div>
 
@@ -154,13 +146,9 @@
             <li><strong>Loop:</strong> 5 iteraciones por usuario.</li>
         </ul>
         <h6>Ejemplo de una petición en JMeter:</h6>
-        <pre>
-            <code>
-                Method: GET
-                URL: https://api.ejemplo.com/usuario/ale
-                Headers: Authorization: Auth_Token
-            </code>
-        </pre>
+        <pre><code>Method: GET
+URL: https://api.ejemplo.com/usuario/ale
+Headers: Authorization: Auth_Token</code></pre>
         <p>Video tutorial gratuito de JMeter <a href="https://youtu.be/M-iAXz8vs48?si=ZBULrZnX1HV5_fxT">aquí</a></p>
         <p>Curso completo de JMeter <a
                 href="https://www.udemy.com/share/105hAA3@NnczP-qMyaVlUG1y2YEyChsSKeyKRFxwiYBYG_qB3Lng9kkApucaoBIxc7lrZgk2dQ==/">aquí</a>
@@ -232,14 +220,10 @@
         <h6>Creación de una función en Firebase</h6>
         <ul>
             <li>Crear una función en firebase</li>
-            <pre>
-                <code>
-                    const {onRequest} = require("firebase-functions/v2/https");
-                    exports.functionsAle = onRequest((req, res) => {
-                        res.status(200).json({ message: 'Datos guardados correctamente'});
-                    });
-                </code>
-            </pre>
+            <pre><code>const {onRequest} = require("firebase-functions/v2/https");
+exports.functionsAle = onRequest((req, res) => {
+    res.status(200).json({ message: 'Datos guardados correctamente'});
+});</code></pre>
             <li>Desplegar la función en Firebase</li>
             <code>firebase deploy --only functions</code>
             <li>Ten en cuenta la URL de la función</li>

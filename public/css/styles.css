@@ -180,20 +180,6 @@ label {
   text-align: center;
 }
 
-#logo-inconst {
-  max-width: 250px;
-  height: auto;
-  animation: vibrate 0.15s infinite linear;
-}
-
-@keyframes vibrate {
-  0%   { transform: translateY(0); }
-  25%  { transform: translateY(2px); }
-  50%  { transform: translateY(0); }
-  75%  { transform: translateY(-2px); }
-  100% { transform: translateY(0); }
-}
-
 #message {
   font-size: 1.5em;
   color: white;
@@ -252,6 +238,11 @@ label {
 
 .info-div ul li {
   font-family: var(--descript);
+}
+
+.info-div pre {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .info-div code {
@@ -736,6 +727,11 @@ input[type="checkbox"]:checked+label {
     border: none;
     font-size: 1.5em;
     color: white;
+  }
+
+  .info-div pre {
+    white-space: pre-wrap;
+    word-break: break-word;
   }
 
   #logo-container {
