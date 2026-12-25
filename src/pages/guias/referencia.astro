@@ -1,0 +1,96 @@
+---
+import Guias from '../../layouts/Guias.astro';
+import Tabla from '../../components/Tabla.astro';
+const secciones = [
+  { slug: 'http', text: 'Métodos HTTP', depth: 2 },
+  { slug: 'estados', text: 'Códigos de estado', depth: 2 },
+  { slug: 'locators', text: 'Locators', depth: 2 },
+  { slug: 'mobile', text: 'Locators en Appium', depth: 2 },
+  { slug: 'k6', text: 'Métricas de k6', depth: 2 },
+];
+const metodos = [
+  ['GET', 'Sí', 'Sí', 'Que no cambie nada, ni siquiera un contador de negocio'],
+  ['POST', 'No', 'No', 'Que repetirla no duplique, si la API promete idempotencia'],
+  ['PUT', 'No', 'Sí', 'Qué pasa con los campos que no se envían'],
+  ['PATCH', 'No', 'No garantizado', 'Que solo cambie lo enviado'],
+  ['DELETE', 'No', 'Sí', 'La segunda llamada, y lo que dependía del recurso'],
+];
+const estados = [
+  ['400', 'La petición está mal formada', 'Que el mensaje diga qué campo y no muestre la traza'],
+  ['401', 'Falta autenticarse o el token no sirve', 'Token vencido, alterado y ausente, por separado'],
+  ['403', 'Autenticado, sin permiso', 'Rol menor haciendo una acción de rol mayor'],
+  ['404', 'No existe, o no se quiere revelar que existe', 'Recurso de otro usuario'],
+  ['409', 'Choca con el estado actual', 'Dos modificaciones a la vez'],
+  ['422', 'Bien formada, pero no cumple una regla', 'Fechas invertidas, saldo insuficiente'],
+  ['429', 'Demasiadas peticiones', 'Que traiga Retry-After, si está documentado'],
+  ['5xx', 'Falló el servidor', 'Ninguna entrada del usuario debería provocar un 500'],
+];
+const locators = [
+  ['Rol y nombre', "getByRole('button', { name: 'Pagar' })", 'By.cssSelector o By.xpath'],
+  ['Etiqueta', "getByLabel('Correo')", 'By.xpath'],
+  ['Id de prueba', "getByTestId('total')", 'By.cssSelector("[data-testid=\'total\']")'],
+  ['Texto', "getByText('Aprobado')", 'By.xpath'],
+  ['Id del DOM', "locator('#correo')", 'By.id("correo")'],
+  ['Estructura', "locator('div > span:nth-child(3)')", 'By.cssSelector("div > span:nth-child(3)")'],
+];
+const mobile = [
+  ['Id de accesibilidad', 'AppiumBy.accessibilityId("Pagar")', 'content-desc en Android, accessibilityIdentifier en iOS'],
+  ['Id de recurso', 'AppiumBy.id("com.app:id/pagar")', 'Solo Android'],
+  ['UiAutomator', 'AppiumBy.androidUIAutomator("…")', 'Solo Android, útil para desplazarse'],
+  ['Cadena de clases', 'AppiumBy.iOSClassChain("…")', 'Solo iOS'],
+  ['Predicado', 'AppiumBy.iOSNsPredicateString("…")', 'Solo iOS'],
+  ['XPath', 'AppiumBy.xpath("…")', 'Ambos. Lento y frágil, última opción'],
+];
+const k6 = [
+  ['http_req_duration', 'Tiempo de la petición, sin contar DNS ni conexión'],
+  ['http_req_waiting', 'Espera hasta el primer byte'],
+  ['http_req_failed', 'Proporción de peticiones fallidas'],
+  ['http_reqs', 'Cantidad y tasa de peticiones'],
+  ['iterations', 'Veces que se completó la función principal'],
+  ['dropped_iterations', 'Iteraciones que no se pudieron iniciar'],
+  ['checks', 'Proporción de comprobaciones que pasaron'],
+];
+---
+<Guias titulo="Referencia rápida | Alejandro Blanco" descripcion="Métodos HTTP, códigos de estado, locators y métricas de k6, con qué probar en cada uno." secciones={secciones}>
+  <div data-pagefind-body>
+  <h1>Referencia rápida</h1>
+  <p class="resumen">Lo que se consulta y no hace falta memorizar. Cada fila dice también qué probar.</p>
+  <div class="prosa">
+    <h2 id="http">Métodos HTTP</h2>
+    <Tabla>
+      <thead data-pagefind-ignore><tr><th scope="col">Método</th><th scope="col">Seguro</th><th scope="col">Idempotente</th><th scope="col">Qué probar</th></tr></thead>
+      <tbody>{metodos.map(([m, s, i, q]) => <tr><td><code>{m}</code></td><td>{s}</td><td>{i}</td><td>{q}</td></tr>)}</tbody>
+    </Tabla>
+    <p>Idempotente significa que repetir la petición deja el servidor igual que hacerla una vez. La respuesta sí puede cambiar: un segundo <code>DELETE</code> puede devolver 404. Está definido en el <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods">RFC 9110</a>.</p>
+
+    <h2 id="estados">Códigos de estado</h2>
+    <Tabla>
+      <thead data-pagefind-ignore><tr><th scope="col">Código</th><th scope="col">Significa</th><th scope="col">Qué probar</th></tr></thead>
+      <tbody>{estados.map(([c, s, q]) => <tr><td><code>{c}</code></td><td>{s}</td><td>{q}</td></tr>)}</tbody>
+    </Tabla>
+    <p>Ejemplos completos en <a href="/guias/api/casos-negativos">casos negativos, idempotencia y autorización</a>.</p>
+
+    <h2 id="locators">Locators</h2>
+    <p>De más a menos estable. Los de arriba sobreviven a un cambio de diseño.</p>
+    <Tabla>
+      <thead data-pagefind-ignore><tr><th scope="col">Por</th><th scope="col">Playwright</th><th scope="col">Selenium</th></tr></thead>
+      <tbody>{locators.map(([p, a, b]) => <tr><td>{p}</td><td><code>{a}</code></td><td><code>{b}</code></td></tr>)}</tbody>
+    </Tabla>
+    <p>Cuándo pedir un <code>data-testid</code> y cuándo no, en <a href="/guias/web/locators">locators</a>.</p>
+
+    <h2 id="mobile">Locators en Appium</h2>
+    <Tabla>
+      <thead data-pagefind-ignore><tr><th scope="col">Por</th><th scope="col">Cliente Java</th><th scope="col">Nota</th></tr></thead>
+      <tbody>{mobile.map(([p, a, b]) => <tr><td>{p}</td><td><code>{a}</code></td><td>{b}</td></tr>)}</tbody>
+    </Tabla>
+
+    <h2 id="k6">Métricas de k6</h2>
+    <Tabla>
+      <thead data-pagefind-ignore><tr><th scope="col">Métrica</th><th scope="col">Qué mide</th></tr></thead>
+      <tbody>{k6.map(([m, q]) => <tr><td><code>{m}</code></td><td>{q}</td></tr>)}</tbody>
+    </Tabla>
+    <p>Lista completa en la <a href="https://grafana.com/docs/k6/latest/using-k6/metrics/reference/">documentación de k6</a>.</p>
+  </div>
+  </div>
+</Guias>
+<style>.resumen { margin: 0.9rem 0 2.5rem; font-size: 1.2rem; max-width: 40rem; }</style>

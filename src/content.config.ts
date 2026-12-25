@@ -17,4 +17,18 @@ const guias = defineCollection({
   }),
 });
 
-export const collections = { guias };
+const casos = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/casos' }),
+  schema: z.object({
+    titulo: z.string(),
+    resumen: z.string(),
+    tipo: z.string(),
+    estado: z.string(),
+    herramientas: z.string(),
+    orden: z.number(),
+    lang: z.enum(['es', 'en']).default('es'),
+    codigo: z.url().optional(),
+  }),
+});
+
+export const collections = { guias, casos };

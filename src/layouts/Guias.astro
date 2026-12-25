@@ -2,11 +2,11 @@
 import Base from './Base.astro';
 import Indice from '../components/Indice.astro';
 import { es as t } from '../i18n/es';
-interface Props { titulo: string; descripcion: string; secciones?: { slug: string; text: string; depth: number }[] }
-const { titulo, descripcion, secciones = [] } = Astro.props;
+interface Props { titulo: string; descripcion: string; articulo?: boolean; secciones?: { slug: string; text: string; depth: number }[] }
+const { titulo, descripcion, articulo = false, secciones = [] } = Astro.props;
 const h2 = secciones.filter((s) => s.depth === 2);
 ---
-<Base titulo={titulo} descripcion={descripcion}>
+<Base titulo={titulo} descripcion={descripcion} articulo={articulo}>
   <div class="envoltura rejilla">
     <div class="lateral"><Indice /></div>
     <details class="plegado"><summary>{t.indice}</summary><Indice /></details>

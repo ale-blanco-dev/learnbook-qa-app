@@ -1,0 +1,73 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import solucion from '../../../tests/labs/shadow-dom-e-iframe.spec.ts?raw';
+---
+<Lab titulo="Shadow DOM e iframe" resumen="Un componente web y un formulario de pago que vive en otro documento. Los dos se ven en la página y ninguno está en su DOM." solucion={solucion}>
+  <Fragment slot="app">
+    <h3>1. Cupón</h3>
+    <caja-cupon></caja-cupon>
+    <h3>2. Pago</h3>
+    <iframe src="/lab-data/pago.html" title="Formulario de pago" height="230"></iframe>
+    <p id="total" role="status">Total: $100.000</p>
+  </Fragment>
+  <Fragment slot="reto">
+    <ol>
+      <li>Aplica el cupón <code>QA10</code>. El total baja un 10 %.</li>
+      <li>Escribe un nombre en el formulario de pago y paga.</li>
+      <li>Comprueba, fuera del iframe, que el pago se hizo por el total con descuento.</li>
+    </ol>
+    <h3>Ten en cuenta</h3>
+    <ul>
+      <li>Un XPath no entra al Shadow DOM. Los selectores CSS y los de rol de Playwright, sí.</li>
+      <li>Eso vale para componentes abiertos. Los cerrados no se pueden recorrer desde afuera.</li>
+      <li>El iframe carga por su cuenta. Que la página esté lista no significa que el pago lo esté.</li>
+    </ul>
+  </Fragment>
+  <Fragment slot="explicacion">
+    <p>
+      El cupón se localiza como cualquier otro control. El iframe necesita <code>frameLocator</code>, que espera a que
+      el documento de adentro exista. El resultado se comprueba en la página principal, porque lo que importa es que
+      los dos documentos se comunicaron.
+    </p>
+  </Fragment>
+</Lab>
+<script>
+  let total = 100_000;
+  const estado = document.getElementById('total')!;
+  const pesos = (n: number) => `$${n.toLocaleString('es-CO')}`;
+
+  customElements.define('caja-cupon', class extends HTMLElement {
+    connectedCallback() {
+      const raiz = this.attachShadow({ mode: 'open' });
+      raiz.innerHTML = `
+        <style>
+          form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
+          label { font-weight: 650; flex: 1 1 10rem; }
+          input { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: 0.6rem 0.75rem; margin-top: 0.35rem; border: 1px solid #53595d; }
+          button { font: inherit; font-weight: 600; padding: 0.6rem 1.1rem; border: 1px solid #17191b; background: #17191b; color: #fff; cursor: pointer; }
+          p { margin: 0.5rem 0 0; min-height: 1.6em; }
+          :focus-visible { outline: 3px solid #0a4ea8; outline-offset: 2px; }
+        </style>
+        <form><label>Código <input autocomplete="off" /></label><button>Aplicar</button></form>
+        <p aria-live="polite"></p>`;
+      raiz.querySelector('form')!.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const valido = raiz.querySelector('input')!.value.trim().toUpperCase() === 'QA10';
+        total = valido ? 90_000 : 100_000;
+        raiz.querySelector('p')!.textContent = valido ? 'Cupón aplicado: 10 %' : 'Ese cupón no existe';
+        estado.textContent = `Total: ${pesos(total)}`;
+      });
+    }
+  });
+
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.data?.tipo !== 'pagar') return;
+    estado.textContent = `${e.data.nombre} pagó ${pesos(total)}`;
+  });
+</script>
+<style>
+  h3:not(:first-of-type) { margin-top: 1.75rem; }
+  h3 { margin-bottom: 0.75rem; }
+  iframe { width: 100%; border: 1px solid var(--linea); }
+  #total { margin-top: 1rem; font-weight: 650; }
+</style>

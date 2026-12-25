@@ -1,0 +1,68 @@
+---
+titulo: Datos de prueba que no se estorban
+resumen: Dos tests que comparten usuario pasan por separado y fallan juntos. El aislamiento se decide antes de aumentar los workers.
+tema: datos
+nivel: Mid
+orden: 3
+revisado: 2026-12-25
+---
+
+La suite corre bien con un worker. Se sube a cuatro para ganar tiempo y aparecen fallos distintos cada vez. No es un problema de paralelismo: los tests siempre se estorbaron, solo que antes hacían fila.
+
+## De dónde salen los datos
+
+| Estrategia | A favor | En contra |
+| --- | --- | --- |
+| Datos fijos en el ambiente | No hay que crear nada | Se gastan, se cambian y nadie sabe quién fue |
+| Crear por test, vía API | Aislamiento completo | Más lento si crear es costoso |
+| Crear por worker, vía API | Buen balance entre costo y aislamiento | Los tests de un worker comparten |
+| Restaurar una copia de la base | Estado exacto y conocido | Requiere controlar el ambiente |
+| Copia de producción | Datos realistas | Datos personales, permisos, tamaño |
+
+La última necesita más que buena intención. Quitar el nombre no anonimiza: una fecha de nacimiento, un barrio y un monto pueden identificar a alguien. Si no hay un proceso de anonimización aprobado, los datos se generan.
+
+## Usuario por worker, llave por test
+
+<Ejemplo archivo="usuario-por-worker.spec.ts" />
+
+El usuario se crea una vez por worker porque suele ser lo caro. Lo que cambia en cada operación, como la llave de idempotencia, se crea por test.
+
+El comentario de la última aserción es la regla que hace funcionar este esquema: **cada test busca lo suyo**. Un test que espera "la lista tiene un elemento" necesita la base para él solo. Uno que espera "mi pago está en la lista" puede convivir con otros mil.
+
+## Nombres que no chocan
+
+Usa un identificador aleatorio y no la hora. Dos workers que empiezan en el mismo milisegundo generan el mismo nombre, y pasa más de lo que parece.
+
+Playwright ofrece dos números. `parallelIndex` va de cero a la cantidad de workers menos uno y se conserva si un worker se reinicia, así que sirve para elegir entre recursos ya creados, como cuatro cuentas fijas. `workerIndex` es distinto en cada worker que se lanza.
+
+## Limpiar o no limpiar
+
+Borrar al final suena correcto y falla cuando más se necesita: si el proceso muere, no se ejecuta. Y si el test falló, borraste la evidencia.
+
+Lo que mejor funciona es que los datos sean reconocibles y que otro proceso los elimine. Un prefijo como `qa-` y una tarea nocturna que borra lo que tenga más de un día. Ningún test depende de que el anterior haya limpiado.
+
+## Lo que no se puede duplicar
+
+A veces hay un solo recurso: una cuenta en un sistema de terceros, una configuración global. Las opciones, de mejor a peor:
+
+1. Simular ese sistema y dejar una sola prueba contra el real.
+2. Agrupar esos tests en un proyecto aparte con un worker.
+3. `test.describe.configure({ mode: 'serial' })`. Evita que corran a la vez dentro del archivo, pero un fallo hace que se omitan los siguientes.
+
+## Cuándo compartir está bien
+
+- Los datos son de solo lectura, como la lista de países.
+- El test es de humo sobre producción y usa una cuenta dedicada que no modifica.
+
+## Antes de subir los workers
+
+- La suite pasa con los tests en orden aleatorio o en paralelo dentro de un mismo archivo.
+- Se puede correr dos veces seguidas sin preparar nada.
+- Dos personas la pueden lanzar a la vez contra el mismo ambiente.
+- Ningún test usa un identificador escrito a mano que otro modifique.
+
+## Fuentes
+
+- [Playwright: paralelismo](https://playwright.dev/docs/test-parallel)
+- [Playwright: fixtures por worker](https://playwright.dev/docs/test-fixtures#worker-scoped-fixtures)
+- [Ley 1581 de 2012, protección de datos personales en Colombia](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981)

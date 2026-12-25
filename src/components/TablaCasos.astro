@@ -1,0 +1,27 @@
+---
+import { casosPublicados } from '../guias';
+interface Props { nivel?: 'h2' | 'h3' }
+const { nivel: Titulo = 'h3' } = Astro.props;
+const casos = await casosPublicados();
+---
+<ul>
+  {casos.map((c) => (
+    <li>
+      <Titulo class="nombre"><a href={c.ruta}>{c.data.titulo}</a></Titulo>
+      <p>{c.data.resumen}</p>
+      <p class="datos">{c.data.tipo}, {c.data.estado.toLowerCase()}. {c.data.herramientas}.</p>
+    </li>
+  ))}
+</ul>
+<style>
+  ul { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--linea-fuerte); }
+  li { padding-block: 1.25rem; border-bottom: 1px solid var(--linea); }
+  .nombre { font-size: 1.15rem; }
+  p { margin-top: 0.4rem; max-width: 46rem; }
+  .datos { color: var(--tinta-2); font-size: 0.95rem; }
+  @media (min-width: 60rem) {
+    li { display: grid; grid-template-columns: 22rem minmax(0, 1fr); column-gap: 3rem; }
+    .nombre { grid-row: span 2; }
+    li p:nth-of-type(1) { margin-top: 0; }
+  }
+</style>

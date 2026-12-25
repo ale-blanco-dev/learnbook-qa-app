@@ -1,0 +1,82 @@
+---
+titulo: Carga abierta o cerrada, y por qué cambia el resultado
+resumen: Un mismo servicio, con el mismo congelamiento de cinco segundos, da un p99 de 50 ms o de 4.450 ms según cómo se envíe la carga.
+tema: rendimiento
+nivel: Senior
+orden: 2
+revisado: 2026-12-25
+---
+
+La prueba sale limpia con 200 usuarios virtuales. En producción, con menos tráfico, el sistema se cae. Una causa frecuente es que la prueba bajó la carga justo cuando el servicio se puso lento.
+
+## Los dos modelos
+
+**Cerrado:** hay un número fijo de usuarios y cada uno espera su respuesta antes de pedir otra vez. Si el servicio tarda más, llegan menos peticiones.
+
+**Abierto:** las peticiones llegan a un ritmo que no depende de las respuestas. Así se comporta el público: nadie deja de entrar porque a otra persona le está cargando lento.
+
+| Pregunta | Cerrado | Abierto |
+| --- | --- | --- |
+| Qué fijas | Usuarios virtuales | Peticiones por segundo |
+| Qué pasa si se pone lento | La carga baja sola | La carga sigue y se acumula |
+| Ejecutores de k6 | `constant-vus`, `ramping-vus` | `constant-arrival-rate`, `ramping-arrival-rate` |
+| Se parece a | Un centro de llamadas, un proceso por lotes, un número fijo de cajas | Una web o una API pública |
+
+## La diferencia en números
+
+Esta simulación usa un servicio que responde en 50 ms y se congela cinco segundos a mitad de la prueba. Le envía carga con los dos modelos:
+
+<Ejemplo archivo="modelos-de-carga.mjs" />
+
+| Modelo | Peticiones | p95 | p99 | Tardaron más de 1 s |
+| --- | --- | --- | --- | --- |
+| Cerrado | 5.510 | 50 ms | 50 ms | 10 |
+| Abierto | 6.000 | 2.050 ms | 4.450 ms | 405 |
+
+Es el mismo servicio y el mismo problema. En el modelo cerrado, los diez usuarios quedaron esperando y solo diez mediciones registraron el congelamiento, menos del 1 % del total. Las 490 peticiones que habrían llegado en ese lapso nunca se enviaron, y nadie las contó. Ese error de medición se conoce como omisión coordinada.
+
+## Cómo elegir
+
+Pregunta quién decide cuándo llega la siguiente petición:
+
+- **Gente de afuera:** abierto.
+- **El sistema, porque hay cupos:** cerrado. Cincuenta cajeros con cincuenta datáfonos no van a generar la transacción 51 hasta que termine una.
+- **Un proceso que consume una cola:** cerrado, con tantos usuarios como consumidores.
+
+## Dimensionar los usuarios virtuales
+
+En el modelo abierto también hacen falta usuarios virtuales para sostener el ritmo. Se calculan con la ley de Little:
+
+`usuarios = peticiones por segundo × duración en segundos`
+
+Para 50 por segundo que tardan 0,4 s se necesitan 20. Si el servicio se degrada a 2 s, serían 100. Por eso conviene reservar más de lo justo en `preAllocatedVUs`.
+
+`dropped_iterations` avisa cuando no alcanzan. Si aparece desde el inicio, faltan usuarios virtuales. Si aparece a mitad de la prueba, el servicio se está poniendo lento.
+
+## Formas de carga
+
+| Prueba | Forma | Responde |
+| --- | --- | --- |
+| Humo | Muy poca carga, un minuto | ¿El script y el ambiente sirven? |
+| Carga | La hora pico esperada | ¿Cumple el objetivo? |
+| Estrés | Subir más allá del pico | ¿Dónde y cómo se rompe? |
+| Pico | Salto brusco y regreso | ¿Se recupera sin ayuda? |
+| Resistencia | Carga normal, varias horas | ¿Hay fugas o discos que se llenan? |
+
+## Cuándo no usar el modelo abierto
+
+- **Contra un servicio de un tercero sin permiso.** El modelo abierto no afloja cuando el otro lado sufre.
+- **Para encontrar cuánto procesa un sistema por lotes.** Ahí interesa la tasa máxima con trabajo siempre disponible, y el modelo cerrado la da directo.
+
+## Antes de creer el resultado
+
+- El modelo corresponde a quién decide la llegada.
+- La tasa conseguida es la que se pidió.
+- La máquina que genera la carga no llegó a su límite de CPU o red.
+- Si el servicio se congela a propósito, la prueba lo muestra.
+
+## Fuentes
+
+- [k6: modelos abierto y cerrado](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/)
+- [k6: iteraciones descartadas](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/dropped-iterations/)
+- [k6: tipos de prueba](https://grafana.com/docs/k6/latest/testing-guides/test-types/)

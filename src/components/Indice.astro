@@ -16,6 +16,7 @@ const actual = Astro.url.pathname.replace(/\.html$/, '');
       </ul>
     </div>
   ))}
+  <div><a class="tema" href="/guias/referencia" aria-current={actual === '/guias/referencia' ? 'page' : undefined}>Referencia rápida</a></div>
 </nav>
 <style>
   nav { font-size: 0.92rem; line-height: 1.4; }

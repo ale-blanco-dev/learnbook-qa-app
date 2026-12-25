@@ -1,0 +1,43 @@
+---
+titulo: Validar una plataforma a 150 TPS
+resumen: Llegar a la cifra es la parte fácil. Lo que da valor a la prueba es explicar qué pasaba en el servidor mientras se llegaba.
+tipo: Trabajo profesional
+estado: Resumen sin datos del cliente
+herramientas: k6, Grafana, New Relic, CloudWatch
+orden: 3
+---
+
+En pruebas de rendimiento he validado plataformas a hasta 150 transacciones por segundo y 100.000 transacciones por hora, cruzando los resultados de la herramienta de carga con las plataformas de observabilidad. No publico el nombre del cliente ni los detalles del sistema. Lo que sigue es cómo leo esas cifras.
+
+## Son dos objetivos y no uno
+
+Las dos cifras parecen decir lo mismo y no lo hacen:
+
+- 100.000 transacciones por hora son unas **28 por segundo** en promedio.
+- 150 por segundo sostenidas durante una hora serían **540.000**.
+
+La primera habla de un volumen sostenido y la segunda, de un pico. Un sistema puede cumplir una y fallar la otra: aguantar el pico de un minuto gracias a una cola que luego no alcanza a vaciar, o sostener la hora completa y caerse con el salto. Por eso se prueban por separado, con [formas de carga distintas](/guias/rendimiento/modelos-de-carga).
+
+## Un TPS bueno puede ser una mala noticia
+
+La herramienta de carga ve el sistema desde afuera. Si devuelve errores muy rápido, el TPS sube y el tiempo de respuesta mejora. Lo que evita esa conclusión es poner tres fuentes en la misma línea de tiempo:
+
+| Fuente | Lo que aporta |
+| --- | --- |
+| Herramienta de carga | Tasa conseguida, latencia y errores desde afuera |
+| Trazas de la aplicación | En qué parte de la transacción se va el tiempo |
+| Métricas de infraestructura | CPU, memoria y conexiones en ese minuto |
+
+A eso se suma la base de datos: contar que las transacciones que la herramienta dio por buenas quedaron registradas, una sola vez.
+
+## Qué exijo antes de decir "soporta"
+
+- La tasa pedida se alcanzó sin iteraciones descartadas.
+- Los errores se revisaron por tipo y no solo por porcentaje.
+- Cada subida de latencia tiene una métrica del servidor que la explica.
+- El resultado se repitió.
+- El informe dice con qué datos y en qué ambiente se midió.
+
+## Lo que esta página no cuenta
+
+Los tiempos de respuesta, la arquitectura y los hallazgos pertenecen al cliente. Si quieres ver el método con código, está en [De "debe ser rápido" a un umbral que falla](/guias/rendimiento/de-nfr-a-slo) y [Leer percentiles y encontrar la saturación](/guias/rendimiento/percentiles-y-saturacion).

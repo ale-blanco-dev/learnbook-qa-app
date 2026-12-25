@@ -1,0 +1,83 @@
+---
+titulo: Reconciliar un ETL más allá del COUNT
+resumen: Origen y destino tienen la misma cantidad de filas, y aun así falta una, otra está repetida y dos traen un valor equivocado.
+tema: datos
+nivel: Senior
+orden: 1
+revisado: 2026-12-25
+---
+
+La validación más común de una carga de datos es contar. Si salieron cuatro filas y llegaron cuatro, la carga está bien. Ese control no ve los errores que se compensan entre sí: una fila perdida y otra duplicada dan el mismo total.
+
+## El caso que el conteo no ve
+
+El ejemplo se puede pegar completo en SQLite:
+
+<Ejemplo archivo="reconciliacion.sql" />
+
+El conteo devuelve 4 y 4. La reconciliación encuentra cuatro problemas:
+
+| Id | Problema | Origen | Destino |
+| --- | --- | --- | --- |
+| 2 | Duplicado | — | — |
+| 2 | Valor distinto | 80.000 | 8.000 |
+| 3 | Falta en destino | 20.000 | — |
+| 4 | Valor distinto | NULL | 0 |
+
+La última fila es la más discreta. "No sabemos el valor" se convirtió en "el valor es cero", y cualquier promedio que lo use queda mal sin que ningún proceso falle.
+
+En SQLite, `IS NOT` compara tratando los nulos como iguales entre sí. Con `<>`, la fila 4 no aparecería. En PostgreSQL se escribe `IS DISTINCT FROM`.
+
+## Qué controlar y en qué orden
+
+| Control | Encuentra | Costo |
+| --- | --- | --- |
+| Frescura | Una carga que no corrió, o que se quedó en ayer | Mínimo |
+| Conteo por partición | Un día o una región incompletos | Bajo |
+| Suma por partición | Valores truncados o mal convertidos | Bajo |
+| Llaves de un lado y del otro | Filas perdidas, sobrantes y duplicadas | Medio |
+| Columna por columna | Transformaciones equivocadas | Alto |
+
+Los primeros tres van en cada carga. Los dos últimos, en las tablas donde un error cuesta dinero o obliga a dar explicaciones.
+
+El detalle está en "por partición". Un total que coincide puede esconder un día de menos y otro de más. Agrupado por fecha, se ve.
+
+## Cuando la tabla no cabe
+
+Comparar mil millones de filas columna por columna no es viable en cada corrida. Tres salidas:
+
+1. **Solo lo que cambió.** Compara las filas modificadas desde la última carga validada, con un margen por las que llegan tarde.
+2. **Un resumen por bloque.** Calcula un hash por rango de llaves en cada lado y baja al detalle solo en los bloques que no coinciden.
+3. **Una muestra con criterio.** Los montos más altos completos y una muestra al azar del resto. Sirve para detectar errores generales, no para garantizar que no falte una fila.
+
+## Lo que no es un error
+
+Una reconciliación que siempre sale roja se deja de leer. Antes de automatizarla hay que acordar qué diferencias son esperadas:
+
+- Filas que el proceso filtra a propósito. El filtro se aplica también al origen antes de comparar.
+- Redondeo. Se define una tolerancia por columna, y en dinero suele ser cero.
+- Zonas horarias. Una transacción de las 11 de la noche en Bogotá cae en el día siguiente en UTC, y la suma por fecha no va a coincidir hasta que se use la misma zona.
+- Datos que cambiaron mientras corría la carga. Se compara contra una marca de tiempo fija.
+
+## Probar la transformación, no solo la carga
+
+La reconciliación avisa cuando el dato ya está mal. Para evitarlo, la lógica se prueba antes con entradas pequeñas y resultado conocido: un nulo, un texto vacío, un valor negativo, un carácter especial, una fecha de cambio de año, un duplicado. Y una prueba que se olvida: ejecutar la misma carga dos veces y verificar que el resultado no cambia.
+
+## Cuándo sí alcanza con contar
+
+- La tabla es una copia sin transformación y la herramienta garantiza la entrega.
+- El dato se reconstruye completo cada día y un error dura unas horas.
+- Es un tablero exploratorio que nadie usa para decidir.
+
+## Antes de confiar en la carga
+
+- Se compara por llave y no solo por total.
+- Los nulos se comparan de forma explícita.
+- Ejecutarla dos veces da el mismo resultado.
+- El control detiene la publicación del dato, no solo manda un correo.
+
+## Fuentes
+
+- [SQLite: operadores de comparación](https://www.sqlite.org/lang_expr.html)
+- [PostgreSQL: funciones y operadores de comparación](https://www.postgresql.org/docs/current/functions-comparison.html)
+- [dbt: pruebas de datos](https://docs.getdbt.com/docs/build/data-tests)

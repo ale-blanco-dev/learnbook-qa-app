@@ -1,0 +1,67 @@
+---
+import { Code } from 'astro:components';
+import Base from './Base.astro';
+interface Props { titulo: string; resumen: string; solucion: string }
+const { titulo, resumen, solucion } = Astro.props;
+---
+<Base titulo={`${titulo} | Labs`} descripcion={resumen}>
+  <main id="contenido" class="envoltura">
+    <div data-pagefind-body>
+    <h1>{titulo}</h1>
+    <p class="resumen">{resumen}</p>
+
+    <div class="mesa">
+      <section class="app" aria-labelledby="app">
+        <h2 id="app">Aplicación</h2>
+        <slot name="app" />
+      </section>
+      <section class="reto prosa" aria-labelledby="reto">
+        <h2 id="reto">El reto</h2>
+        <slot name="reto" />
+      </section>
+    </div>
+
+    </div>
+
+    <details>
+      <summary>Ver una solución en Playwright</summary>
+      <div class="prosa">
+        <slot name="explicacion" />
+        <Code code={solucion.trim()} lang="ts" theme="github-light-high-contrast" />
+        <slot name="cierre" />
+      </div>
+    </details>
+    <p class="volver"><a href="/labs">Todos los labs</a></p>
+  </main>
+</Base>
+<style>
+  main { padding-top: 3rem; }
+  h1 { max-width: 22ch; }
+  .resumen { margin: 1rem 0 2.5rem; font-size: 1.25rem; max-width: 40rem; }
+  .mesa { display: grid; gap: 3rem 4rem; grid-template-columns: minmax(0, 1fr); }
+  .app { border: 1px solid var(--linea-fuerte); padding: 1.5rem; min-width: 0; align-self: start; }
+  .app h2, .reto h2 { margin: 0 0 1rem; font-size: 1.35rem; }
+  details { margin-top: 3rem; border-block: 1px solid var(--linea); border-top: 2px solid var(--linea-fuerte); }
+  summary { cursor: pointer; font-weight: 650; padding-block: 1rem; }
+  details[open] { padding-bottom: 2rem; }
+  .volver { margin-top: 1.5rem; }
+  @media (min-width: 60rem) { .mesa { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
+</style>
+<style is:global>
+  .reto code { white-space: nowrap; }
+  .app fieldset { border: 0; padding: 0; margin: 0 0 1.25rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+  .app legend { font-weight: 650; padding: 0; }
+  .app fieldset label { padding-block: 0.35rem; }
+  .app .campo { display: block; font-weight: 650; }
+  .app :is(input:not([type='radio'], [type='checkbox'], [type='file']), select) {
+    width: 100%; margin-top: 0.35rem; margin-bottom: 1.1rem; padding: 0.6rem 0.75rem;
+    border: 1px solid var(--tinta-2); border-radius: 0; background: var(--papel);
+  }
+  .app input[type='file'] { display: block; width: 100%; margin: 0.35rem 0 1.1rem; }
+  .app button {
+    padding: 0.6rem 1.1rem; border: 1px solid var(--tinta); border-radius: 0;
+    background: var(--tinta); color: var(--papel); font-weight: 600; cursor: pointer;
+  }
+  .app button.claro { background: var(--papel); color: var(--tinta); }
+  .app button:disabled { background: var(--panel); color: var(--tinta-2); border-color: var(--linea); cursor: not-allowed; }
+</style>

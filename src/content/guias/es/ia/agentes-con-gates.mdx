@@ -1,0 +1,78 @@
+---
+titulo: Agentes que proponen, código que decide
+resumen: Un agente puede escribir buenos casos de prueba y también inventar un criterio que no existe. La salida no es pedirle que revise mejor, sino comprobar lo que se puede comprobar.
+tema: ia
+nivel: Senior
+orden: 2
+revisado: 2026-12-25
+---
+
+Le pides a un agente que diseñe casos para una historia de usuario. Devuelve diez, bien redactados. Uno prueba un bloqueo de 30 minutos y la historia dice 15. Si después le preguntas si están bien, es posible que responda que sí.
+
+## La separación
+
+El agente **propone** y un programa sin modelo **decide** si la propuesta entra. El programa no juzga si el caso es ingenioso. Comprueba hechos que puede recalcular por su cuenta.
+
+| Pregunta | Quién responde |
+| --- | --- |
+| ¿El criterio citado existe? | Código |
+| ¿La cita aparece tal cual en la historia? | Código |
+| ¿Todos los criterios tienen al menos un caso? | Código |
+| ¿El selector existe en la aplicación? | Código |
+| ¿El caso cubre el riesgo que importa? | Una persona, o un modelo distinto con evidencia |
+| ¿Se puede publicar? | Reglas sobre resultados ejecutados |
+
+## Un gate pequeño
+
+<Ejemplo archivo="gate.ts" />
+
+Obligar a citar textualmente es la regla que más rinde. Un agente que inventa un requisito no puede señalar dónde lo leyó, y esa comparación cuesta una línea.
+
+Los errores se devuelven como una lista completa. El agente la recibe, corrige y vuelve a proponer, con un máximo de intentos. Si se agotan, el trabajo queda **bloqueado** y lo mira una persona. Un ciclo sin límite solo encuentra la redacción que logra pasar.
+
+## Lo que el gate no ve
+
+El ejemplo acepta un caso que cita bien el criterio y prueba otra cosa. La estructura está bien y el significado no. Eso se reduce con dos medidas:
+
+**Un revisor distinto.** Otro modelo, sin ver el razonamiento del primero, y obligado a citar la parte del caso que objeta. Si comparten modelo, tienden a compartir errores.
+
+**Controles negativos.** Ejecuta los tests generados contra versiones de la aplicación con defectos puestos a propósito. Un test que pasa con el defecto presente no está probando nada, por bien escrito que esté. Es la comprobación más valiosa de todas porque mira el efecto y no el texto.
+
+## Estados que no mienten
+
+"Automatizado" y "funciona" son cosas distintas. Conviene que los nombres lo digan:
+
+| Estado | Lo que garantiza |
+| --- | --- |
+| Propuesto | Nada todavía |
+| Aceptado | Pasó las comprobaciones de estructura |
+| Ejecutado | Corrió y hay evidencia guardada |
+| Verde | Pasó y además detectó los defectos sembrados |
+| Bloqueado | Falta algo, con el motivo escrito |
+
+Dos detalles ahorran problemas. Una sola función puede cambiar el estado, así el historial es confiable. Y cuando la historia cambia, lo aprobado para la versión anterior deja de valer.
+
+## Permisos
+
+Cada agente recibe solo lo que necesita. El que diseña casos no ejecuta comandos ni cambia estados. El texto de la historia puede traer instrucciones escondidas, y el daño posible termina donde terminan los permisos.
+
+## Cuándo no usar agentes
+
+- **La tarea es mecánica.** Generar un caso por cada fila de una tabla es un ciclo.
+- **Nadie va a leer el resultado.** Diez casos sin revisar son trabajo pendiente, no cobertura.
+- **No hay forma de comprobar la salida.** Sin gate, el agente es un generador de texto con buena presentación.
+
+## Antes de confiar en el flujo
+
+- El gate se probó con propuestas malas, no solo con buenas.
+- Los reintentos tienen un máximo.
+- Un verde exige haber detectado defectos sembrados.
+- Se puede reconstruir quién propuso qué, con qué modelo y qué versión de la historia.
+
+Cómo lo apliqué está en el caso [Pipeline de QA con agentes](/casos/pipeline-con-agentes).
+
+## Fuentes
+
+- [Anthropic: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+- [OWASP: Top 10 para aplicaciones con LLM](https://genai.owasp.org/llm-top-10/)
+- [Stryker: pruebas de mutación](https://stryker-mutator.io/docs/)

@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+import saludo from '../assets/saludo.png';
+import Base from '../layouts/Base.astro';
+const areas = [
+  ['Web', 'Playwright con TypeScript, Selenium y Serenity BDD con Java'],
+  ['Mobile', 'Appium en Android e iOS, dispositivos reales y datáfonos'],
+  ['API', 'RestAssured, contratos y casos negativos'],
+  ['Rendimiento', 'k6, con Grafana, New Relic y CloudWatch'],
+  ['Datos y CI/CD', 'SQL, Oracle, MongoDB y Firestore. Azure DevOps, GitHub Actions y Jenkins'],
+  ['IA en QA', 'Servidores MCP y agentes con validación determinista'],
+];
+const certificaciones = [
+  'AWS Certified Cloud Practitioner',
+  'ISTQB Test Automation Engineer (CTAL-TAE)',
+  'ISTQB Agile Tester (CTFL-AT)',
+  'ISTQB Performance Testing',
+  'ISTQB Foundation Level v4.0',
+];
+---
+<Base titulo="Sobre mí | Alejandro Blanco" descripcion="Senior QA Automation Engineer en Bogotá. Siete años en web, mobile, APIs y datáfonos.">
+  <main id="contenido" class="envoltura">
+    <div class="inicio">
+      <div class="prosa">
+        <h1>Sobre mí</h1>
+        <p class="resumen">
+          Soy Senior QA Automation Engineer y vivo en Bogotá. Llevo siete años probando aplicaciones web, móviles,
+          APIs y datáfonos.
+        </p>
+        <p>
+          Este sitio empezó como un cuaderno para quien estuviera aprendiendo QA. Lo rehíce para quienes ya saben usar
+          las herramientas y tienen que decidir qué probar, qué dejar por fuera y cuándo creerle a un resultado.
+        </p>
+        <p>
+          El código de las guías está en archivos aparte. Los ejemplos de Playwright, los de Node y el de SQL se
+          ejecutan con las pruebas del sitio. Los de Java, k6 y GitHub Actions no forman parte de esa corrida.
+        </p>
+      </div>
+      <Image src={saludo} alt="" width={300} />
+    </div>
+
+    <section aria-labelledby="areas">
+      <h2 id="areas">Con qué trabajo</h2>
+      <table>
+        <thead><tr><th scope="col">Área</th><th scope="col">Herramientas</th></tr></thead>
+        <tbody>{areas.map(([a, h]) => <tr><td>{a}</td><td>{h}</td></tr>)}</tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="certificaciones" class="prosa">
+      <h2 id="certificaciones">Certificaciones</h2>
+      <ul>{certificaciones.map((c) => <li>{c}</li>)}</ul>
+    </section>
+
+    <section aria-labelledby="contacto" class="prosa">
+      <h2 id="contacto">Contacto</h2>
+      <p>
+        Escríbeme por <a href="https://www.linkedin.com/in/alejandro-blanco-sanchez">LinkedIn</a>. La hoja de vida está
+        en mi <a href="https://portafolio-alejandro-blanco.web.app/">portafolio</a> y el código de este sitio, en
+        <a href="https://github.com/ale-blanco-dev/learnbook-qa-app">GitHub</a>. Si encuentras un error en una guía,
+        abre un issue ahí.
+      </p>
+    </section>
+  </main>
+</Base>
+<style>
+  main { padding-top: 3rem; }
+  .inicio { display: flex; justify-content: space-between; align-items: end; gap: 2rem 4rem; }
+  .inicio img { flex: none; width: clamp(11rem, 22vw, 17rem); }
+  @media (max-width: 47.99rem) { .inicio img { display: none; } }
+  .resumen { font-size: 1.25rem; line-height: 1.5; }
+  section { margin-top: 3.5rem; }
+  section h2 { margin-bottom: 1rem; }
+  table { max-width: 52rem; }
+  td:first-child { width: 11rem; font-weight: 600; }
+</style>

@@ -1,82 +1,52 @@
 ---
-import { Code } from 'astro:components';
-import Base from '../../layouts/Base.astro';
+import Lab from '../../layouts/Lab.astro';
 import solucion from '../../../tests/labs/busqueda.spec.ts?raw';
 ---
-<Base titulo="Búsqueda con respuestas desordenadas | Labs" descripcion="Escribe un test que detecte siempre una condición de carrera.">
-  <main id="contenido" class="envoltura">
-    <h1>Búsqueda con respuestas desordenadas</h1>
-    <p class="resumen">
-      Esta búsqueda tiene un defecto que aparece solo a veces. Escribe un test que lo encuentre siempre.
-    </p>
-
-    <div class="mesa">
-      <section class="app" aria-labelledby="app">
-        <h2 id="app">Aplicación</h2>
-        <fieldset>
-          <legend>Versión</legend>
-          <label><input type="radio" name="version" id="v-defecto" value="defecto" checked /> Con defecto</label>
-          <label><input type="radio" name="version" id="v-corregida" value="corregida" /> Corregida</label>
-        </fieldset>
-        <label class="campo" for="buscar">Buscar cliente</label>
-        <input type="search" id="buscar" autocomplete="off" data-testid="buscar-cliente" />
-        <p id="estado" role="status">Buscando…</p>
-        <div id="resultados" role="region" aria-label="Resultados" aria-busy="true">
-          <table>
-            <thead><tr><th scope="col">Código</th><th scope="col">Nombre</th><th scope="col">Ciudad</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="reto prosa" aria-labelledby="reto">
-        <h2 id="reto">El reto</h2>
-        <ol>
-          <li>Escribe rápido "an", borra y escribe "lu". Repite hasta ver clientes que no corresponden a lo escrito.</li>
-          <li>Escribe un test que falle en todas las corridas con la versión defectuosa y pase en todas con la corregida. Sin esperas por tiempo.</li>
-          <li>Repítelo 60 veces en cada versión para comprobarlo.</li>
-        </ol>
-        <h3>Lo que puedes usar</h3>
-        <ul>
-          <li>Cada tecla pide <code>/lab-data/clientes.json?q=…</code></li>
-          <li>La demora simulada viene en la respuesta, en <code>demoraMs</code>. Si respondes tú, puedes enviar <code>[0, 0]</code>.</li>
-          <li>La región "Resultados" tiene <code>aria-busy="true"</code> mientras quede alguna petición pendiente.</li>
-          <li><code>?version=corregida</code> abre la versión sin el defecto.</li>
-        </ul>
-      </section>
+<Lab titulo="Búsqueda con respuestas desordenadas" resumen="Esta búsqueda tiene un defecto que aparece solo a veces. Escribe un test que lo encuentre siempre." solucion={solucion}>
+  <Fragment slot="app">
+    <fieldset>
+      <legend>Versión</legend>
+      <label><input type="radio" name="version" id="v-defecto" value="defecto" checked /> Con defecto</label>
+      <label><input type="radio" name="version" id="v-corregida" value="corregida" /> Corregida</label>
+    </fieldset>
+    <label class="campo" for="buscar">Buscar cliente</label>
+    <input type="search" id="buscar" autocomplete="off" data-testid="buscar-cliente" />
+    <p id="estado" role="status">Buscando…</p>
+    <div id="resultados" role="region" aria-label="Resultados" aria-busy="true">
+      <table>
+        <thead><tr><th scope="col">Código</th><th scope="col">Nombre</th><th scope="col">Ciudad</th></tr></thead>
+        <tbody></tbody>
+      </table>
     </div>
-
-    <details>
-      <summary>Ver una solución en Playwright</summary>
-      <div class="prosa">
-        <p>
-          El test retiene la primera respuesta y la suelta al final, así el orden malo ocurre siempre. Después espera
-          <code>aria-busy="false"</code>: sin esa señal, la última aserción podría pasar antes de que la respuesta vieja
-          llegue a la pantalla.
-        </p>
-        <Code code={solucion.trim()} lang="ts" theme="github-light-high-contrast" />
-        <p>Quita <code>?version=corregida</code> y el mismo test falla en la última línea.</p>
-        <p>El razonamiento completo está en <a href="/guias/web/tests-flaky">Diagnosticar un test flaky</a>.</p>
-      </div>
-    </details>
-  </main>
-</Base>
+  </Fragment>
+  <Fragment slot="reto">
+    <ol>
+      <li>Escribe rápido "an", borra y escribe "lu". Repite hasta ver clientes que no corresponden a lo escrito.</li>
+      <li>Escribe un test que falle en todas las corridas con la versión defectuosa y pase en todas con la corregida. Sin esperas por tiempo.</li>
+      <li>Repítelo 60 veces en cada versión para comprobarlo.</li>
+    </ol>
+    <h3>Lo que puedes usar</h3>
+    <ul>
+      <li>Cada tecla pide <code>/lab-data/clientes.json?q=…</code></li>
+      <li>La demora simulada viene en la respuesta, en <code>demoraMs</code>. Si respondes tú, puedes enviar <code>[0, 0]</code>.</li>
+      <li>La región "Resultados" tiene <code>aria-busy="true"</code> mientras quede alguna petición pendiente.</li>
+      <li><code>?version=corregida</code> abre la versión sin el defecto.</li>
+    </ul>
+  </Fragment>
+  <Fragment slot="explicacion">
+    <p>
+      El test retiene la primera respuesta y la suelta al final, así el orden malo ocurre siempre. Después espera
+      <code>aria-busy="false"</code>: sin esa señal, la última aserción podría pasar antes de que la respuesta vieja
+      llegue a la pantalla.
+    </p>
+  </Fragment>
+  <Fragment slot="cierre">
+    <p>Quita <code>?version=corregida</code> y el mismo test falla en la última línea.</p>
+    <p>El razonamiento completo está en <a href="/guias/web/tests-flaky">Diagnosticar un test flaky</a>.</p>
+  </Fragment>
+</Lab>
 <script>import '../../scripts/lab-busqueda.ts';</script>
 <style>
-  main { padding-top: 3rem; }
-  h1 { max-width: 22ch; }
-  .resumen { margin: 1rem 0 2.5rem; font-size: 1.25rem; max-width: 40rem; }
-  .mesa { display: grid; gap: 3rem 4rem; }
-  .app { border: 1px solid var(--linea-fuerte); padding: 1.5rem; min-width: 0; align-self: start; }
-  .app h2, .reto h2 { margin: 0 0 1rem; font-size: 1.35rem; }
-  fieldset { border: 0; padding: 0; margin: 0 0 1.25rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
-  legend { font-weight: 650; padding: 0; }
-  fieldset label { padding-block: 0.35rem; }
-  .campo { display: block; font-weight: 650; }
-  input[type='search'] { width: 100%; margin-top: 0.35rem; padding: 0.6rem 0.75rem; border: 1px solid var(--tinta-2); background: var(--papel); }
   #estado { margin-block: 0.75rem; color: var(--tinta-2); min-height: 1.7em; }
   #resultados { min-height: 21rem; }
-  details { margin-top: 3rem; border-top: 2px solid var(--linea-fuerte); }
-  summary { cursor: pointer; font-weight: 650; padding-block: 1rem; }
-  @media (min-width: 60rem) { .mesa { grid-template-columns: 1.1fr 1fr; } }
 </style>

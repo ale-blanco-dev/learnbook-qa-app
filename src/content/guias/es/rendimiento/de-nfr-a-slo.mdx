@@ -1,0 +1,73 @@
+---
+titulo: De "debe ser rápido" a un umbral que falla
+resumen: Un requisito de rendimiento sirve cuando dice qué operación, con qué carga, medido cómo y qué pasa si no se cumple.
+tema: rendimiento
+nivel: Mid
+orden: 1
+revisado: 2026-12-25
+---
+
+"La plataforma debe soportar alta concurrencia y responder en menos de dos segundos". Con esa frase, cualquier prueba pasa y cualquier prueba falla. No dice qué operación, ni con cuánta carga, ni si dos segundos es el promedio o el peor caso.
+
+## Las preguntas que faltan
+
+| Falta | Pregunta | Ejemplo de respuesta |
+| --- | --- | --- |
+| Operación | ¿Qué hace el usuario en ese momento? | Consultar saldo |
+| Carga | ¿Cuántas por segundo en la peor hora? | 50 por segundo |
+| Medida | ¿A qué parte de los usuarios se lo prometemos? | Al 95 % |
+| Límite | ¿Desde cuándo se nota o cuesta dinero? | 400 ms |
+| Ventana | ¿Durante cuánto tiempo? | 10 minutos sostenidos |
+| Consecuencia | ¿Quién hace qué si no se cumple? | No se publica |
+
+El requisito queda así: con 50 consultas de saldo por segundo durante 10 minutos, el 95 % responde en menos de 400 ms, el 99 % en menos de un segundo y falla menos del 1 %.
+
+Si nadie sabe la carga, no la inventes. Sale de los registros de producción, de la hora pico del mes más alto. Si el producto es nuevo, escribe el supuesto y quién lo aprobó.
+
+## De los usuarios a las peticiones
+
+"Mil usuarios concurrentes" no es una carga. Mil personas leyendo no le piden nada al servidor. Lo que se necesita es la tasa:
+
+`tasa = usuarios activos × operaciones por usuario ÷ tiempo`
+
+Mil usuarios que hacen tres consultas en una sesión de diez minutos son 1.000 × 3 ÷ 600, unas 5 por segundo. Es una prueba muy distinta de mil peticiones a la vez.
+
+## El requisito, en código
+
+<Ejemplo archivo="umbrales.ts" />
+
+Cuatro detalles que cambian el resultado:
+
+- **`thresholds` decide, `check` anota.** Un `check` que falla queda en el reporte y el comando termina bien. El umbral sobre `checks` es lo que lo convierte en fallo.
+- **El umbral filtra por operación.** Si se mezclan la consulta y el inicio de sesión, la más rápida tapa a la otra.
+- **`dropped_iterations` en cero** confirma que k6 envió la carga prometida. Si descartó iteraciones, el resultado es de una prueba más suave que la pedida.
+- **`abortOnFail` con espera.** Corta una prueba perdida, pero deja pasar los primeros 30 segundos para no decidir con cinco peticiones.
+
+```bash
+k6 run -e BASE_URL=https://pruebas.example.com umbrales.ts
+```
+
+Si algún umbral falla, k6 termina con un código distinto de cero y el pipeline se detiene.
+
+## Objetivo interno y promesa al cliente
+
+El **SLI** es la medida, el **SLO** es el objetivo interno y el **SLA** es el acuerdo con consecuencias. El umbral de la prueba va más estricto que el SLO: el ambiente de pruebas no tiene el ruido de producción, y si apenas pasa ahí, afuera no va a pasar.
+
+## Cuándo no poner un umbral
+
+- **No hay línea base.** Corre tres veces, mira cuánto varía y pon el límite después. Un número escogido a ojo falla sin motivo o no falla nunca.
+- **El ambiente no se parece.** Con una base de datos cien veces más pequeña, el valor absoluto no dice nada. Compara contra la versión anterior en ese mismo ambiente.
+- **El ambiente es compartido.** Si otro equipo lo usa mientras mides, un rojo no señala a nadie.
+
+## Antes de aprobar el requisito
+
+- Se puede leer sin preguntar "¿y eso con cuánta carga?".
+- Habla de percentiles, no de promedios.
+- La carga tiene un origen que se puede mostrar.
+- Está escrito qué pasa si no se cumple.
+
+## Fuentes
+
+- [k6: thresholds](https://grafana.com/docs/k6/latest/using-k6/thresholds/)
+- [k6: checks](https://grafana.com/docs/k6/latest/using-k6/checks/)
+- [Google SRE Book: Service Level Objectives](https://sre.google/sre-book/service-level-objectives/)

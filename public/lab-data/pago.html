@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Formulario de pago</title>
+    <style>
+      body { margin: 0; padding: 1rem; font: 1rem/1.5 'Segoe UI', sans-serif; color: #17191b; }
+      label { display: block; font-weight: 650; }
+      input { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: 0.6rem 0.75rem; margin: 0.35rem 0 1rem; border: 1px solid #53595d; }
+      button { font: inherit; font-weight: 600; padding: 0.6rem 1.1rem; border: 1px solid #17191b; background: #17191b; color: #fff; cursor: pointer; }
+      :focus-visible { outline: 3px solid #0a4ea8; outline-offset: 2px; }
+      p { margin: 0.75rem 0 0; color: #b3141d; }
+    </style>
+  </head>
+  <body>
+    <div>
+      <form id="pago" novalidate>
+        <label>Nombre de quien paga <input id="nombre" autocomplete="off"></label>
+        <button>Pagar</button>
+        <p role="alert"></p>
+      </form>
+    </div>
+    <script>
+      document.getElementById('pago').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nombre = document.getElementById('nombre').value.trim();
+        document.querySelector('p').textContent = nombre ? '' : 'Escribe el nombre de quien paga.';
+        if (nombre) parent.postMessage({ tipo: 'pagar', nombre }, location.origin);
+      });
+    </script>
+  </body>
+</html>

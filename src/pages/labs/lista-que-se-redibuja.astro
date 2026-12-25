@@ -1,0 +1,75 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import solucion from '../../../tests/labs/lista-que-se-redibuja.spec.ts?raw';
+---
+<Lab titulo="Una lista que se vuelve a dibujar" resumen="Cada medio segundo la lista cambia de orden y todos sus elementos se reemplazan. Marca la tarea correcta." solucion={solucion}>
+  <Fragment slot="app">
+    <p id="estado" role="status">Cargando tareas…</p>
+    <ul id="tareas" aria-label="Tareas" aria-busy="true"></ul>
+  </Fragment>
+  <Fragment slot="reto">
+    <ol>
+      <li>Espera a que cargue la lista. Tarda entre 0,3 y 2 segundos.</li>
+      <li>Marca "Revisar contrato" como hecha y comprueba que las otras siguen pendientes.</li>
+      <li>Hazlo primero guardando la posición o una referencia al elemento, y repítelo 30 veces. Después, con una búsqueda que se resuelva en el momento del clic.</li>
+    </ol>
+    <h3>Ten en cuenta</h3>
+    <ul>
+      <li>Hay dos tareas con nombres parecidos: "Revisar contrato" y "Revisar contrato anterior".</li>
+      <li>En Selenium este caso termina en <code>StaleElementReferenceException</code>.</li>
+    </ul>
+  </Fragment>
+  <Fragment slot="explicacion">
+    <p>
+      Un <code>locator</code> es una descripción y no un elemento guardado. Playwright vuelve a buscar en cada acción,
+      así que el reemplazo no le afecta. El filtro parte del nombre exacto para no confundir las dos tareas parecidas.
+    </p>
+  </Fragment>
+  <Fragment slot="cierre">
+    <p>
+      <code>locator.nth(2)</code> también se resuelve en el momento, y aun así falla: el tercer elemento es otro cada
+      medio segundo. El problema es describir por posición algo que se identifica por su nombre.
+    </p>
+  </Fragment>
+</Lab>
+<script>
+  const lista = document.getElementById('tareas')!;
+  const estado = document.getElementById('estado')!;
+  let tareas = ['Revisar contrato anterior', 'Actualizar datos de prueba', 'Revisar contrato', 'Cerrar defecto 482']
+    .map((nombre) => ({ nombre, hecha: false }));
+
+  function dibujar() {
+    lista.replaceChildren(...tareas.map((t) => {
+      const li = document.createElement('li');
+      li.dataset.testid = 'tarea';
+      const nombre = document.createElement('span');
+      nombre.textContent = t.nombre;
+      const boton = document.createElement('button');
+      boton.className = 'claro';
+      boton.textContent = t.hecha ? 'Hecha' : 'Marcar';
+      boton.setAttribute('aria-label', `${t.hecha ? 'Hecha' : 'Marcar'}: ${t.nombre}`);
+      boton.setAttribute('aria-pressed', String(t.hecha));
+      boton.onclick = () => { t.hecha = !t.hecha; dibujar(); };
+      li.append(nombre, boton);
+      return li;
+    }));
+    const hechas = tareas.filter((t) => t.hecha).length;
+    estado.textContent = `${hechas} de ${tareas.length} tareas hechas`;
+  }
+
+  setTimeout(() => {
+    lista.setAttribute('aria-busy', 'false');
+    dibujar();
+    setInterval(() => {
+      const foco = document.activeElement?.closest('li')?.querySelector('span')?.textContent;
+      tareas = [...tareas.slice(1), tareas[0]];
+      dibujar();
+      if (foco) [...lista.children].find((li) => li.querySelector('span')!.textContent === foco)?.querySelector('button')!.focus();
+    }, 500);
+  }, 300 + Math.random() * 1700);
+</script>
+<style>
+  #tareas { list-style: none; margin: 1rem 0 0; padding: 0; min-height: 17rem; }
+  #tareas :global(li) { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 0.6rem; border-bottom: 1px solid var(--linea); }
+  #tareas :global(button) { min-width: 6.5rem; }
+</style>

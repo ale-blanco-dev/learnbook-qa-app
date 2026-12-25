@@ -1,8 +1,8 @@
 {
   "functions": {
-    "source":"functions",
-    "codebase":"default",
-    "ignore":[
+    "source": "functions",
+    "codebase": "default",
+    "ignore": [
       "node_modules",
       "git",
       "firebase-debug.log",
@@ -11,7 +11,7 @@
     ]
   },
   "hosting": {
-    "public": "public",
+    "public": "dist",
     "ignore": [
       "firebase.json",
       "**/.*",
@@ -19,47 +19,60 @@
     ],
     "headers": [
       {
-        "source": "**/*.@(css|js)",
+        "source": "**",
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "no-cache, max-age=0, must-revalidate"
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/_astro/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
           }
         ]
       }
     ],
-    "rewrites": [
+    "trailingSlash": false,
+    "redirects": [
       {
-        "source": "/istqb",
-        "destination": "/istqb.html"
-      },
-      {
-        "source": "/ia",
-        "destination": "/ia.html"
-      },
-      {
-        "source": "/mobile",
-        "destination": "/mobile.html"
-      },
-      {
-        "source": "/data-cicd",
-        "destination": "/data-cicd.html"
-      },
-      {
-        "source": "/performance",
-        "destination": "/performance.html"
+        "source": "/home",
+        "destination": "/",
+        "type": 301
       },
       {
         "source": "/web",
-        "destination": "/web.html"
+        "destination": "/guias/web",
+        "type": 301
       },
       {
         "source": "/api",
-        "destination": "/api.html"
+        "destination": "/guias/api",
+        "type": 301
       },
       {
-        "source": "**",
-        "destination": "/index.html"
+        "source": "/mobile",
+        "destination": "/guias/mobile",
+        "type": 301
+      },
+      {
+        "source": "/performance",
+        "destination": "/guias/rendimiento",
+        "type": 301
+      },
+      {
+        "source": "/data-cicd",
+        "destination": "/guias/datos",
+        "type": 301
+      },
+      {
+        "source": "/ia",
+        "destination": "/guias/ia",
+        "type": 301
       }
     ]
   },

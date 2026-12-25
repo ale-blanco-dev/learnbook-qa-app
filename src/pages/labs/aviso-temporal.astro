@@ -1,0 +1,50 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import solucion from '../../../tests/labs/aviso-temporal.spec.ts?raw';
+---
+<Lab titulo="Un aviso que desaparece" resumen="El mensaje dura cuatro segundos. Comprueba que aparece, que se va y que el siguiente no hereda su tiempo, sin esperar de verdad." solucion={solucion}>
+  <Fragment slot="app">
+    <p>Cada copia muestra un aviso durante 4 segundos.</p>
+    <button type="button" id="copiar">Copiar enlace</button>
+    <div role="status" id="aviso" data-testid="aviso"></div>
+  </Fragment>
+  <Fragment slot="reto">
+    <ol>
+      <li>Comprueba que el aviso aparece al copiar y desaparece a los 4 segundos.</li>
+      <li>Copia dos veces con 3 segundos de diferencia. El segundo aviso debe durar 4 segundos completos y no el segundo que le quedaba al primero.</li>
+      <li>El test completo debe tardar menos de 2 segundos.</li>
+    </ol>
+    <h3>Lo que puedes usar</h3>
+    <ul>
+      <li><code>page.clock</code> controla el reloj de la página. Se instala antes de abrirla.</li>
+      <li>El aviso cuenta cuántas veces se ha copiado.</li>
+    </ul>
+  </Fragment>
+  <Fragment slot="explicacion">
+    <p>
+      Con el reloj controlado, cuatro segundos pasan en una instrucción. También se puede mirar el instante anterior al
+      límite, algo que con esperas reales sería inestable.
+    </p>
+  </Fragment>
+  <Fragment slot="cierre">
+    <p>
+      El segundo test cubre un defecto frecuente: no cancelar el temporizador anterior. El primer temporizador borra el
+      segundo aviso antes de tiempo y el usuario casi no lo ve.
+    </p>
+  </Fragment>
+</Lab>
+<script>
+  const aviso = document.getElementById('aviso')!;
+  let veces = 0;
+  let reloj: ReturnType<typeof setTimeout>;
+  document.getElementById('copiar')!.addEventListener('click', () => {
+    clearTimeout(reloj);
+    aviso.textContent = `Enlace copiado (${++veces})`;
+    reloj = setTimeout(() => (aviso.textContent = ''), 4000);
+  });
+</script>
+<style>
+  #copiar { margin-top: 1rem; }
+  #aviso { margin-top: 1rem; min-height: 3.1rem; padding: 0.7rem 0; }
+  #aviso:not(:empty) { background: var(--pasa-fondo); color: var(--pasa); padding-inline: 1rem; font-weight: 600; }
+</style>

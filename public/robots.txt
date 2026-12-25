@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://learnbook-ale.web.app/sitemap-index.xml

@@ -1,0 +1,69 @@
+---
+titulo: Diseñar un servidor MCP para testing
+resumen: Una herramienta que acepta cualquier comando es cómoda el primer día. Un buen servidor expone pocas operaciones, valida lo que recibe y no deja el veredicto en manos del modelo.
+tema: ia
+nivel: Senior
+orden: 3
+revisado: 2026-12-25
+---
+
+MCP es un protocolo para que un modelo use herramientas externas. En QA es tentador exponer una sola, `ejecutar_comando`, y dejar que el modelo resuelva. Funciona en la demostración. Después nadie puede decir qué se ejecutó, con qué permisos ni por qué el resultado dice verde.
+
+## Decisiones de diseño
+
+| Decisión | Mala señal | Mejor |
+| --- | --- | --- |
+| Alcance | `ejecutar_comando(texto)` | `ejecutar_suite(nombre)` contra una lista cerrada |
+| Resultado | Consola completa en texto | Datos con esquema: total, fallidos, veredicto |
+| Quién decide | El modelo lee la salida y opina | El servidor calcula el veredicto |
+| Errores | Texto normal que dice que falló | `isError` y qué hacer para corregirlo |
+| Repeticiones | Dos llamadas crean dos registros | Una llave que identifica la operación |
+
+## Una herramienta completa
+
+<Ejemplo archivo="servidor-mcp.ts" />
+
+**La suite se busca en una lista.** El texto que envía el modelo nunca llega a una terminal. La prueba de este ejemplo envía `humo; rm -rf /` y comprueba que no se ejecuta nada.
+
+**Cero tests es "sin evidencia".** Si un filtro deja la suite vacía, no hay fallos y el resultado parece verde. Es un error clásico de los pipelines, y un modelo lo repite con mucha seguridad.
+
+**El error dice cómo seguir.** El modelo lee la lista de suites disponibles y puede corregir su llamada sin preguntarle a nadie.
+
+**`outputSchema` es un contrato.** Cuando se declara, el resultado estructurado tiene que cumplirlo. Quien consume la herramienta deja de interpretar texto.
+
+## Las anotaciones no protegen
+
+`readOnlyHint` y `destructiveHint` le ayudan al cliente a decidir si pide confirmación. Son pistas que escribe el propio servidor, y la especificación indica no confiar en ellas si el servidor no es de confianza. La protección real está en el código: lista cerrada, permisos mínimos y credenciales que solo sirven en el ambiente de pruebas.
+
+## Cómo se prueba
+
+El servidor recibe sus dependencias por parámetro, y eso permite probarlo sin modelo, sin red y sin navegador. El SDK incluye un transporte en memoria que conecta un cliente real con el servidor en el mismo proceso.
+
+Lo mínimo por cubrir:
+
+- El camino normal, verificando el resultado estructurado.
+- Una entrada que no existe, y que no haya efectos.
+- El caso vacío.
+- La misma llamada dos veces, si escribe algo.
+- Dos llamadas a la vez, si comparten archivos o base de datos.
+
+Lo que esas pruebas no responden es si un modelo elige bien la herramienta. Eso se evalúa aparte, con varios intentos y un rango de confianza, como en [Evaluar un sistema que no responde dos veces igual](/guias/ia/evaluar-salidas-no-deterministas).
+
+## Cuándo no hacer un servidor MCP
+
+- **Ya existe un comando y el agente tiene terminal.** Un script documentado resuelve lo mismo con menos piezas.
+- **Lo usa solo el pipeline.** Un pipeline no necesita un protocolo para modelos.
+- **La herramienta tendría un solo usuario una vez al mes.**
+
+## Antes de conectarlo
+
+- Ninguna herramienta acepta comandos, rutas o consultas libres.
+- El veredicto sale de datos y no de la interpretación del modelo.
+- Las credenciales no sirven en producción.
+- Cada llamada queda registrada con su entrada y su resultado.
+
+## Fuentes
+
+- [MCP: especificación de herramientas](https://modelcontextprotocol.io/specification/latest/server/tools)
+- [MCP: SDK de TypeScript](https://github.com/modelcontextprotocol/typescript-sdk)
+- [MCP: recomendaciones de seguridad](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices)

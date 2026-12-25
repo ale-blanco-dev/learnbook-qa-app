@@ -60,3 +60,5 @@ async function consultar(q: string) {
 buscar.addEventListener('input', () => consultar(buscar.value.trim()));
 versiones.forEach((v) => v.addEventListener('change', () => consultar(buscar.value.trim())));
 consultar('');
+
+export {};

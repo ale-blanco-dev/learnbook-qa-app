@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev --port 8098",
-    "build": "astro check && astro build",
+    "build": "astro check && astro build && pagefind --site dist",
     "preview": "astro preview --port 8098",
     "test": "playwright test"
   },

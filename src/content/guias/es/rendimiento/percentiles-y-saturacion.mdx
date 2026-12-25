@@ -1,0 +1,83 @@
+---
+titulo: Leer percentiles y encontrar la saturación
+resumen: El reporte de la herramienta dice que está lento. Para saber por qué hay que cruzarlo con lo que pasaba en el servidor en ese mismo minuto.
+tema: rendimiento
+nivel: Senior
+orden: 3
+revisado: 2026-12-25
+---
+
+"El promedio es de 238 ms, estamos bien". En esa misma prueba, una de cada diez personas esperó 900 ms o más. El promedio no miente, solo responde otra pregunta.
+
+## Los percentiles no se promedian
+
+Dos instancias atienden el mismo servicio. Una recibe casi todo el tráfico:
+
+<Ejemplo archivo="percentiles.mjs" />
+
+| Cálculo | Resultado |
+| --- | --- |
+| Promedio de todas las peticiones | 238 ms |
+| Promedio de los dos p95 | 490 ms |
+| p95 real | 900 ms |
+| p99 real | 2.500 ms |
+
+El promedio de los p95 da un número que ningún usuario vivió. Lo hacen muchos tableros al juntar instancias o minutos. Para unir percentiles se necesitan las mediciones originales o un histograma que se pueda sumar.
+
+## Qué percentil mirar
+
+- **p50:** la experiencia típica. Si se mueve, cambió algo que afecta a todos.
+- **p95:** el objetivo habitual.
+- **p99:** los que peor la pasan. Una pantalla que hace 20 peticiones cae en el p99 de alguna en cerca del 18 % de las cargas.
+- **Máximo:** una sola petición. Sirve para investigar, no para decidir.
+
+El p99 necesita volumen. Con 200 peticiones se apoya en dos mediciones y cambia en cada corrida.
+
+## Dónde se dobla la curva
+
+Sube la carga por escalones y anota tres cosas en cada uno: lo que pediste, lo que el sistema procesó y cuánto tardó.
+
+| Lo que ves | Lo que significa |
+| --- | --- |
+| Lo procesado sube igual que lo pedido y la latencia no se mueve | Hay capacidad libre |
+| Lo procesado sube, la latencia empieza a crecer | Se están formando colas |
+| Lo procesado se queda quieto y la latencia se dispara | Saturado. Este es el límite |
+| Lo procesado baja al pedir más | Colapso: gasta recursos en trabajo que no termina |
+
+El límite útil está en el segundo renglón, antes de la saturación. Operar en el máximo deja cero espacio para el siguiente pico.
+
+## Cruzar con el servidor
+
+El reporte de carga dice cuándo empezó. La causa está en las métricas del servicio, en la misma línea de tiempo.
+
+| Al subir la latencia… | Sospecha | Confírmalo con |
+| --- | --- | --- |
+| La CPU está al máximo | Falta cómputo o hay código costoso | Perfil de CPU |
+| La CPU está tranquila | Algo espera: conexiones, bloqueos, un tercero | Conexiones en uso, trazas |
+| La memoria sube sin bajar | Fuga | Prueba de resistencia y volcado de memoria |
+| Los errores suben y la latencia baja | Está rechazando rápido | Separar los tiempos por código de respuesta |
+
+El último engaña mucho. Un servicio que devuelve 503 en 5 ms mejora el p95 mientras no atiende a nadie. Mide aparte la latencia de las respuestas correctas.
+
+## Comparar dos versiones
+
+Una corrida contra otra no alcanza. Repite cada versión al menos tres veces, intercaladas, en el mismo ambiente y con los mismos datos. Si la diferencia es menor que la variación entre corridas de una misma versión, no hay diferencia demostrada.
+
+## Cuándo no seguir mirando percentiles
+
+- **El generador de carga estaba al límite.** Mediste tu máquina. Repite.
+- **La tasa pedida no se alcanzó.** Primero corrige eso.
+- **Más del 1 % falla.** Arregla los errores. La latencia de un sistema que falla no se puede interpretar.
+
+## Antes de enviar el informe
+
+- Empieza por la conclusión: cumple o no cumple, y hasta qué carga.
+- Dice cuánto margen queda sobre el pico real.
+- Cada hipótesis tiene una métrica del servidor que la apoya.
+- Otra persona puede repetir la prueba con lo que está escrito.
+
+## Fuentes
+
+- [Google SRE Book: Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/)
+- [Prometheus: histogramas y resúmenes](https://prometheus.io/docs/practices/histograms/)
+- [k6: métricas integradas](https://grafana.com/docs/k6/latest/using-k6/metrics/reference/)

@@ -1,0 +1,86 @@
+---
+titulo: Evaluar un sistema que no responde dos veces igual
+resumen: Diecinueve aciertos de veinte parecen un 95 %. Con esa muestra, la tasa real puede estar en cualquier punto entre 76 % y 99 %.
+tema: ia
+nivel: Senior
+orden: 1
+revisado: 2026-12-25
+---
+
+Una función normal se prueba con un ejemplo: si da 4, siempre da 4. Un sistema con un modelo de lenguaje puede acertar hoy y fallar mañana con la misma entrada. Un test que pasó una vez dice poco, así que la pregunta cambia de "¿funciona?" a "¿con qué frecuencia, y con cuánta certeza?".
+
+## Primero, lo que sí es determinista
+
+Antes de medir calidad, separa todo lo que se puede comprobar con código:
+
+| Qué se comprueba | Cómo | Frecuencia aceptable de fallo |
+| --- | --- | --- |
+| El formato de la respuesta | Esquema | Ninguna después de los reintentos |
+| Que no inventa identificadores | Buscarlos en la fuente | Ninguna |
+| Que respeta permisos | Prueba de API normal | Ninguna |
+| Que cita texto real | Comparación literal | Ninguna |
+| Que la respuesta ayuda | Rúbrica con personas o con un modelo | Se mide |
+
+Las primeras cuatro filas no necesitan estadística. Si un sistema muestra datos de otro cliente una de cada mil veces, no tiene 99,9 % de calidad, tiene un defecto de seguridad.
+
+## Cuántos casos hacen falta
+
+Con pocos casos, el porcentaje observado se mueve mucho. El intervalo de Wilson dice entre qué valores puede estar la tasa real:
+
+<Ejemplo archivo="evaluar.mjs" />
+
+Con un mínimo exigido del 90 %:
+
+| Aciertos | Observado | Tasa real, al 95 % de confianza | Decisión |
+| --- | --- | --- | --- |
+| 19 de 20 | 95 % | 76,4 % a 99,1 % | Faltan casos |
+| 95 de 100 | 95 % | 88,8 % a 97,8 % | Faltan casos |
+| 475 de 500 | 95 % | 92,7 % a 96,6 % | Cumple |
+| 400 de 500 | 80 % | 76,3 % a 83,3 % | No cumple |
+
+Las tres primeras filas muestran el mismo 95 % y solo una permite decidir. "Faltan casos" es un resultado legítimo, y reportarlo es mejor que redondear hacia el verde.
+
+El cálculo supone casos independientes. Preguntar lo mismo 500 veces mide qué tan estable es una respuesta, no qué tan bueno es el sistema.
+
+## De dónde salen los casos
+
+- **De producción**, sin datos personales: lo que la gente pregunta de verdad, con errores de escritura incluidos.
+- **De los defectos.** Cada fallo que encuentra un usuario entra al conjunto y no sale.
+- **De los bordes:** entrada vacía, otro idioma, una pregunta fuera de tema, instrucciones escondidas dentro de un documento.
+
+Guarda una parte que nadie use para ajustar el prompt. Si todos los casos se ven durante el desarrollo, el resultado mide memoria.
+
+Reporta también por grupo. Un 94 % general puede esconder un 60 % en las preguntas en portugués.
+
+## Cuando el juez es otro modelo
+
+Calificar 500 respuestas a mano cansa, y es normal pedirle a un modelo que lo haga. Ese juez también se prueba:
+
+1. Dos personas califican unas 100 respuestas por separado.
+2. Se mide cuánto coinciden entre ellas. Si no están de acuerdo, la rúbrica es ambigua y ningún modelo lo va a arreglar.
+3. Se compara el modelo con las personas, mirando aparte los errores en cada dirección. Aprobar algo malo suele costar más que rechazar algo bueno.
+4. Se repite cuando cambia el modelo juez o la rúbrica.
+
+Las rúbricas de sí o no ("¿la respuesta menciona el plazo?") se califican con más consistencia que una escala del 1 al 10.
+
+## Comparar dos versiones
+
+Usa los mismos casos en ambas y mira los que cambiaron de resultado. Si la nueva arregla 12 y daña 9, el promedio sube y aun así hay nueve cosas que ayer funcionaban. Esa lista se lee completa antes de publicar.
+
+## Cuándo no evaluar así
+
+- **Una regla lo resuelve.** Si la tarea es extraer un número de factura con formato fijo, una expresión regular es más barata y se prueba con tests normales.
+- **Todavía no se sabe qué es una buena respuesta.** Lee cincuenta salidas y escribe la rúbrica primero.
+
+## Antes de publicar
+
+- Se reporta un rango, no un solo porcentaje.
+- Los fallos graves se cuentan aparte y tienen límite cero.
+- Quedó registrado el modelo, su versión, el prompt y el conjunto de casos.
+- Hay un plan para cuando el proveedor cambie el modelo.
+
+## Fuentes
+
+- [NIST: intervalos de confianza para proporciones](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm)
+- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+- [OWASP: Top 10 para aplicaciones con LLM](https://genai.owasp.org/llm-top-10/)

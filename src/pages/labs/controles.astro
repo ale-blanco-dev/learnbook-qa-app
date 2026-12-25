@@ -1,0 +1,102 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import solucion from '../../../tests/labs/controles.spec.ts?raw';
+---
+<Lab titulo="Un formulario con todos los controles" resumen="Texto, archivo, lista, casillas y doble clic en un mismo flujo. Complétalo sin usar un solo XPath." solucion={solucion}>
+  <Fragment slot="app">
+    <form id="reporte" novalidate>
+      <label class="campo" for="titulo">Título del reporte</label>
+      <input id="titulo" autocomplete="off" aria-describedby="error-titulo" data-testid="titulo" />
+      <p class="error" id="error-titulo"></p>
+      <label class="campo" for="ciudad">Ciudad</label>
+      <select id="ciudad" data-testid="ciudad">
+        <option value="">Elige una</option>
+        <option value="BOG">Bogotá D. C.</option>
+        <option value="CTG">Cartagena</option>
+        <option value="MDE">Medellín</option>
+      </select>
+      <fieldset>
+        <legend>Medios de pago</legend>
+        <label><input type="checkbox" name="medio" value="PSE" data-testid="medio-pse" /> PSE</label>
+        <label><input type="checkbox" name="medio" value="Tarjeta" data-testid="medio-tarjeta" /> Tarjeta</label>
+        <label><input type="checkbox" name="medio" value="Corresponsal" data-testid="medio-corresponsal" /> Corresponsal</label>
+      </fieldset>
+      <label class="campo" for="soporte">Archivo de soporte (CSV, máximo 1 MB)</label>
+      <input type="file" id="soporte" accept=".csv" aria-describedby="error-soporte" data-testid="soporte" />
+      <p class="error" id="error-soporte"></p>
+      <button type="submit" id="enviar" data-testid="enviar">Generar reporte</button>
+    </form>
+    <div role="status" id="resultado" data-testid="resultado"></div>
+    <p id="nombre" hidden>Doble clic en el nombre para cambiarlo: <span id="nombre-valor" data-testid="nombre-reporte"></span></p>
+    <label id="renombrar" hidden>Nuevo nombre <input id="nombre-nuevo" autocomplete="off" /></label>
+  </Fragment>
+  <Fragment slot="reto">
+    <ol>
+      <li>Genera un reporte con un título, una ciudad, dos medios de pago y un archivo CSV creado en memoria, sin guardarlo en disco.</li>
+      <li>Cambia el nombre del reporte con doble clic y confirma con Enter.</li>
+      <li>Intenta con un archivo <code>.txt</code>. El atributo <code>accept</code> no impide que un test lo envíe, ni que lo haga una persona. Comprueba que la aplicación lo rechaza y no genera nada.</li>
+    </ol>
+    <h3>Condiciones</h3>
+    <ul>
+      <li>Localiza por etiqueta o por rol. Cada control tiene también un <code>data-testid</code> por si quieres comparar.</li>
+      <li>Selecciona la ciudad por el texto que ve el usuario y no por su valor interno.</li>
+    </ul>
+  </Fragment>
+  <Fragment slot="explicacion">
+    <p>
+      <code>setInputFiles</code> recibe el contenido directo, así la prueba no depende de un archivo en el
+      repositorio. <code>check()</code> se prefiere a <code>click()</code> porque deja la casilla marcada aunque ya lo
+      estuviera.
+    </p>
+  </Fragment>
+</Lab>
+<script>
+  const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = el<HTMLFormElement>('reporte');
+  const error = (campo: string, mensaje: string) => {
+    el(`error-${campo}`).textContent = mensaje;
+    el(campo).toggleAttribute('aria-invalid', false);
+    if (mensaje) el(campo).setAttribute('aria-invalid', 'true');
+    return mensaje !== '';
+  };
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const titulo = el<HTMLInputElement>('titulo').value.trim();
+    const archivo = el<HTMLInputElement>('soporte').files?.[0];
+    const ciudad = el<HTMLSelectElement>('ciudad').selectedOptions[0];
+    const medios = new FormData(form).getAll('medio');
+    const faltaTitulo = error('titulo', titulo ? '' : 'Escribe un título para el reporte.');
+    const malArchivo = error('soporte',
+      !archivo ? 'Adjunta el archivo de soporte.'
+      : !archivo.name.toLowerCase().endsWith('.csv') ? `"${archivo.name}" no es un archivo CSV.`
+      : archivo.size > 1_048_576 ? 'El archivo pesa más de 1 MB.' : '');
+    el('nombre').hidden = true;
+    el('renombrar').hidden = true;
+    if (faltaTitulo || malArchivo) { el('resultado').textContent = ''; return; }
+    el('resultado').textContent =
+      `Reporte generado. Ciudad: ${ciudad.value ? ciudad.text : 'todas'}. Medios: ${medios.join(', ') || 'todos'}. Soporte: ${archivo!.name}.`;
+    el('nombre-valor').textContent = titulo;
+    el('nombre').hidden = false;
+  });
+  el('nombre-valor').addEventListener('dblclick', () => {
+    const caja = el<HTMLInputElement>('nombre-nuevo');
+    caja.value = el('nombre-valor').textContent!;
+    el('renombrar').hidden = false;
+    caja.select();
+  });
+  el('nombre-nuevo').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== 'Escape') return;
+    const nuevo = el<HTMLInputElement>('nombre-nuevo').value.trim();
+    if (e.key === 'Enter' && nuevo) el('nombre-valor').textContent = nuevo;
+    el('renombrar').hidden = true;
+  });
+</script>
+<style>
+  .error { color: var(--falla); margin: -0.7rem 0 1.1rem; }
+  .error:empty { display: none; }
+  #resultado { margin-top: 1.25rem; min-height: 1.7em; }
+  #nombre { margin-top: 0.75rem; }
+  #nombre-valor { font-weight: 650; overflow-wrap: anywhere; }
+  #renombrar { margin-top: 0.75rem; font-weight: 650; }
+  #renombrar:not([hidden]) { display: block; }
+</style>

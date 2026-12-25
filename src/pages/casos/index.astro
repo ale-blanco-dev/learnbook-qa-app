@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import TablaCasos from '../../components/TablaCasos.astro';
+---
+<Base titulo="Casos | Alejandro Blanco" descripcion="Decisiones de calidad en proyectos reales, con sus resultados y sus límites.">
+  <main id="contenido" class="envoltura">
+    <h1>Casos</h1>
+    <p class="resumen">Qué había que resolver, qué decidí y qué quedó sin demostrar.</p>
+    <TablaCasos nivel="h2" />
+  </main>
+</Base>
+<style>main { padding-top: 3rem; } .resumen { margin: 1rem 0 2.5rem; font-size: 1.2rem; max-width: 42rem; }</style>

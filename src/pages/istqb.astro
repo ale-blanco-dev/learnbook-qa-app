@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import { GRUPOS } from '../preguntas';
+const total = GRUPOS.reduce((s, g) => s + g.preguntas.length, 0);
+---
+<Base titulo="Práctica ISTQB | Alejandro Blanco" descripcion={`${total} preguntas originales con explicación para preparar certificaciones ISTQB.`}>
+  <main id="contenido" class="envoltura">
+    <h1>Práctica ISTQB</h1>
+    <p class="resumen">
+      {total} preguntas sobre situaciones de trabajo, con la explicación de cada respuesta.
+    </p>
+    <p class="nota">
+      Son preguntas originales. ISTQB no las avala y no provienen de sus exámenes. Para el temario y los exámenes de
+      muestra oficiales, consulta <a href="https://www.istqb.org/certifications/">istqb.org</a>.
+    </p>
+
+    <noscript><p>Las respuestas se comprueban con JavaScript, y está desactivado en este navegador.</p></noscript>
+
+    <div class="control">
+      <label for="grupo">Tema</label>
+      <select id="grupo">
+        <option value="">Todos ({total})</option>
+        {GRUPOS.map((g) => <option value={g.id}>{g.nombre} ({g.preguntas.length})</option>)}
+      </select>
+      <p id="puntaje" role="status">Correctas: 0 de 0</p>
+      <button type="button" class="boton claro" id="repasar" disabled>Repasar falladas</button>
+      <button type="button" class="boton claro" id="reiniciar" disabled>Reiniciar</button>
+    </div>
+
+    <div class="lista">
+      {GRUPOS.map((g) => g.preguntas.map((p) => (
+        <form class="pregunta" data-grupo={g.id} data-correctas={p.correctas.join(',')} data-testid={`pregunta-${p.id}`}>
+          <fieldset>
+            <legend>{p.enunciado}</legend>
+            {p.correctas.length > 1 && <p class="cuantas">Elige {p.correctas.length}.</p>}
+            {p.opciones.map((o, i) => (
+              <label class="opcion">
+                <input type={p.correctas.length > 1 ? 'checkbox' : 'radio'} name={p.id} value={i} />
+                <span>{o}</span>
+                <span class="marca"></span>
+              </label>
+            ))}
+          </fieldset>
+          <button class="boton">Comprobar</button>
+          <div class="respuesta" aria-live="polite"><p class="veredicto"></p><p class="explicacion" hidden>{p.explicacion}</p></div>
+        </form>
+      )))}
+    </div>
+  </main>
+</Base>
+<script>import '../scripts/istqb.ts';</script>
+<style>
+  main { padding-top: 3rem; }
+  .resumen { margin-top: 1rem; font-size: 1.25rem; max-width: 42rem; }
+  .nota { margin-top: 0.75rem; max-width: 42rem; color: var(--tinta-2); }
+  .control {
+    position: sticky; top: 0; z-index: 1; background: var(--papel); margin: 2rem -0.6rem 0; padding: 0.8rem 0.6rem;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; border-bottom: 2px solid var(--linea-fuerte);
+  }
+  .control label { font-weight: 650; }
+  .control select { padding: 0.45rem 0.6rem; border: 1px solid var(--tinta-2); border-radius: 0; background: var(--papel); max-width: 100%; }
+  #puntaje { margin-right: auto; font-variant-numeric: tabular-nums; }
+  .pregunta { padding-block: 2rem; border-bottom: 1px solid var(--linea); max-width: 48rem; scroll-margin-top: 9rem; }
+  fieldset { border: 0; margin: 0 0 1rem; padding: 0; min-width: 0; }
+  legend { padding: 0; font-weight: 650; font-size: 1.1rem; line-height: 1.45; margin-bottom: 0.75rem; }
+  .cuantas { color: var(--tinta-2); margin-bottom: 0.35rem; }
+  .opcion { display: grid; grid-template-columns: auto 1fr auto; gap: 0.75rem; align-items: baseline; padding: 0.55rem 0.6rem; margin-inline: -0.6rem; cursor: pointer; }
+  .opcion:hover { background: var(--panel); }
+  .marca { font-weight: 650; font-size: 0.92rem; }
+  .opcion[data-estado='bien'] { background: var(--pasa-fondo); }
+  .opcion[data-estado='bien'] .marca { color: var(--pasa); }
+  .opcion[data-estado='mal'] { background: var(--falla-fondo); }
+  .opcion[data-estado='mal'] .marca { color: var(--falla); }
+  .veredicto { font-weight: 700; margin-top: 1rem; }
+  .veredicto:empty { display: none; }
+  .explicacion { margin-top: 0.3rem; }
+  @media (max-width: 40rem) { #puntaje { flex-basis: 100%; order: 5; } }
+</style>

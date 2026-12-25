@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import saludo from '../assets/saludo.png';
 import Base from '../layouts/Base.astro';
+import TablaCasos from '../components/TablaCasos.astro';
 import TablaGuias from '../components/TablaGuias.astro';
 ---
 <Base titulo="Alejandro Blanco | Ingeniería de calidad" descripcion="Guías, casos y labs de ingeniería de calidad para QA con experiencia.">
@@ -40,6 +41,12 @@ import TablaGuias from '../components/TablaGuias.astro';
     <section aria-labelledby="guias">
       <h2 id="guias">Guías</h2>
       <TablaGuias />
+      <p class="mas">Métodos HTTP, códigos de estado y locators están en la <a href="/guias/referencia">referencia rápida</a>.</p>
+    </section>
+
+    <section class="casos" aria-labelledby="casos">
+      <h2 id="casos">Casos</h2>
+      <TablaCasos />
     </section>
   </main>
 </Base>
@@ -57,6 +64,9 @@ import TablaGuias from '../components/TablaGuias.astro';
   .destacada h2 a { color: var(--tinta); }
   .destacada p { margin-top: 1rem; max-width: 34rem; }
   .destacada tr:last-child td { border-bottom: 0; }
-  #guias { font-size: 2rem; }
+  #guias, #casos { font-size: 2rem; }
+  .mas { margin-top: 1.5rem; }
+  .casos { margin-top: 5rem; }
+  #casos { margin-bottom: 1.25rem; }
   @media (min-width: 60rem) { .destacada { grid-template-columns: 1fr 1fr; align-items: center; } }
 </style>

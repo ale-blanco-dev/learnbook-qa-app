@@ -1,0 +1,82 @@
+---
+titulo: "Un pipeline que detiene lo que debe: gates, sharding y cuarentena"
+resumen: Un control que se puede saltar no controla nada, y uno que tarda cuarenta minutos termina saltado.
+tema: datos
+nivel: Senior
+orden: 2
+revisado: 2026-12-25
+---
+
+Casi todos los pipelines de pruebas empiezan bien. A los meses tardan demasiado, fallan sin motivo y alguien agrega `continue-on-error: true` para poder publicar un viernes. Desde ese día las pruebas corren y ya no deciden nada.
+
+## Qué bloquea y qué informa
+
+| Momento | Bloquea | Informa |
+| --- | --- | --- |
+| Pull request | Tipos, unitarias, contrato, flujos críticos | Tests en cuarentena |
+| Rama principal | La suite completa | Comparación de rendimiento |
+| Después de desplegar | Humo sobre producción, con regreso automático | Métricas de uso |
+| Cada noche | Nada | Matriz de navegadores, resistencia |
+
+Un control bloquea si cumple tres cosas: es rápido para el momento en que corre, falla solo cuando hay un problema y quien lo ve en rojo sabe qué hacer. Si le falta una, informa.
+
+## El pipeline completo
+
+<Ejemplo archivo="e2e.yml" />
+
+### Un solo nombre para el gate
+
+La rama protegida exige que pasen comprobaciones por su nombre. Si se exigen `pruebas (1)`, `pruebas (2)` y así, pasar de cuatro a seis partes obliga a cambiar la configuración del repositorio, y si se olvida, las partes nuevas no bloquean.
+
+El job `gate` resuelve eso. Lleva `if: always()` por una razón que sorprende: en GitHub, un job omitido cuenta como exitoso. Sin esa línea, cuando `pruebas` falla, `gate` se omite y el cambio se puede mezclar.
+
+### `fail-fast: false`
+
+Por defecto, el primer rojo cancela las demás partes. Se ahorran minutos de máquina y se gastan los de la persona, que arregla un fallo y descubre el siguiente en otra corrida.
+
+### Un reporte y no cuatro
+
+Cada parte produce un reporte `blob` y al final se unen. El trabajo de unir corre aunque haya fallos, que es cuando el reporte hace falta.
+
+## Cuántas partes
+
+Dividir no baja el tiempo de forma pareja. Cada parte repite la instalación:
+
+`tiempo ≈ preparación + pruebas ÷ partes`
+
+Con 2 minutos de preparación y 24 de pruebas: cuatro partes tardan 8 minutos, ocho tardan 5 y dieciséis tardan 3,5. Pasar de ocho a dieciséis duplica las máquinas para ganar minuto y medio.
+
+Playwright reparte por archivos si no se activa `fullyParallel`. Un archivo que tarda diez minutos fija el mínimo de la corrida completa. Antes de agregar partes, parte ese archivo.
+
+## Cuarentena con salida
+
+Un test inestable sale del gate y sigue corriendo aparte. Lo que la distingue de un cementerio son las reglas:
+
+- Entra con responsable, fecha y el motivo escrito.
+- Dura un máximo acordado, por ejemplo dos semanas. Al vencer se corrige o se borra.
+- Tiene cupo. Si ya hay cinco adentro, para meter otro hay que sacar uno.
+- Los flujos críticos no entran sin otra cobertura mientras tanto.
+
+Cómo encontrar la causa está en [Diagnosticar un test flaky](/guias/web/tests-flaky).
+
+## Saltarse el gate
+
+Va a pasar: hay un incidente y hay que publicar ya. Es mejor diseñar esa salida que fingir que no existe. Que la use un grupo pequeño, que quede registrado quién y por qué, y que la suite corra después del despliegue. Si se usa cada semana, el problema es el gate.
+
+## Cuándo no hace falta esto
+
+- La suite completa tarda tres minutos. Dividirla agrega piezas y no ahorra nada.
+- El equipo son dos personas en un solo repositorio. Una rama protegida con un comando alcanza.
+
+## Antes de activarlo
+
+- Rompe un test a propósito y confirma que el cambio no se puede mezclar.
+- Cancela una parte y confirma lo mismo.
+- El reporte se puede abrir desde el pull request.
+- Nadie puede desactivar el gate sin que quede rastro.
+
+## Fuentes
+
+- [Playwright: sharding](https://playwright.dev/docs/test-sharding)
+- [GitHub: comprobaciones de estado obligatorias](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks)
+- [GitHub Actions: estrategia de matriz](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations)

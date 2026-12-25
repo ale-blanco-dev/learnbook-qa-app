@@ -42,12 +42,16 @@ img { max-width: 100%; height: auto; }
 
 button, input, select { font: inherit; color: inherit; }
 
+.boton { padding: 0.5rem 1rem; border: 1px solid var(--tinta); border-radius: 0; background: var(--tinta); color: var(--papel); font-weight: 600; cursor: pointer; }
+.boton.claro { background: var(--papel); color: var(--tinta); }
+.boton:disabled { background: var(--panel); color: var(--tinta-2); border-color: var(--linea); cursor: not-allowed; }
+
 table { border-collapse: collapse; width: 100%; font-size: 0.96rem; line-height: 1.45; }
 th, td { text-align: left; vertical-align: top; padding: 0.7rem 1rem 0.7rem 0; border-bottom: 1px solid var(--linea); }
 thead th { font-weight: 650; border-bottom: 2px solid var(--linea-fuerte); }
 
 code { font-family: var(--codigo); font-size: 0.88em; }
-:not(pre) > code { background: var(--panel); padding: 0.1em 0.3em; overflow-wrap: anywhere; }
+:not(pre) > code { background: var(--panel); padding: 0.1em 0.3em; overflow-wrap: break-word; }
 pre {
   margin: 0;
   padding: 1.1rem 1.25rem;

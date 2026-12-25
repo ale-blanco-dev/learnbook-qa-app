@@ -1,0 +1,54 @@
+---
+titulo: Pipeline de QA con agentes
+resumen: Agentes que convierten una historia de usuario en pruebas de Playwright, y un programa sin modelo que decide si cada paso se acepta.
+tipo: Proyecto personal
+estado: En construcción, solo local
+herramientas: TypeScript, MCP, Playwright, SQLite
+orden: 1
+---
+
+Un modelo escribe casos de prueba convincentes. El problema es saber cuáles creer. Construí un servidor MCP y un grupo de agentes para probar una idea: que los agentes propongan y que código determinista decida.
+
+## La restricción
+
+Ningún agente puede declarar que algo está bien. Tampoco puede cambiar el estado de una historia. Esa regla define todo el diseño, porque obliga a que cada afirmación se pueda comprobar sin preguntarle a otro modelo.
+
+## Las decisiones
+
+**Citas literales.** Si un agente reporta una ambigüedad, tiene que citar el texto de la historia, y el código verifica que esté ahí.
+
+**Quien revisa no es quien diseña.** El modelo del revisor debe ser distinto al del diseñador. El servidor lo comprueba leyendo la configuración de cada agente y, si no puede confirmarlo, rechaza.
+
+**Los tests también se prueban.** Cada suite generada corre contra la aplicación correcta y contra siete variantes con un defecto sembrado. Si una variante defectuosa pasa, el resultado es bloqueado y no verde.
+
+**Un veredicto no se puede escribir a mano.** Mientras lo construía encontré que la herramienta para cambiar estados aceptaba a cualquiera como autor, así que se podía escribir un verde haciéndose pasar por el motor de reglas. Ahora esa herramienta no puede entrar a los estados de veredicto.
+
+## Lo que pasó
+
+| Prueba | Resultado |
+| --- | --- |
+| Suite de bloqueo de cuenta, 6 casos, contra la aplicación correcta | 6 aprobados |
+| La misma suite contra 7 variantes defectuosas | Las 7 detectadas |
+| Tiempo de la corrida completa | De 2 min 33 s a 1 min 10 s con tres controles en paralelo |
+| Una aplicación correcta declarada como defectuosa | Bloqueado, como debía |
+
+## El hallazgo que más enseñó
+
+La historia decía que la cuenta se bloquea tras 5 intentos fallidos durante 15 minutos. El diseñador entregó cuatro casos, uno por criterio. El código los aceptó y el revisor encontró dos problemas reales.
+
+Nadie notó que faltaban los límites. Ningún caso comprobaba que con 4 intentos la cuenta **no** se bloquea, ni que a los 14 minutos **sigue** bloqueada. Lo vi leyendo la suite a mano. La cobertura por criterio estaba completa y el comportamiento importante no.
+
+Agregué un aviso que busca, para cada número de un criterio, un caso con ese número y otro con el anterior. Es un aviso y no un bloqueo, porque da falsos positivos: en la siguiente ronda señaló uno, y el diseñador hizo bien en ignorarlo. Los dos casos que faltaban aparecieron en esa ronda.
+
+## Lo que no demuestra
+
+- **La aplicación es mía.** Es un inicio de sesión de unas 100 líneas, y yo elegí los siete defectos. Un verde ahí no dice nada sobre un sistema de producción.
+- **La muestra es mínima.** Son pocas corridas sobre tres historias. Sirven para saber que las piezas encajan, no con qué frecuencia se equivocan los agentes.
+- **Se comprueba la estructura, no el significado.** Un paso conectado a la acción equivocada todavía puede pasar las validaciones estáticas. Hay una prueba que documenta ese límite.
+- **El analista no es constante.** Una expresión vaga pasó en la primera corrida y fue señalada en la segunda, con una historia casi idéntica.
+
+## Lo que sigue
+
+Correrlo contra una aplicación que no haya escrito yo. Ahí conseguir buenos controles negativos es más difícil, y es donde se va a ver si la idea aguanta.
+
+La versión general de estas decisiones está en [Agentes que proponen, código que decide](/guias/ia/agentes-con-gates).

@@ -1,0 +1,64 @@
+---
+titulo: Probar traducciones contra un servicio real
+resumen: Una suite de Playwright para un traductor que limita las peticiones, admite varias respuestas correctas y a veces falla por su cuenta.
+tipo: Proyecto personal
+estado: Activo
+herramientas: Playwright, TypeScript, Allure 3
+orden: 2
+---
+
+Lexio es una aplicación de práctica con un traductor de seis idiomas. Probarla tiene tres complicaciones: el servicio responde `429` si se le exige, una frase puede traducirse bien de varias formas y no todo lo que falla es culpa de la aplicación.
+
+## Una sola suite no alcanzaba
+
+Con todo mezclado, un rojo no dice nada: puede ser la prueba, la pantalla o el servicio. Lo separé por la pregunta que responde cada grupo:
+
+| Suite | Casos | Servicio | Pregunta |
+| --- | --- | --- | --- |
+| Comprobaciones locales | 52 | No se usa | ¿Los validadores de la suite funcionan? |
+| Interfaz | 42 | Simulado | ¿La pantalla muestra bien lo que recibe, incluidos los errores? |
+| Servicio | 36 | Real | ¿La traducción es correcta de principio a fin? |
+| Matriz | 558 | Real | ¿Qué combinación de idioma, nivel y escenario falla? |
+
+La primera fila es la que se suele omitir. Si el comparador de traducciones tiene un error, todo lo demás queda en duda.
+
+## Las decisiones
+
+**Reintentar solo lo que el servicio pide.** Ante un `429`, la suite espera lo que indica `Retry-After` y repite esa petición una vez. Los `502` y las traducciones equivocadas se reportan sin reintento. Repetir el test completo habría escondido los dos.
+
+**La comparación depende del contenido.** En texto natural se toleran diferencias de mayúsculas y espacios. Las URL, los correos, el HTML y el SQL se comparan carácter por carácter.
+
+**Las categorías dicen dónde falló, no de quién es la culpa.** El reporte clasifica en petición, HTTP, respuesta, pantalla o comparación. Lo demás queda por revisar.
+
+## Una corrida
+
+La del 28 de octubre de 2026, contra el servicio real:
+
+| Medida | Valor |
+| --- | --- |
+| Aprobados | 30 de 36 |
+| Fallidos | 6 |
+| Respuestas `429` recuperadas | 10 |
+| Duración | 4 min 29 s |
+
+Seis rojos no son seis defectos del traductor. Revisados uno por uno:
+
+| Casos | Lo observado | Origen |
+| --- | --- | --- |
+| 2 | De italiano a italiano y de portugués a portugués, respondió en inglés | Servicio |
+| 1 | Un texto con 85 preguntas repetidas volvió con 61 | Servicio, falta confirmar si es requisito |
+| 1 | Un salto de línea de la API se mostró como espacio | Interfaz |
+| 1 | Tradujo palabras clave de SQL | Por determinar, depende del contrato |
+| 1 | Cambió una raya por un guion | Por determinar, depende del contrato |
+
+En la corrida anterior, la del 21 de octubre, hubo además dos casos donde la prueba estaba mal: la traducción era válida y no estaba entre las respuestas aceptadas. Se corrigió la expectativa.
+
+## Límites
+
+- Los 36 casos cubren cada idioma, cada nivel y cada escenario al menos una vez, no todos sus cruces. Para eso está la matriz, que corre aparte.
+- La prueba compara contra significados aceptados de antemano. No mide calidad lingüística.
+- La práctica de escritura, el vocabulario y los planes de lección todavía no tienen pruebas.
+
+## La idea que se puede reutilizar
+
+Un rojo tiene tres explicaciones posibles: la prueba está mal, el sistema está mal o el requisito no está claro. El reporte sirve cuando separa las tres y dice cuál falta por confirmar.

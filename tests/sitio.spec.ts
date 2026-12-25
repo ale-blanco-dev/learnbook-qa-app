@@ -1,7 +1,10 @@
 import { test, expect } from '@playwright/test';
+import { globSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 
-const RUTAS = ['/', '/guias', '/guias/web', '/guias/web/tests-flaky', '/guias/estrategia/priorizar-por-riesgo', '/guias/estrategia/que-automatizar', '/guias/estrategia/metricas', '/guias/web/arquitectura-de-suites', '/guias/web/locators', '/guias/api/contrato-o-integracion', '/guias/api/casos-negativos', '/guias/api/restassured', '/labs', '/labs/busqueda', '/404'];
+// Todas las páginas que salieron del build, para que ninguna quede sin revisar.
+const RUTAS = globSync('**/*.html', { cwd: 'dist', exclude: ['pagefind/**', 'lab-data/**', 'google*.html'] })
+  .map((f) => `/${f.replaceAll('\\', '/').replace(/(\/?index)?\.html$/, '')}`);
 
 for (const ruta of RUTAS) {
   for (const ancho of [375, 768, 1280, 1920]) {
@@ -57,4 +60,17 @@ test('el lab con defecto muestra la respuesta vieja cuando llega de última', as
   await expect(page.getByTestId('fila-cliente')).toContainText(['Luis']);
   soltar();
   await expect(page.getByTestId('fila-cliente')).toContainText(['Ana']);
+});
+
+test('el lab de la tabla ordena los valores como texto cuando tiene el defecto', async ({ page }) => {
+  await page.goto('/labs/tabla-ordenable');
+  await page.getByRole('button', { name: 'Valor' }).click();
+  const valores: number[] = [];
+  for (let n = 1; n <= 5; n++) {
+    await expect(page.getByRole('status')).toHaveText(`Página ${n} de 5`);
+    valores.push(...(await page.getByTestId('fila-pago').locator('td:last-child').allTextContents()).map((v) => Number(v.replace(/\D/g, ''))));
+    if (n < 5) await page.getByRole('button', { name: 'Siguiente' }).click();
+  }
+  expect(valores).toHaveLength(23);
+  expect(valores).not.toEqual([...valores].sort((a, b) => a - b));
 });

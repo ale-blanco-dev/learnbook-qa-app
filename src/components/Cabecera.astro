@@ -1,0 +1,14 @@
+---
+interface Props { titulo: string; resumen: string }
+const { titulo, resumen } = Astro.props;
+---
+<h1>{titulo}</h1>
+<p class="resumen">{resumen}</p>
+<dl><slot /></dl>
+<style>
+  h1 { max-width: 46rem; }
+  .resumen { margin-top: 1.1rem; font-size: 1.25rem; line-height: 1.5; max-width: 43rem; }
+  dl { display: flex; flex-wrap: wrap; gap: 0.75rem 2.25rem; margin: 2rem 0 2.5rem; padding-block: 0.9rem; border-block: 1px solid var(--linea); border-top: 2px solid var(--linea-fuerte); max-width: 43rem; font-size: 0.95rem; line-height: 1.4; }
+  dl :global(dt) { color: var(--tinta-2); }
+  dl :global(dd) { margin: 0; font-weight: 600; }
+</style>

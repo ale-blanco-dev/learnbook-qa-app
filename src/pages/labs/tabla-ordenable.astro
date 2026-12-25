@@ -1,0 +1,63 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import solucion from '../../../tests/labs/tabla-ordenable.spec.ts?raw';
+---
+<Lab titulo="Una tabla que ordena mal" resumen="El orden por valor parece correcto en la primera página. Escribe un test que lo compruebe en todas." solucion={solucion}>
+  <Fragment slot="app">
+    <fieldset>
+      <legend>Versión</legend>
+      <label><input type="radio" name="version" id="v-defecto" checked /> Con defecto</label>
+      <label><input type="radio" name="version" id="v-corregida" /> Corregida</label>
+    </fieldset>
+    <table>
+      <caption>Pagos</caption>
+      <thead>
+        <tr>
+          <th scope="col" aria-sort="none"><button type="button" data-columna="id">Código<span aria-hidden="true"></span></button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-columna="cliente">Cliente<span aria-hidden="true"></span></button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-columna="valor">Valor<span aria-hidden="true"></span></button></th>
+        </tr>
+      </thead>
+      <tbody id="filas"></tbody>
+    </table>
+    <div class="paginas">
+      <button type="button" class="claro" id="anterior">Anterior</button>
+      <span id="pagina" role="status"></span>
+      <button type="button" class="claro" id="siguiente">Siguiente</button>
+    </div>
+  </Fragment>
+  <Fragment slot="reto">
+    <ol>
+      <li>Ordena por valor y recorre las páginas hasta encontrar dónde se rompe el orden.</li>
+      <li>Escribe un test que recorra todas las páginas, compruebe el orden completo y verifique que no falta ni se repite ningún pago.</li>
+      <li>Haz que falle con la versión defectuosa y pase con <code>?version=corregida</code>.</li>
+    </ol>
+    <h3>Ten en cuenta</h3>
+    <ul>
+      <li>Son 23 pagos y la última página tiene menos filas.</li>
+      <li>Los valores se muestran con formato. Hay que convertirlos antes de comparar.</li>
+      <li>Al cambiar de página, espera a que el número de página cambie antes de leer las filas.</li>
+    </ul>
+  </Fragment>
+  <Fragment slot="explicacion">
+    <p>
+      El test compara la lista leída con la misma lista ordenada por él. No necesita conocer los datos, así que sigue
+      sirviendo si cambian. La segunda comprobación evita un falso verde: una tabla que repite la primera página
+      también está ordenada.
+    </p>
+  </Fragment>
+  <Fragment slot="cierre">
+    <p>
+      El defecto es común: los números se comparan como texto, y "10.500" queda antes que "2.300". Con valores de la
+      misma cantidad de cifras no se nota.
+    </p>
+  </Fragment>
+</Lab>
+<script>import '../../scripts/lab-tabla.ts';</script>
+<style>
+  caption { text-align: left; font-weight: 650; padding-bottom: 0.25rem; }
+  th button[data-columna] { background: none; color: inherit; border: 0; padding: 0.25rem 0; font-weight: 650; text-align: left; white-space: nowrap; }
+  th button span { display: inline-block; width: 1.2em; padding-left: 0.3em; }
+  tbody { font-variant-numeric: tabular-nums; }
+  .paginas { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-top: 1.25rem; }
+</style>
