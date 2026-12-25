@@ -1,20 +1,20 @@
-@import url("https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@300&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500&display=swap");
 
 :root {
-  --fondo: #5f28e0;
-  --button: #4311b8;
-  --button_hover: #3700ff;
-  --title: #9430ff;
-  --botones: #541d8f;
+  --fondo: #2e1065;
+  --button: #4c1d95;
+  --button_hover: #6d28d9;
+  --title: #7c3aed;
+  --botones: #4c1d95;
   --bordes: #000000;
-  --h1: "Mochiy Pop One";
+  --h1: "Poppins", sans-serif;
   --descript: "Quicksand", sans-serif;
   --paragraph: #fff;
-  --color: #ff3676;
-  --title_hover: #ff0051;
-  --background_header: rgba(255, 255, 255, 0.346);
-  --background-box: #3c139d;
+  --color: #ec4899;
+  --title_hover: #be185d;
+  --background_header: rgba(255, 255, 255, 0.14);
+  --background-box: #3b0764;
 }
 
 /*CSS General*/
