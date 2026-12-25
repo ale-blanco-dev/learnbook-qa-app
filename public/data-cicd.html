@@ -87,13 +87,9 @@
             </li>
         </ul>
         <h6>Ejemplo de validación simple en SQL:</h6>
-        <pre>
-            <code>
-                -- Verifica que el conteo migrado coincide con el origen
-                SELECT (SELECT COUNT(*) FROM origen.pedidos) AS total_origen,
-                       (SELECT COUNT(*) FROM destino.pedidos) AS total_destino;
-            </code>
-        </pre>
+        <pre><code>-- Verifica que el conteo migrado coincide con el origen
+SELECT (SELECT COUNT(*) FROM origen.pedidos) AS total_origen,
+       (SELECT COUNT(*) FROM destino.pedidos) AS total_destino;</code></pre>
         <p>Motores de datos comunes en estas validaciones: SQL relacional, Oracle, MongoDB y Firestore
             (documentales) — la lógica de reconciliación es la misma, cambia solo la forma de consultar cada uno.</p>
     </div>
@@ -117,22 +113,18 @@
                 solo genera una alerta (ej. un test flaky conocido).</li>
         </ul>
         <h6>Ejemplo simplificado de pipeline (sintaxis estilo Azure DevOps/GitHub Actions):</h6>
-        <pre>
-            <code>
-                on: [pull_request]
-                jobs:
-                  regression:
-                    runs-on: ubuntu-latest
-                    steps:
-                      - uses: actions/checkout@v4
-                      - run: npm ci
-                      - run: npm run test:regression
-                      - uses: actions/upload-artifact@v4
-                        with:
-                          name: test-report
-                          path: reports/
-            </code>
-        </pre>
+        <pre><code>on: [pull_request]
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm run test:regression
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: reports/</code></pre>
         <p>Herramientas comunes: Azure DevOps, GitHub Actions y Jenkins para orquestar; Docker para entornos
             reproducibles; Git como base de todo el flujo.</p>
     </div>
