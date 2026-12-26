@@ -85,7 +85,7 @@ export const GRUPOS: Grupo[] = [
         explicacion: 'La prueba de resistencia sostiene una carga normal durante mucho tiempo. Encuentra fugas de memoria, conexiones sin cerrar y discos que se llenan.' },
       { id: 'r2', enunciado: 'Llegan 40 peticiones por segundo y cada una tarda 0,5 segundos. ¿Cuántas hay en curso en promedio?',
         opciones: ['8', '20', '40', '80'], correctas: [1],
-        explicacion: 'Ley de Little: en curso = tasa × duración = 40 × 0,5 = 20. Sirve para dimensionar usuarios virtuales y conexiones.' },
+        explicacion: 'Cada segundo entran 40 y cada una dura medio segundo, así que en cualquier momento hay unas 20 en curso. Sirve para saber cuántos usuarios virtuales reservar.' },
       { id: 'r3', enunciado: 'El promedio es de 200 ms y el percentil 95 es de 3 segundos. ¿Qué conclusión es válida?',
         opciones: ['El 95 % de las peticiones tarda 3 segundos', 'Un 5 % de las peticiones tarda 3 segundos o más', 'La prueba está mal hecha', 'El sistema cumple, porque el promedio es bajo'], correctas: [1],
         explicacion: 'El 95 % de las peticiones tardó 3 segundos o menos, y el 5 % restante tardó eso o más. Con el promedio no se ve ese grupo.' },

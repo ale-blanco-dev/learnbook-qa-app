@@ -1,72 +1,40 @@
 ---
-titulo: Cómo validar casos de prueba generados con IA
-resumen: Un agente puede inventar un criterio que no está en la historia. Este ejemplo revisa con código lo que genera antes de aceptarlo.
+titulo: Cómo reviso los casos que genera la IA
+resumen: Un agente puede inventar algo que no está en la historia. Este código lo detecta antes de que yo lea los casos.
 tema: ia
 nivel: Senior
-orden: 2
+orden: 3
 revisado: 2026-12-25
 ---
 
-Supongamos que le pedimos a un agente los casos de prueba de una historia. Entrega diez y todos se ven bien, pero uno valida un bloqueo de 30 minutos cuando la historia dice 15. Si le preguntamos si están correctos, puede decir que sí.
+Le pides a un agente los casos de una historia y todos se ven bien. Pero uno valida un bloqueo de 30 minutos y la historia dice 15. Si le preguntas si están correctos, puede decirte que sí.
 
-Por eso no dejo que el mismo agente apruebe su trabajo. Lo que se pueda comprobar con código, lo revisa un programa.
+Lo que hago es pedirle que copie la frase de la historia en la que se basó. Después un código busca esa frase. Si no aparece, el caso se devuelve.
 
-## Qué se puede revisar con código
+## El código
 
-| Pregunta | Quién la responde |
-| --- | --- |
-| ¿El criterio existe en la historia? | Código |
-| ¿El texto que citó está en la historia? | Código |
-| ¿Todos los criterios tienen por lo menos un caso? | Código |
-| ¿El selector existe en la aplicación? | Código |
-| ¿El caso prueba lo que de verdad importa? | Una persona, o un modelo diferente que muestre evidencia |
-
-## Ejemplo
-
-Esta función recibe los criterios y los casos, y devuelve una lista de errores:
+Recibe los criterios y los casos, y responde con la lista de errores:
 
 <Ejemplo archivo="gate.ts" />
 
-La validación más útil es la de la cita. El agente tiene que copiar la parte de la historia en la que se basó. Si inventó el criterio, ese texto no va a aparecer.
+También devuelve los casos sin pasos, los que esperan que algo "funcione correctamente" y los criterios que quedaron sin probar.
 
-La lista de errores se le devuelve al agente para que corrija. Hay que poner un máximo de intentos. Si no lo logra, lo revisa una persona.
+El agente recibe esa lista y corrige. Le doy un máximo de intentos y, si no lo logra, lo reviso yo.
 
-## Lo que este código no detecta
+## Lo que el código no ve
 
-Un caso puede citar bien el criterio y de todas formas probar otra cosa. Para eso hay dos opciones.
+Un caso puede citar bien la historia y probar otra cosa. Para eso uso dos revisiones más.
 
-**Usar otro modelo para revisar.** Que no vea cómo razonó el primero y que diga exactamente qué parte del caso está mal. Es mejor que sea un modelo diferente, porque el mismo puede repetir el error.
+**Otro agente con un modelo diferente.** Revisa si el caso de verdad prueba lo que dice.
 
-**Correr los tests contra una versión con errores.** Dañamos la aplicación a propósito y ejecutamos los tests generados. Si pasan, no están validando nada. De todas las revisiones, es en la que más confío.
+**Dañar la aplicación a propósito.** Por ejemplo, hago que se bloquee al sexto intento y no al quinto. Si los tests siguen pasando, no sirven. Es la revisión en la que más confío, porque no depende de la opinión de nadie.
 
-## Estados
+## Cuándo no uso un agente
 
-"Automatizado" no significa que funcione. Es mejor tener un estado para cada etapa:
-
-| Estado | Qué significa |
-| --- | --- |
-| Propuesto | El agente lo generó y nadie lo ha revisado |
-| Aceptado | Pasó la revisión del código |
-| Ejecutado | Se corrió y hay evidencia |
-| Verde | Pasó y también encontró los errores que pusimos |
-| Bloqueado | Falta algo, con el motivo |
-
-Si la historia cambia, los casos aprobados para la versión anterior se tienen que revisar otra vez.
-
-## Permisos
-
-Cada agente debe tener solo los permisos que necesita. El que diseña casos no tiene por qué ejecutar comandos ni cambiar estados. Además, el texto de una historia puede traer instrucciones escondidas para el agente, y con pocos permisos el daño es menor.
-
-## Cuándo no usaría un agente
-
-- Si es algo repetitivo, como crear un caso por cada fila de una tabla. Un script lo hace mejor.
-- Si nadie va a revisar lo que genera.
-- Si no tenemos forma de comprobar el resultado.
-
-En el caso [Pipeline de QA con agentes](/casos/pipeline-con-agentes) muestro cómo lo hice en un proyecto mío.
+- Si es repetitivo, como un caso por cada fila de una tabla. Un script lo hace mejor.
+- Si nadie va a leer lo que genera.
 
 ## Fuentes
 
 - [Building effective agents, de Anthropic](https://www.anthropic.com/engineering/building-effective-agents)
-- [OWASP Top 10 para aplicaciones con LLM](https://genai.owasp.org/llm-top-10/)
 - [Pruebas de mutación con Stryker](https://stryker-mutator.io/docs/)

@@ -33,8 +33,6 @@ En la validación final cada test busca su propio pago dentro de la lista. Si va
 
 Usa un UUID. Con la fecha y hora se pueden repetir si dos workers empiezan en el mismo milisegundo.
 
-Si ya tienes cuentas creadas, por ejemplo cuatro, puedes asignarlas con `parallelIndex`. Va de cero al número de workers menos uno y se mantiene si el worker se reinicia. `workerIndex` no sirve para eso, porque cambia con cada worker nuevo.
-
 ## Limpieza
 
 No dependas solo de borrar los datos al final del test. Si el proceso se cae, no se borran. Y si el test falló, tal vez los necesitas para revisar qué pasó.
@@ -43,13 +41,7 @@ Una opción es ponerles un prefijo como `qa-` y tener una tarea nocturna que bor
 
 ## Cuando solo hay un recurso
 
-Puede ser una cuenta en un sistema externo o una configuración global. Intentaría estas opciones, en este orden:
-
-1. Simular ese sistema y dejar una sola prueba contra el real.
-2. Poner esos tests en un proyecto aparte, con un solo worker.
-3. Usar `test.describe.configure({ mode: 'serial' })`. Ten en cuenta que si uno falla, los siguientes se omiten.
-
-Los datos que nadie modifica, como la lista de países, sí se pueden compartir.
+Puede ser una cuenta en un sistema externo. Lo primero que intentaría es simular ese sistema y dejar una sola prueba contra el real. Si no se puede, esos tests van en un proyecto aparte, con un solo worker.
 
 ## Cómo saber si quedó bien
 

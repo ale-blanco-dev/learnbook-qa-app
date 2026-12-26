@@ -29,7 +29,7 @@ Este test abre la app, entra a un pago dentro de un WebView y vuelve a la parte 
 
 ## Esperas
 
-La documentación de Selenium recomienda no mezclar esperas implícitas y explícitas, porque los tiempos dejan de ser los que configuraste. Deja la implícita en cero, que es el valor por defecto, y usa `WebDriverWait`. Tampoco uses `Thread.sleep`.
+Usa `WebDriverWait` y deja la espera implícita en cero, que es el valor por defecto. La documentación de Selenium recomienda no mezclarlas. Tampoco uses `Thread.sleep`.
 
 ## Permisos
 
@@ -44,19 +44,13 @@ En iOS ten cuidado con `autoAcceptAlerts`, porque acepta todas las alertas, incl
 
 ## Datos entre una prueba y otra
 
-`noReset` y `fullReset` vienen en `false`. En Android eso borra los datos de la app en cada sesión, sin volver a instalarla.
-
-Si activas `noReset` para no iniciar sesión cada vez, la suite va más rápido, pero cada test depende de lo que dejó el anterior. Es mejor crear la sesión por API o entrar con un deep link de pruebas.
+Si activas `noReset` para no iniciar sesión cada vez, la suite va más rápido, pero cada test depende de lo que dejó el anterior. Es mejor crear la sesión por API.
 
 ## Cuando sigue fallando
 
 Guarda una captura y el XML de la pantalla (`getPageSource()`) cuando el test falle. Con eso casi siempre se ve si había una alerta encima o si estaba en otra pantalla.
 
 Compara también las versiones de tu equipo y las de la granja. Por ejemplo, UiAutomator2 desde la versión 9 necesita Appium 4.
-
-## Cuándo no usar Appium
-
-Si es una regla de negocio, pruébala con unitarias. Si el cambio está solo en el contenido del WebView, pruébalo como una página web. Y si la app es solo Android o solo iOS y el equipo programa en nativo, revisa Espresso o XCUITest, que corren junto al código de la app.
 
 ## Fuentes
 

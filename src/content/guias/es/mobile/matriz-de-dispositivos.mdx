@@ -1,64 +1,51 @@
 ---
 titulo: En qué dispositivos probar una app
-resumen: Cómo elegir pocos dispositivos que cubran los problemas más comunes, con un script que ayuda a armar la lista.
+resumen: Cómo elegir pocos teléfonos que cubran los problemas más comunes, y cuándo usar emulador, teléfono real o granja.
 tema: mobile
 nivel: Mid
 orden: 1
 revisado: 2026-12-25
 ---
 
-No podemos probar en todos los teléfonos, y tampoco hace falta. Si dos tienen la misma versión de Android, una memoria parecida y casi la misma pantalla, lo más probable es que fallen en lo mismo. Es mejor tener pocos que sean diferentes entre sí.
+No podemos probar en todos los teléfonos, y tampoco hace falta. Si dos son muy parecidos, lo más probable es que fallen en lo mismo. Es mejor tener pocos que sean diferentes entre sí.
 
-## Qué diferencias revisar
+## Cómo armo la lista
 
-| Diferencia | Qué puede fallar | Cuándo darle prioridad |
-| --- | --- | --- |
-| Versión del sistema | Permisos, notificaciones, tareas en segundo plano | Siempre. Usa la más vieja que soporta la app y la más nueva |
-| Fabricante | El ahorro de batería cierra la app, cámara, teclado | Si la app usa segundo plano o hardware |
-| Memoria | La app se cierra al volver de otra | Si el usuario sale a la cámara o a la app del banco |
-| Tamaño de pantalla y de letra | Botones que no se ven, textos cortados | Formularios largos y pagos |
-| Red | Pagos dobles, pantallas congeladas | Cualquier operación con dinero |
+Pido los datos de uso de la app y elijo cuatro o cinco:
 
-Para el tamaño de letra y la red no necesitas otro teléfono. Los puedes cambiar en el que ya tienes.
-
-## Cómo armar la lista
-
-Necesitamos dos datos: qué dispositivos usan más nuestros usuarios y qué riesgos queremos cubrir. Este script busca un grupo pequeño que cubra todos los riesgos y, si hay empate, elige el más usado:
-
-<Ejemplo archivo="matriz.mjs" />
-
-Con estos datos de ejemplo el resultado es:
-
-| Dispositivo | Riesgos que cubre |
+| Teléfono | Por qué |
 | --- | --- |
-| Xiaomi Redmi 12 | Permisos de Android 13 o más, poca memoria |
-| iPhone SE 2022 | iOS, pantalla pequeña |
-| Samsung J7 | Android más viejo con soporte |
+| El más usado por nuestros usuarios | Si falla ahí, se enteran todos |
+| Un Android con la versión más vieja que soportamos | Permisos y funciones que cambian entre versiones |
+| Un Android económico, con poca memoria | La app se puede cerrar al salir a la cámara o al banco |
+| Un iPhone de pantalla pequeña | Botones que no se ven y textos cortados |
+| Uno con la versión más nueva del sistema | Cambios que todavía no conocemos |
 
-Los tres suman el 33 % de las sesiones, pero falta el más usado, que es el Samsung A15. Lo agregamos a mano y quedan cuatro.
+A veces un solo teléfono cumple dos condiciones y la lista queda más corta.
 
-El script no garantiza que sea el grupo más pequeño posible. Para una lista de este tamaño funciona bien.
+Si la app usa la cámara o trabaja en segundo plano, agrega otro fabricante. Algunos cierran las aplicaciones para ahorrar batería.
+
+## Lo que se prueba en cualquier teléfono
+
+No necesitas otro dispositivo para probar con letra grande, mala conexión, modo avión o poca batería. Son cambios en la configuración del que ya tienes.
+
+Con pagos no me salto la mala conexión. Si se cae la red después de pagar, el usuario puede oprimir otra vez y pagar dos veces.
 
 ## Emulador, teléfono real o granja
 
 | Dónde | Para qué usarlo | Para qué no |
 | --- | --- | --- |
-| Emulador o simulador | Lógica, navegación y versiones del sistema en cada cambio | Rendimiento, cámara o problemas de un fabricante |
-| Teléfono real | Explorar la app, reproducir defectos, ver si es fluida | Probar muchas combinaciones |
+| Emulador o simulador | Lógica, navegación y versiones del sistema | Rendimiento, cámara o problemas de un fabricante |
+| Teléfono real | Explorar la app y reproducir defectos | Probar muchas combinaciones |
 | Granja en la nube | Correr todo antes de publicar | Pruebas rápidas mientras se desarrolla |
 
-Una forma de organizarlo es usar emulador en cada cambio, los teléfonos de la lista corta cada noche y la lista completa antes de publicar.
+## Si no tienes datos
 
-## Algunos casos especiales
-
-- Si la app es nueva y no tiene usuarios, empieza con la versión más vieja y la más reciente de cada sistema.
-- Si el cambio fue solo en el servidor, prueba en un Android y un iPhone. Lo demás se valida en la API.
-- Si es una app interna y todos tienen el mismo teléfono, prueba en ese, con mala red y letra grande.
-
-Revisa la lista cada cierto tiempo, porque los teléfonos de los usuarios van cambiando.
+- **La app es nueva:** empieza con la versión más vieja y la más reciente de cada sistema.
+- **El cambio fue solo en el servidor:** prueba en un Android y un iPhone. Lo demás se valida en la API.
+- **Es una app interna:** prueba en el teléfono que entrega la empresa.
 
 ## Fuentes
 
 - [Cambios por versión de Android](https://developer.android.com/about/versions)
-- [Permiso de notificaciones en Android](https://developer.android.com/develop/ui/views/notifications/notification-permission)
 - [Simulador y dispositivos en Apple](https://developer.apple.com/documentation/xcode/running-your-app-in-simulator-or-on-a-device)

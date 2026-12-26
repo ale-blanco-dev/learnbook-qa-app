@@ -35,32 +35,17 @@ Es el tiempo desde que se sube el cambio hasta que terminan las pruebas. Si tard
 
 ### Rojos falsos
 
-De todas las corridas que fallaron, cuántas no eran por un defecto. Si son muchas, el equipo deja de confiar en la suite.
+Son las veces que la suite falló y no había ningún defecto. Si pasa seguido, el equipo deja de confiar en ella.
 
 ### Tests que pasaron con reintento
 
-Playwright los guarda en el reporte JSON. Con este script podemos sacar el porcentaje:
-
-<Ejemplo archivo="tasa-flaky.mjs" />
-
-```bash
-npx playwright test --reporter=json > reporte.json
-node tasa-flaky.mjs reporte.json
-```
-
-También hay que acordar qué hacer cuando ese porcentaje pase de cierto límite. Por ejemplo, no agregar tests nuevos hasta corregir los que están fallando.
+Playwright los marca como "flaky" en el reporte. Si cada semana son más, es mejor parar y corregirlos antes de agregar tests nuevos.
 
 ## Cuidado con usarlas para evaluar personas
 
 Si premiamos la cantidad de defectos, van a aparecer muchos defectos pequeños. Si castigamos los que llegan a producción, vamos a terminar discutiendo si eso era o no un defecto. Estas métricas deben hablar del proceso.
 
-También ayuda mostrar dos juntas, como la velocidad de entrega y los defectos en producción. Así se nota si una mejora a costa de la otra.
-
-## Equipos pequeños y pocos datos
-
-Si son tres personas que hablan todos los días, probablemente no necesitan un tablero. Y si pasaron de un defecto a dos, no lo reportes como un aumento del 100 %, porque con tan pocos datos eso no dice nada.
-
-Si hay una métrica que nadie mira hace un mes, quítala y espera a ver si alguien la pide.
+Y si hay una métrica que nadie mira hace un mes, quítala.
 
 ## Fuentes
 

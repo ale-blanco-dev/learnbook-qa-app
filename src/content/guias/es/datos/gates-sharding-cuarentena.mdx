@@ -26,7 +26,7 @@ Para que una prueba bloquee tiene que ser rápida, fallar solo cuando hay un pro
 
 <Ejemplo archivo="e2e.yml" />
 
-**`gate`** es el único job que se configura como obligatorio en la rama protegida. Si pusiéramos `pruebas (1)`, `pruebas (2)` y los demás, habría que cambiar la configuración del repositorio cada vez que agreguemos una parte.
+**`gate`** es el único job que se configura como obligatorio en la rama protegida. Así no hay que cambiar la configuración del repositorio cada vez que agreguemos una parte.
 
 **`if: always()`** es necesario en ese job. Cuando `pruebas` falla, GitHub omite los jobs que dependen de él, y un job omitido cuenta como exitoso. Sin esa línea se podría hacer merge con las pruebas en rojo.
 
@@ -36,23 +36,9 @@ Para que una prueba bloquee tiene que ser rápida, fallar solo cuando hay un pro
 
 ## En cuántas partes dividir
 
-Cada parte tiene que instalar todo otra vez, así que el tiempo no baja en la misma proporción:
+Empieza con dos o cuatro y mira cuánto baja el tiempo. Cada parte tiene que instalar todo otra vez, así que llega un punto en que agregas máquinas y casi no ganas nada.
 
-`tiempo ≈ preparación + pruebas ÷ partes`
-
-Por ejemplo, con 2 minutos de preparación y 24 de pruebas:
-
-| Partes | Tiempo |
-| --- | --- |
-| 4 | 8 min |
-| 8 | 5 min |
-| 16 | 3,5 min |
-
-De 8 a 16 usamos el doble de máquinas para ahorrar un minuto y medio.
-
-Si no tienes `fullyParallel`, Playwright reparte por archivos. Un archivo que tarda diez minutos va a demorar toda la corrida, así que primero divide ese archivo.
-
-Si toda la suite tarda tres minutos, no hace falta nada de esto.
+Si un solo archivo tarda diez minutos, primero divide ese archivo. Y si toda la suite tarda tres minutos, no hace falta nada de esto.
 
 ## Tests en cuarentena
 
@@ -60,8 +46,6 @@ Un test que falla sin motivo lo sacamos del `gate`, pero lo dejamos corriendo ap
 
 - Debe tener un responsable, una fecha y el motivo.
 - Tiene un tiempo máximo, por ejemplo dos semanas. Después se corrige o se borra.
-- Hay un máximo de tests en cuarentena, por ejemplo cinco.
-- Si es un flujo crítico, hay que cubrirlo de otra forma mientras se corrige.
 
 Cómo encontrar la causa está en [Qué hacer con un test flaky](/guias/web/tests-flaky).
 

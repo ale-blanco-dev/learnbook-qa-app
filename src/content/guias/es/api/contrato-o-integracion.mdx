@@ -16,7 +16,6 @@ Una prueba de contrato sirve para detectar eso antes de desplegar.
 | Aspecto | Contrato | Integración | De principio a fin |
 | --- | --- | --- | --- |
 | Qué valida | Que los dos servicios se sigan entendiendo | Que juntos hagan lo correcto | Que el usuario termine la tarea |
-| Qué hay que desplegar | Un servicio a la vez | Los dos | Todo |
 | Qué encuentra | Campos, tipos o códigos que cambiaron | Errores en reglas, transacciones y configuración | Errores entre todas las piezas |
 | Qué no encuentra | Que el valor esté mal | Otros servicios que también usan la API | En qué parte está la causa |
 
@@ -51,11 +50,7 @@ Con el contrato en verde pueden seguir pasando cosas como estas:
 - El cliente deja de esperar antes de que el servidor responda.
 - Se vencieron las credenciales del ambiente.
 
-Lo que sí podemos quitar son las pruebas de integración que solo revisaban nombres y tipos de campos, porque eso ya lo cubre el contrato.
-
-## Antes de empezar
-
-Habla con el otro equipo. Los dos tienen que estar de acuerdo en que un contrato roto detiene el despliegue, y alguien debe encargarse del Pact Broker, que es donde se publican los contratos.
+Antes de empezar con Pact, habla con el otro equipo. Los dos tienen que estar de acuerdo en que un contrato roto detiene el despliegue.
 
 ## Fuentes
 

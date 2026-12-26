@@ -25,7 +25,7 @@ export const TEMAS = {
   },
   ia: {
     nombre: 'IA en QA',
-    resumen: 'Cómo probar sistemas con IA y cómo usarla en QA.',
+    resumen: 'Cómo trabajo con agentes, skills y MCP, y cómo probar un sistema con IA.',
   },
 } as const;
 

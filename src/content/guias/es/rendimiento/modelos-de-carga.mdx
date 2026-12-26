@@ -1,59 +1,44 @@
 ---
 titulo: Carga abierta y carga cerrada en k6
-resumen: Cuándo configurar usuarios virtuales y cuándo peticiones por segundo, con un ejemplo donde el mismo servicio da resultados muy diferentes.
+resumen: Cuándo configurar usuarios virtuales y cuándo peticiones por segundo, explicado con la fila de un supermercado.
 tema: rendimiento
 nivel: Senior
 orden: 2
 revisado: 2026-12-25
 ---
 
-Una prueba con 200 usuarios virtuales puede salir bien y aun así el sistema caerse en producción con menos tráfico. Una razón es que, cuando el servicio se pone lento, los usuarios virtuales se quedan esperando y envían menos peticiones. La prueba le baja la carga al servidor sin que nos demos cuenta.
+Una prueba con 200 usuarios virtuales puede salir bien y aun así el sistema caerse en producción con menos tráfico. Muchas veces es por cómo se envió la carga.
 
 ## Cuál es la diferencia
 
-**Carga cerrada:** configuramos una cantidad de usuarios. Cada uno espera la respuesta antes de enviar otra petición.
+Piensa en la caja de un supermercado.
 
-**Carga abierta:** configuramos cuántas peticiones llegan por segundo. Siguen llegando aunque el servicio esté lento, como pasa en una página web con usuarios reales.
+**Carga cerrada:** hay diez clientes que dan vueltas. Pagan, salen y vuelven a hacer la fila. Si el cajero se pone lento, los diez esperan y nadie más llega. La fila nunca pasa de diez.
+
+**Carga abierta:** los clientes llegan de la calle. Si el cajero se pone lento, siguen llegando y la fila crece.
+
+Una web o una API pública se parece más a la segunda. Si la probamos con carga cerrada, cuando el servidor se pone lento le bajamos la carga sin darnos cuenta y el reporte sale mejor de lo que es.
 
 | Pregunta | Cerrada | Abierta |
 | --- | --- | --- |
 | ¿Qué configuro? | Usuarios virtuales | Peticiones por segundo |
-| ¿Qué pasa si el servicio se pone lento? | Baja la carga | La carga sigue igual y se acumula |
+| ¿Qué pasa si el servicio se pone lento? | Baja la carga | La carga sigue igual |
 | ¿Qué uso en k6? | `constant-vus`, `ramping-vus` | `constant-arrival-rate`, `ramping-arrival-rate` |
-| ¿Para qué casos? | Un proceso por lotes, un número fijo de cajas | Una web o una API pública |
-
-## Ejemplo
-
-Esta simulación tiene un servicio que responde en 50 ms, pero a mitad de la prueba se congela cinco segundos:
-
-<Ejemplo archivo="modelos-de-carga.mjs" />
-
-| Modelo | Peticiones | p95 | p99 | Más de 1 segundo |
-| --- | --- | --- | --- | --- |
-| Cerrado | 5.510 | 50 ms | 50 ms | 10 |
-| Abierto | 6.000 | 2.050 ms | 4.450 ms | 405 |
-
-El servicio es el mismo. Con carga cerrada los diez usuarios se quedaron esperando, solo hubo diez peticiones lentas y el p99 ni siquiera las muestra. Las otras 490 que debían llegar en ese momento nunca se enviaron.
-
-Si solo viéramos el primer reporte, diríamos que todo está bien. Este problema se conoce como omisión coordinada.
 
 ## Cuál usar
 
-Si las peticiones vienen de clientes por internet, usa carga abierta.
+Uso carga abierta cuando las peticiones vienen de personas por internet.
 
-Si la cantidad está limitada por el sistema, usa cerrada. Por ejemplo, con cincuenta datáfonos no puede haber más de cincuenta transacciones al mismo tiempo. También sirve para procesos que leen de una cola, con tantos usuarios como consumidores.
+Uso cerrada cuando la cantidad tiene un tope real. Por ejemplo, si hay cincuenta datáfonos no puede haber más de cincuenta transacciones al mismo tiempo.
 
-Ten cuidado con la carga abierta contra servicios de terceros. Pide permiso primero, porque la prueba sigue enviando peticiones aunque el servicio ya esté fallando.
+Si el servicio es de un tercero, pide permiso primero. La carga abierta sigue enviando peticiones aunque ya esté fallando.
 
-## Cuántos usuarios virtuales reservar
+## Si aparece `dropped_iterations`
 
-Con carga abierta k6 también necesita usuarios virtuales para enviar las peticiones. Se calculan así:
+Con carga abierta, k6 también necesita usuarios virtuales para enviar las peticiones. Se reservan en `preAllocatedVUs`.
 
-`usuarios = peticiones por segundo × duración de cada una en segundos`
-
-Para 50 por segundo que tardan 0,4 segundos necesitamos 20. Pero si el servicio se pone lento y tarda 2 segundos, necesitamos 100. Por eso reserva más en `preAllocatedVUs`.
-
-Si ves `dropped_iterations` desde el principio, faltan usuarios virtuales. Si aparecen a mitad de la prueba, puede ser que el servicio se esté poniendo lento.
+- Si sale desde el principio, reservaste muy pocos.
+- Si sale a mitad de la prueba, puede ser que el servicio se esté poniendo lento.
 
 ## Tipos de prueba
 
@@ -64,8 +49,6 @@ Si ves `dropped_iterations` desde el principio, faltan usuarios virtuales. Si ap
 | Estrés | Subir por encima de la hora pico | Encontrar en qué punto falla |
 | Pico | Subir de golpe y volver a bajar | Ver si se recupera solo |
 | Resistencia | Carga normal durante varias horas | Encontrar fugas de memoria o discos que se llenan |
-
-Al final revisa que k6 haya enviado la carga que configuraste y que la máquina donde lo corriste no estuviera al límite de CPU o red.
 
 ## Fuentes
 

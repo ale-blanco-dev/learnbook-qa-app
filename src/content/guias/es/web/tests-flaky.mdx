@@ -12,20 +12,18 @@ lab:
 
 Cuando un test falla y al volver a correrlo pasa, lo más fácil es dejarlo así y seguir. El problema es que no sabemos si el error estaba en el test o en la aplicación, y si era de la aplicación, ya salió a producción.
 
-Mi recomendación es no agregar reintentos hasta saber por qué falla. Estos son los pasos.
+Mi recomendación es no agregar reintentos hasta saber por qué falla.
 
 ## 1. Repetirlo hasta que falle
 
 Con Playwright podemos correr el mismo test muchas veces y apagar los reintentos:
 
 ```bash
-npx playwright test checkout.spec.ts --repeat-each=60 \
+npx playwright test checkout.spec.ts --repeat-each=50 \
   --retries=0 --trace=retain-on-failure
 ```
 
-¿Por qué 60? Si el test falla el 5 % de las veces y lo corres 20, hay un 36 % de probabilidad de que las 20 pasen y creas que está bien. Con 60 esa probabilidad baja a menos del 5 %. Si falla menos, hay que repetirlo más: para uno que falla el 1 % necesitas unas 300.
-
-Anota cuántas fallaron. Después del arreglo vas a correr la misma cantidad para comparar.
+Si pasa las 50, no quiere decir que esté bien. Puede ser que falle muy poco y no lo hayamos visto, así que lo corro más veces. Anota cuántas fallaron para comparar después del arreglo.
 
 ## 2. Buscar la causa
 
@@ -39,11 +37,9 @@ Cambia una sola cosa por corrida y mira si deja de fallar:
 | Simulas la respuesta de la API | Datos que cambian, latencia o límite de peticiones |
 | Dejas fija la fecha | Cambio de día, fin de mes, vencimientos |
 
-Si con nada de eso deja de fallar, puede ser un error de la aplicación. Abre la traza de una corrida que falló y la de una que pasó, y compara en qué orden llegaron las respuestas.
+Si con nada de eso deja de fallar, puede ser un error de la aplicación. Compara la traza de una corrida que falló con la de una que pasó.
 
 ## 3. Corregir
-
-Hay tres causas que conviene revisar primero.
 
 ### La validación no espera
 
@@ -68,41 +64,32 @@ await expect(page.getByRole('region', { name: 'Resultados' }))
   .toHaveAttribute('aria-busy', 'false');
 ```
 
-Si la pantalla no tiene nada que indique que terminó de cargar, pídeselo a desarrollo. El `aria-busy` también les sirve a las personas que usan lector de pantalla.
+Si la pantalla no tiene nada que indique que terminó de cargar, pídeselo a desarrollo.
 
 ### El error es de la aplicación
 
-Ejemplo: un buscador hace una petición por cada letra. Escribes "lu", pero la respuesta de "l" llega de última y la pantalla muestra los resultados de "l". El usuario también puede ver ese error.
+Por ejemplo, un buscador hace una petición por cada letra. Escribes "lu", pero la respuesta de "l" llega de última y se muestran los resultados de "l". Al usuario también le puede pasar.
 
-En ese caso, haz que el test responda siempre en el orden incorrecto. Así falla todas las veces, lo puedes reportar con evidencia y queda como regresión. En el lab [Búsqueda con respuestas desordenadas](/labs/busqueda) puedes practicarlo.
+Puedes practicar este caso en el lab [Búsqueda con respuestas desordenadas](/labs/busqueda).
 
-## Si no encuentras la causa
+## Si no encuentro la causa
 
-Si es un flujo crítico, sácalo del pipeline que bloquea, pero déjalo corriendo aparte, con un responsable y una fecha para revisarlo:
+Lo saco del pipeline que bloquea y lo dejo corriendo aparte, en cuarentena, con un responsable y una fecha:
 
 ```bash
 # Este bloquea el merge
-npx playwright test --grep-invert @cuarentena --fail-on-flaky-tests
+npx playwright test --grep-invert @cuarentena
 
 # Este solo informa
-npx playwright test --grep @cuarentena --repeat-each=10
+npx playwright test --grep @cuarentena
 ```
-
-Con `--fail-on-flaky-tests` la corrida falla si algún test necesitó un reintento para pasar.
-
-Si es un flujo menor, también puedes borrarlo. Solo deja escrito qué se queda sin probar.
 
 ## Cuándo sí uso reintentos
 
-Cuando la falla viene de algo que no controlamos: un ambiente compartido, una pasarela de pagos en modo de prueba o una granja de dispositivos. Eso sí, el reporte debe mostrar cuáles pasaron con reintento y alguien tiene que revisarlos. Con dos reintentos, un test que falla el 20 % de las veces casi nunca se ve en rojo.
-
-## ¿Y si falla muy poquito?
-
-También importa, porque se suma. Con 500 tests que fallan una de cada mil veces, cerca del 39 % de las corridas van a tener al menos un rojo falso. Después de ver varios de esos, el equipo deja de revisar los rojos.
+Cuando la falla viene de algo que no controlamos, como una pasarela de pagos en modo de prueba o una granja de dispositivos. Eso sí, alguien tiene que revisar cuáles pasaron con reintento. Si no, el problema queda escondido.
 
 ## Fuentes
 
 - [Reintentos en Playwright](https://playwright.dev/docs/test-retries)
 - [Esperas automáticas en Playwright](https://playwright.dev/docs/actionability)
-- [Opciones de línea de comandos](https://playwright.dev/docs/test-cli)
 - [Buenas prácticas de Playwright](https://playwright.dev/docs/best-practices)

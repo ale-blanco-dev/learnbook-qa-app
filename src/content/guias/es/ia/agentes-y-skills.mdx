@@ -1,0 +1,60 @@
+---
+titulo: Los agentes y skills que armé para QA
+resumen: Qué hace cada uno, qué permisos tiene y cómo escribo las instrucciones para que no se salgan de su tarea.
+tema: ia
+nivel: Mid
+orden: 2
+revisado: 2026-12-25
+---
+
+Trabajo con Claude Code. Ahí un **agente** es como un compañero con una sola tarea y permisos limitados. Una **skill** es un procedimiento escrito, para no explicar lo mismo cada vez.
+
+## Mis agentes
+
+| Agente | Qué hace |
+| --- | --- |
+| Analista | Busca frases ambiguas en la historia y prepara preguntas para negocio |
+| Diseñador | Escribe los casos de prueba |
+| Revisor | Revisa los casos con un modelo diferente al del diseñador |
+| Plan de pruebas | Propone riesgos, prioridades y alcance. Lo aprueba una persona |
+| Automatización web | Escribe los tests y Page Objects en Playwright |
+| Automatización API | Dice qué endpoint llamar y qué validar. El test lo genera el código |
+
+Los separé porque un solo agente haciendo todo termina revisándose a sí mismo. Además, así sé en qué paso salió algo mal.
+
+Ninguno puede abrir la terminal ni editar archivos por su cuenta. Solo usan las herramientas que les da mi [servidor MCP](/guias/ia/servidor-mcp-para-testing).
+
+## Mis skills
+
+**`qa-orchestrator`** lleva una historia de principio a fin. Escribo `/qa-orchestrator US-LOCKOUT` y empieza. En cada paso le pregunta al servidor qué sigue y llama al agente que corresponde. No decide el orden.
+
+**`mcp-auditor`** sirve para revisar un servidor MCP. En lugar de confirmar que funciona, busca en qué condiciones deja de funcionar: qué pasa si llamo dos veces la misma herramienta, si llega un dato inválido o si el resultado dice "éxito" sin serlo. Cada hallazgo tiene que decir si está confirmado o si es una sospecha.
+
+## Cómo escribo las instrucciones
+
+Estas dos reglas son de `qa-orchestrator`, tal como están en el archivo:
+
+```md
+- Never choose an agent yourself, never skip or reorder steps, never call an
+  agent that `next_step` did not name.
+- **Never invent a manual result.** No answer from the user means no result.
+```
+
+Lo que mejor me funciona:
+
+- Una sola tarea por agente.
+- Decirle qué no puede hacer, además de lo que sí.
+- Pedirle siempre el mismo formato de respuesta.
+- Explicarle qué hacer si se equivoca y cuántas veces puede intentar.
+- Si una regla es importante, ponerla también en el código. Las instrucciones se pueden ignorar, el código no.
+
+## Un ejemplo de esa última regla
+
+En una corrida el analista no marcó la palabra "correctamente" como ambigua. El servidor tiene una lista de palabras vagas, la encontró en la historia y le devolvió el trabajo. En el segundo intento la incluyó.
+
+Si empiezas con esto, haz primero un solo agente para algo que ya sabes hacer bien. Así te das cuenta rápido cuando se equivoca.
+
+## Fuentes
+
+- [Subagentes en Claude Code](https://code.claude.com/docs/en/sub-agents)
+- [Skills en Claude Code](https://code.claude.com/docs/en/skills)

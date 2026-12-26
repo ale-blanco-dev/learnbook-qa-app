@@ -7,39 +7,30 @@ orden: 1
 revisado: 2026-12-25
 ---
 
-"La plataforma debe soportar alta concurrencia y responder en menos de dos segundos". Con un requisito así no podemos hacer una prueba, porque no sabemos cuál operación, con cuántas peticiones ni si los dos segundos son para todos los usuarios.
+"La plataforma debe soportar alta concurrencia y responder rápido". Con un requisito así no podemos hacer una prueba, porque cada persona entiende algo diferente por rápido.
 
 ## Qué preguntar
 
-| Dato | Pregunta | Ejemplo |
-| --- | --- | --- |
-| Operación | ¿Qué está haciendo el usuario? | Consultar saldo |
-| Carga | ¿Cuántas peticiones por segundo hay en la hora pico? | 50 por segundo |
-| Percentil | ¿Para qué porcentaje de las peticiones aplica? | 95 % |
-| Tiempo | ¿Cuánto es lo máximo que puede tardar? | 400 ms |
-| Duración | ¿Por cuánto tiempo se mantiene esa carga? | 10 minutos |
-| Si no cumple | ¿Qué hacemos? | No se publica |
+| Pregunta | Ejemplo de respuesta |
+| --- | --- |
+| ¿Qué está haciendo el usuario? | Consultar el saldo |
+| ¿Cuánto tráfico hay en la hora pico? | 50 consultas por segundo |
+| ¿Cuánto es lo máximo que puede tardar? | 400 ms para casi todos (el 95 %) |
+| ¿Por cuánto tiempo se mantiene esa carga? | 10 minutos |
+| ¿Qué hacemos si no cumple? | No se publica |
 
-Con esas respuestas el requisito queda así: con 50 consultas de saldo por segundo durante 10 minutos, el 95 % responde en menos de 400 ms, el 99 % en menos de un segundo y falla menos del 1 %.
+El tráfico se saca de los registros de producción, mirando el día de más uso. Si el producto es nuevo, usa un estimado y deja escrito quién lo aprobó.
 
-La carga se saca de los registros de producción, mirando la hora pico del mes con más uso. Si el producto es nuevo, usa un estimado y deja escrito quién lo aprobó.
-
-## Usuarios no es lo mismo que peticiones
-
-A veces nos piden "mil usuarios concurrentes". Para saber cuántas peticiones son, podemos usar esta fórmula:
-
-`peticiones por segundo = usuarios × operaciones de cada uno ÷ tiempo en segundos`
-
-Mil usuarios que hacen tres consultas en diez minutos son 1.000 × 3 ÷ 600, es decir, 5 peticiones por segundo. Es muy diferente a enviar mil al mismo tiempo.
+Si te piden "mil usuarios concurrentes", pregunta qué hace cada uno. Mil personas que consultan el saldo de vez en cuando no generan la misma carga que mil peticiones al mismo tiempo.
 
 ## El script
 
 <Ejemplo archivo="umbrales.ts" />
 
 - **`thresholds`** define cuándo la prueba falla. Un `check` que no se cumple solo queda en el reporte, por eso también hay un umbral para `checks`.
-- **`operacion:consulta`** mide solo esa operación. Si la mezclamos con el inicio de sesión, no sabemos cuál de las dos está lenta.
-- **`dropped_iterations`** debe quedar en cero. Si no, k6 no alcanzó a enviar toda la carga que le pedimos.
-- **`abortOnFail`** detiene la prueba si hay muchos errores. Le damos 30 segundos antes de empezar a evaluar para que haya suficientes peticiones.
+- **`operacion:consulta`** mide solo esa operación, sin mezclarla con el inicio de sesión.
+- **`dropped_iterations`** debe quedar en cero. Si no, k6 no alcanzó a enviar toda la carga.
+- **`abortOnFail`** detiene la prueba si hay muchos errores.
 
 Se ejecuta así:
 
@@ -51,17 +42,15 @@ Si un umbral no se cumple, k6 termina con error y el pipeline se detiene.
 
 ## SLI, SLO y SLA
 
-- **SLI:** lo que medimos, por ejemplo el tiempo de respuesta.
-- **SLO:** el objetivo del equipo, por ejemplo 95 % en menos de 400 ms.
-- **SLA:** lo que se acordó con el cliente, con consecuencias si no se cumple.
-
-En la prueba conviene usar un límite más bajo que el SLO, porque en producción hay más cosas que afectan el tiempo.
+- **SLI:** lo que medimos. "Cuánto tarda la consulta".
+- **SLO:** el objetivo del equipo. "Menos de 400 ms".
+- **SLA:** lo que se le prometió al cliente, con consecuencias si no se cumple.
 
 ## Si todavía no sabes qué límite poner
 
-Corre la prueba al menos tres veces, mira cuánto cambia el resultado y define el límite con esos datos.
+Corre la prueba unas tres veces y mira qué resultado es normal para tu sistema. Con eso ya puedes proponer un límite.
 
-Si el ambiente de pruebas es mucho más pequeño que producción, el tiempo exacto no te sirve. En ese caso compara contra la versión anterior en el mismo ambiente. Y si lo usan otros equipos, coordina el horario, porque su carga también afecta tu resultado.
+Si el ambiente de pruebas es mucho más pequeño que producción, el tiempo exacto no te sirve. Ahí es mejor comparar la versión nueva contra la anterior en el mismo ambiente.
 
 ## Fuentes
 

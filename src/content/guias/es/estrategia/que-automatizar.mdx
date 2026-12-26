@@ -1,6 +1,6 @@
 ---
 titulo: Qué automatizar y qué dejar manual
-resumen: Cómo calcular si vale la pena automatizar un caso, en qué nivel hacerlo y cuándo es mejor seguir probándolo a mano.
+resumen: Las preguntas que hago antes de automatizar un caso, en qué nivel hacerlo y cuándo es mejor seguir probándolo a mano.
 tema: estrategia
 nivel: Mid
 orden: 2
@@ -9,56 +9,39 @@ revisado: 2026-12-25
 
 Muchas veces la meta es "automatizar el 80 % de los casos". El problema es que ahí cuenta igual un caso que se ejecuta todos los días y uno que se ejecuta una vez al año, y los dos hay que mantenerlos.
 
-## Calcular si vale la pena
+## Qué pregunto antes de automatizar
 
-Podemos hacer una cuenta sencilla:
-
-```text
-meses para recuperar = construcción / (ahorro mensual - mantenimiento mensual)
-```
-
-Por ejemplo, un test que toma 8 horas construir, ahorra 30 minutos por ejecución y necesita 30 minutos de mantenimiento al mes:
-
-| Concepto | Se ejecuta 12 veces al mes | Se ejecuta 1 vez al mes |
-| --- | --- | --- |
-| Ahorro mensual | 6 h | 0,5 h |
-| Ahorro menos mantenimiento | 5,5 h | 0 h |
-| El tiempo se recupera en | mes y medio | nunca |
-
-Esta cuenta solo mide horas. Si es un flujo crítico, puede valer la pena automatizarlo para enterarnos rápido de que se dañó, así no ahorre tiempo.
+- ¿Cada cuánto lo ejecutamos? Si es en cada entrega, vale la pena. Si es una vez al año, seguramente no.
+- ¿Qué pasa si se daña y nadie se da cuenta? Si son pagos o el inicio de sesión, lo automatizo aunque no ahorre tiempo.
+- ¿La pantalla ya está estable? Si cambia cada semana, voy a pasar más tiempo arreglando el test que probando.
+- ¿Se puede saber si pasó sin que una persona mire? Si no, mejor manual.
 
 ## Elegir el nivel
 
-Antes de automatizar por la interfaz, revisa si la misma falla se puede encontrar en un nivel más bajo. Son pruebas más rápidas y fáciles de mantener.
+Antes de automatizar por la interfaz, reviso si la misma falla se puede encontrar más abajo. Son pruebas más rápidas y fáciles de mantener.
 
-| Qué quieres validar | Dónde probarlo | Por qué |
-| --- | --- | --- |
-| Un cálculo o una regla de negocio | Unitarias | Se prueban todos los límites en milisegundos |
-| Permisos, validaciones y errores | API | La interfaz no deja enviar muchos de esos casos |
-| Que dos servicios se sigan entendiendo | Contrato | No hay que desplegar los dos |
-| Que un componente muestre bien su estado | Componente | No hay que recorrer todo el flujo |
-| Que el usuario pueda terminar la tarea | Interfaz, de principio a fin | Es donde se ve todo funcionando junto |
+| Qué quieres validar | Dónde probarlo |
+| --- | --- |
+| Un cálculo o una regla de negocio | Unitarias |
+| Permisos, validaciones y errores | API |
+| Que dos servicios se sigan entendiendo | Contrato |
+| Que el usuario pueda terminar la tarea | Interfaz |
 
-Si tenemos diez combinaciones de un descuento, no hace falta iniciar sesión diez veces. Se prueban todas en la regla y se deja un solo caso por la interfaz para confirmar que el descuento se aplica.
+Si tenemos diez combinaciones de un descuento, no hace falta iniciar sesión diez veces. Se prueban todas en la regla y se deja un solo caso por la interfaz.
 
 ## Qué dejar manual
 
-- Pantallas que todavía cambian cada semana.
 - Lo que hay que mirar para saber si está bien, como si un mensaje de error se entiende.
 - Funcionalidades que el equipo todavía no tiene claras. Primero haz pruebas exploratorias y pregunta.
-- Algo que se hace una sola vez, como una migración. Un script temporal es suficiente.
-
-Lo que encuentres en las pruebas exploratorias lo puedes automatizar después, si es algo que se va a repetir.
+- Algo que se hace una sola vez, como una migración.
 
 ## Cuándo borrar un test
 
 También hay que sacar tests de la suite. Yo revisaría los que cumplen alguna de estas condiciones:
 
 - Otro test, en un nivel más bajo, ya encuentra la misma falla.
-- Lleva un año sin encontrar un defecto, pero sí lo hemos tenido que arreglar varias veces.
+- Nunca ha encontrado un defecto, pero sí lo hemos tenido que arreglar varias veces.
 - Nadie sabe qué está validando.
-
-Bórralo en un commit aparte y explica el motivo. Si después hace falta, queda en el historial de Git.
 
 ## Comprueba que el test sirve
 

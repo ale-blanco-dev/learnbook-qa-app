@@ -1,49 +1,53 @@
 ---
 titulo: Pipeline de QA con agentes
-resumen: Un proyecto mío en el que varios agentes convierten una historia de usuario en pruebas de Playwright, y un programa revisa cada paso.
+resumen: Mi proyecto personal de QA con IA. Toma una historia de usuario y llega hasta las pruebas ejecutadas, el defecto y el reporte.
 tipo: Proyecto personal
 estado: En construcción, solo local
-herramientas: TypeScript, MCP, Playwright, SQLite
+herramientas: Claude Code, MCP, TypeScript, Playwright, SQLite
 orden: 1
 ---
 
-Quería saber si unos agentes de IA podían tomar una historia de usuario y llegar hasta las pruebas automatizadas, sin tener que creerles todo lo que dicen. Para eso construí un servidor MCP y un grupo de agentes, uno para cada etapa.
+Quería saber hasta dónde podía llegar con agentes de IA en QA sin tener que creerles todo. Empecé en octubre de 2026 con el análisis de historias y lo he ido ampliando por partes.
 
-La regla principal es que ningún agente puede aprobar su trabajo ni cambiar el estado de una historia. Eso lo hace el servidor con código.
+La regla es sencilla: los agentes proponen, el código revisa y el resultado sale de las pruebas ejecutadas. El paso a paso está en [Cómo trabajo con IA en QA](/guias/ia/como-trabajo-con-ia).
 
-## Cómo funciona
+## Qué hace hoy
 
-- **El agente tiene que citar la historia.** Si dice que algo es ambiguo, copia el texto y el servidor revisa que exista.
-- **El que diseña los casos y el que los revisa usan modelos diferentes.** El servidor lee la configuración de los dos y, si no puede confirmarlo, rechaza la revisión.
-- **Las pruebas generadas también se prueban.** Se ejecutan contra la aplicación correcta y contra siete versiones a las que les puse un defecto. Si no lo encuentran, la historia queda bloqueada.
-- **Nadie puede escribir un resultado a mano.** Durante el desarrollo encontré que la herramienta para cambiar estados aceptaba cualquier autor, así que se podía poner un verde como si lo hubiera calculado el sistema. Ya lo corregí.
+- Encuentra frases ambiguas en una historia y prepara las preguntas para negocio.
+- Diseña los casos y los revisa con otro modelo.
+- Automatiza con Playwright, en web y API.
+- Permite ejecutar los casos a mano y registrar los resultados.
+- Importa casos que ya existían en Gherkin.
+- Arma un plan de pruebas por prioridad, que aprueba una persona.
+- Abre defectos, los marca como corregidos y avisa si vuelven a aparecer.
+- Genera el reporte final y dice qué quedó sin probar.
 
-## Resultados
+El proyecto tiene 311 pruebas propias. Corren sin usar IA, así que no gastan tokens.
 
-Lo probé con una historia de bloqueo de cuenta:
+## La historia que más me sirvió
+
+Una cuenta se bloquea por 15 minutos después de 5 intentos fallidos. El agente entregó cuatro casos, uno por cada criterio, y el revisor pidió cambios en otras cosas.
+
+Cuando los leí faltaba lo básico: probar que con 4 intentos **no** se bloquea y que a los 14 minutos **sigue** bloqueada. Ninguno de los dos agentes lo dijo.
+
+Agregué un aviso para los números de cada criterio y cambié las instrucciones. En la siguiente ronda aparecieron los dos casos.
+
+## Cómo sé que las pruebas sirven
+
+Hice una aplicación pequeña de inicio de sesión y siete copias con un defecto diferente. En una, por ejemplo, la cuenta se bloquea al sexto intento.
 
 | Prueba | Resultado |
 | --- | --- |
-| 6 casos contra la aplicación correcta | Los 6 pasaron |
-| Los mismos casos contra 7 versiones con defectos | Encontró los 7 |
-| Marcar a propósito la aplicación correcta como defectuosa | Quedó bloqueada, como se esperaba |
-| Tiempo de la corrida completa | Bajó de 2 min 33 s a 1 min 10 s al correr tres controles en paralelo |
+| Los 6 casos contra la aplicación correcta | Pasaron los 6 |
+| Los mismos casos contra las 7 copias dañadas | Encontraron los 7 defectos |
 
-## El error que encontré a mano
+Todo eso tardaba 2 minutos y medio. Al correr tres copias al tiempo bajó a 1 minuto y 10 segundos.
 
-La historia dice que la cuenta se bloquea por 15 minutos después de 5 intentos fallidos. El agente entregó cuatro casos, uno por criterio. El código los aceptó y el agente revisor encontró dos problemas reales.
+## Lo que todavía no puedo decir
 
-Cuando leí la suite vi que faltaban los límites. Ningún caso probaba que con 4 intentos la cuenta **no** se bloquea, ni que a los 14 minutos **sigue** bloqueada. Todos los criterios tenían su caso, pero faltaba lo que cualquier QA hubiera probado.
+- **Que funciona en una aplicación real.** Las de práctica las hice yo, y los defectos también.
+- **Cada cuánto se equivocan los agentes.** Lo he corrido pocas veces y con pocas historias.
+- **Que la parte de API esté completa.** El código está probado, pero falta correrla con un modelo real.
+- **Mobile.** No está hecho.
 
-Agregué un aviso que busca los números de cada criterio y revisa si hay un caso con ese número y otro con el anterior. No bloquea, porque a veces se equivoca. En la siguiente ronda aparecieron los dos casos que faltaban y también una falsa alarma.
-
-## Lo que falta
-
-- La aplicación de prueba la hice yo. Es un inicio de sesión de unas 100 líneas y los siete defectos también los escogí yo.
-- Solo lo he corrido unas pocas veces con tres historias. No tengo suficientes datos para decir cada cuánto se equivocan los agentes.
-- Un paso conectado a la acción equivocada todavía puede pasar la revisión del código.
-- El agente que analiza la historia no siempre responde igual. Dejó pasar una frase ambigua en la primera corrida y la encontró en la segunda, con una historia casi idéntica.
-
-El siguiente paso es probarlo con una aplicación que no haya hecho yo.
-
-Si quieres ver cómo se hace la revisión con código, está en [Cómo validar casos de prueba generados con IA](/guias/ia/agentes-con-gates).
+Lo siguiente es probarlo con una aplicación que no haya escrito yo.

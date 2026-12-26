@@ -23,16 +23,9 @@ Es mejor responderlas por separado y con personas diferentes, porque no todos ti
 
 ## De dónde sacar los datos
 
-Para la probabilidad podemos usar Git. Este comando muestra los 20 archivos que más han cambiado en los últimos seis meses:
+Para la probabilidad, revisa qué partes cambiaron más en el sprint y cuáles han tenido más defectos. Si un módulo está en las dos listas, va de primero.
 
-```bash
-git log --since="6 months ago" --name-only --pretty=format: -- src \
-  | grep . | sort | uniq -c | sort -rn | head -20
-```
-
-Compara esa lista con los defectos de las últimas versiones. Si un módulo aparece en las dos, va de primero.
-
-Para el impacto, revisa cuánto se usa cada pantalla y qué tickets llegan a soporte. También pregunta si la operación se puede deshacer. Un reporte mal alineado se corrige al otro día, pero una transferencia duplicada ya movió el dinero de alguien.
+Para el impacto, mira qué tickets llegan a soporte y pregunta si la operación se puede deshacer. Un reporte mal alineado se corrige al otro día, pero una transferencia duplicada ya movió el dinero de alguien.
 
 ## Ejemplo con una app de pagos
 
@@ -60,9 +53,7 @@ Quien aprueba la salida a producción tiene que saberlo. Puede ser una nota cort
 - Si hay una norma que exige ciertos casos, esos se ejecutan siempre. La prioridad es para los demás.
 - Si toda la suite tarda diez minutos, ejecútala completa.
 - No definas el impacto solo desde QA. Si negocio no participa, estás adivinando.
-- Revisa la lista en cada sprint, porque la probabilidad cambia con el código.
 
 ## Fuentes
 
 - [Syllabus ISTQB Foundation Level v4.0](https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/), sección de gestión del riesgo
-- [Documentación de git log](https://git-scm.com/docs/git-log)

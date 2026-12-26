@@ -30,8 +30,6 @@ Para encontrarlo usamos `IS NOT`, que en SQLite sí compara los nulos. Con `<>` 
 
 ## Qué validar
 
-Van de la más sencilla a la más costosa:
-
 | Validación | Qué encuentra |
 | --- | --- |
 | Fecha de la última carga | Que no corrió o se quedó en un día anterior |
@@ -46,9 +44,7 @@ Agrupa siempre por fecha o región. Con un solo total puede faltar un día, sobr
 
 ## Si la tabla es muy grande
 
-1. Compara solo las filas que cambiaron desde la última carga, con un margen para las que llegan tarde.
-2. Calcula un hash por bloques en los dos lados y revisa el detalle solo donde no coincida.
-3. Compara todos los montos altos y una muestra al azar del resto. Con esto encuentras errores generales, pero no puedes asegurar que no falte alguna fila.
+Compara solo las filas que cambiaron desde la última carga. Si aun así son muchas, revisa todos los montos altos y una muestra del resto. En el reporte escribe que fue una muestra, porque no puedes asegurar que no falte alguna fila.
 
 ## Diferencias que sí son normales
 
@@ -61,15 +57,13 @@ Antes de automatizar la validación, acuerda con el equipo cuáles son. Si no, v
 
 ## Probar la transformación
 
-Lo anterior nos avisa cuando el dato ya está mal. También podemos probar la transformación antes, con pocos datos y un resultado conocido: un nulo, un texto vacío, un valor negativo, un carácter especial, un cambio de año y un duplicado.
+También podemos probarla antes, con pocos datos y un resultado conocido: un nulo, un texto vacío, un valor negativo, una tilde y un duplicado.
 
 Ejecuta además la misma carga dos veces y confirma que el resultado no cambia.
 
 ## Qué hacer si no coincide
 
 La carga debería detenerse antes de publicar los datos. Un correo solo sirve si alguien lo lee a tiempo.
-
-Si la tabla es una copia sin transformaciones, o es para un tablero que nadie usa para decidir, el conteo puede ser suficiente.
 
 ## Fuentes
 

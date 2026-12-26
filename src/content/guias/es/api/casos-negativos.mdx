@@ -13,8 +13,6 @@ Que la pantalla no deje escribir un valor negativo no significa que la API lo re
 
 No basta con validar que responda `400`. También hay que confirmar que no guardó nada, porque el servicio puede guardar primero, validar después y responder el código correcto con el dato malo en la base.
 
-Con un caso por cada regla de validación es suficiente. Si son muchas reglas, se prueban con unitarias y en la API dejamos una para confirmar que el validador se está usando.
-
 ## Peticiones repetidas
 
 Ejemplo: el usuario paga, se cae la red antes de recibir la respuesta y la app vuelve a enviar el pago. ¿Se cobra una vez o dos?
@@ -43,21 +41,16 @@ Estas pruebas cubren los tres casos. Las corro contra un servicio de ejemplo:
 
 Antes de consultar con Luis, el test confirma que Ana sí puede ver el pago. Si no hiciéramos eso, un id equivocado también daría `404` y el test pasaría sin probar la autorización.
 
-## ¿403 o 404?
-
-Con `403` le estamos diciendo a la persona que el recurso existe. Con `404` no. Si los ids se pueden adivinar o la información es sensible, prefiero `404`. En cualquier caso, toda la API debería responder igual.
-
 ## Varios roles
 
-Cuando hay varios roles, haz una tabla con el equipo. Después cada celda se puede convertir en un caso:
+Cuando hay varios roles, haz una tabla con el equipo. Cada celda se puede convertir en un caso:
 
 | Acción | Dueño | Otro cliente | Soporte | Sin sesión |
 | --- | --- | --- | --- | --- |
 | Leer pago | 200 | 404 | 200 | 401 |
 | Anular pago | 200 | 404 | 403 | 401 |
-| Exportar todos | 403 | 403 | 200 | 401 |
 
-Si alguna celda nadie sabe cómo llenarla, hay que definirla con negocio antes de probar.
+¿Por qué `404` y no `403` para otro cliente? Porque con `403` le estamos diciendo que ese pago existe.
 
 ## Qué más revisar
 
