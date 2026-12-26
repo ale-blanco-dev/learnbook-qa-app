@@ -4,7 +4,6 @@ resumen: Un ejemplo en SQL donde el conteo coincide, pero falta una fila, otra e
 tema: datos
 nivel: Senior
 orden: 1
-revisado: 2026-12-25
 ---
 
 Lo primero que hacemos para validar un ETL es contar las filas en origen y destino. Hay que hacerlo, pero no es suficiente. Si se pierde una fila y otra se duplica, el total sigue siendo el mismo.
@@ -19,9 +18,9 @@ El conteo da 4 en origen y 4 en destino. Al comparar por `id` aparecen cuatro pr
 
 | Id | Problema | Origen | Destino |
 | --- | --- | --- | --- |
-| 2 | Duplicado | — | — |
+| 2 | Duplicado | 1 fila | 2 filas |
 | 2 | Valor distinto | 80.000 | 8.000 |
-| 3 | Falta en destino | 20.000 | — |
+| 3 | Falta en destino | 20.000 | No está |
 | 4 | Valor distinto | NULL | 0 |
 
 El último es fácil de pasar por alto. En origen no se conoce el valor y en destino quedó en cero, así que cualquier promedio que use ese campo sale mal.
@@ -38,7 +37,7 @@ Para encontrarlo usamos `IS NOT`, que en SQLite sí compara los nulos. Con `<>` 
 | Comparación de llaves | Filas que faltan, sobran o están repetidas |
 | Comparación por columna | Transformaciones mal hechas |
 
-Las tres primeras las haría en todas las cargas. Las otras dos, en las tablas más importantes, como las de dinero o las que se reportan a otra entidad.
+Las tres primeras van en todas las cargas. Las otras dos, en las tablas más importantes, como las de dinero o las que se reportan a otra entidad.
 
 Agrupa siempre por fecha o región. Con un solo total puede faltar un día, sobrar otro y no lo vas a notar.
 
@@ -63,7 +62,7 @@ Ejecuta además la misma carga dos veces y confirma que el resultado no cambia.
 
 ## Qué hacer si no coincide
 
-La carga debería detenerse antes de publicar los datos. Un correo solo sirve si alguien lo lee a tiempo.
+La carga debería detenerse antes de publicar los datos. Si solo enviamos un correo, el tablero puede mostrar datos malos hasta que alguien lo lea.
 
 ## Fuentes
 

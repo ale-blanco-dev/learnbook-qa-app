@@ -4,7 +4,6 @@ resumen: Qué locator usar en cada caso, cómo identificar una fila de una tabla
 tema: web
 nivel: Mid
 orden: 3
-revisado: 2026-12-25
 ---
 
 Un selector como `div.card > div:nth-child(3) > button` funciona hasta que alguien agrega un banner. La aplicación sigue bien, pero el test falla porque el botón ya no está en esa posición.
@@ -21,7 +20,7 @@ En este orden:
 | `getByTestId` | Elementos sin rol ni texto propio | Alguien quita el atributo |
 | CSS o XPath por posición | Casi nunca | Cambia el diseño |
 
-Playwright también recomienda empezar por el rol. Además nos da una pista de accesibilidad: si `getByRole('button', { name: 'Pagar' })` no encuentra el botón, es posible que un lector de pantalla tampoco.
+Playwright también recomienda empezar por el rol. También ayuda con la accesibilidad: los lectores de pantalla usan el mismo rol y el mismo nombre para anunciar el botón.
 
 ## Elementos dentro de una tabla
 

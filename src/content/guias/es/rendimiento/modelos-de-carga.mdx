@@ -4,10 +4,9 @@ resumen: Cuándo configurar usuarios virtuales y cuándo peticiones por segundo,
 tema: rendimiento
 nivel: Senior
 orden: 2
-revisado: 2026-12-25
 ---
 
-Una prueba con 200 usuarios virtuales puede salir bien y aun así el sistema caerse en producción con menos tráfico. Muchas veces es por cómo se envió la carga.
+Una prueba con 200 usuarios virtuales puede salir bien y el sistema caerse en producción. Una causa común es la forma en que se envió la carga.
 
 ## Cuál es la diferencia
 
@@ -17,6 +16,14 @@ Piensa en la caja de un supermercado.
 
 **Carga abierta:** los clientes llegan de la calle. Si el cajero se pone lento, siguen llegando y la fila crece.
 
+<Filas
+  filas={[
+    { nombre: 'Cerrada, con el cajero lento', personas: 10 },
+    { nombre: 'Abierta, con el cajero lento', personas: 10, nuevas: 14 },
+  ]}
+  nota="En rojo, los clientes que siguieron llegando. Los números son de ejemplo."
+/>
+
 Una web o una API pública se parece más a la segunda. Si la probamos con carga cerrada, cuando el servidor se pone lento le bajamos la carga sin darnos cuenta y el reporte sale mejor de lo que es.
 
 | Pregunta | Cerrada | Abierta |
@@ -25,20 +32,22 @@ Una web o una API pública se parece más a la segunda. Si la probamos con carga
 | ¿Qué pasa si el servicio se pone lento? | Baja la carga | La carga sigue igual |
 | ¿Qué uso en k6? | `constant-vus`, `ramping-vus` | `constant-arrival-rate`, `ramping-arrival-rate` |
 
+En carga abierta, k6 cuenta iteraciones por segundo. Si cada iteración hace dos peticiones, 50 iteraciones son 100 peticiones por segundo.
+
 ## Cuál usar
 
-Uso carga abierta cuando las peticiones vienen de personas por internet.
+Usa carga abierta cuando las peticiones vienen de personas por internet.
 
-Uso cerrada cuando la cantidad tiene un tope real. Por ejemplo, si hay cincuenta datáfonos no puede haber más de cincuenta transacciones al mismo tiempo.
+Usa carga cerrada cuando la cantidad tiene un tope real. Por ejemplo, si hay cincuenta datáfonos no puede haber más de cincuenta transacciones al mismo tiempo.
 
-Si el servicio es de un tercero, pide permiso primero. La carga abierta sigue enviando peticiones aunque ya esté fallando.
+Si el servicio es de un tercero, pide permiso primero. Con carga abierta k6 sigue enviando peticiones aunque el servicio ya esté fallando.
 
 ## Si aparece `dropped_iterations`
 
 Con carga abierta, k6 también necesita usuarios virtuales para enviar las peticiones. Se reservan en `preAllocatedVUs`.
 
 - Si sale desde el principio, reservaste muy pocos.
-- Si sale a mitad de la prueba, puede ser que el servicio se esté poniendo lento.
+- Si sale a mitad de la prueba, revisa si el servicio se está poniendo lento.
 
 ## Tipos de prueba
 

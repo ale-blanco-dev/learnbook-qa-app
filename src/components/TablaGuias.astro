@@ -1,21 +1,20 @@
 ---
 import { TEMAS, CLAVES, type Tema } from '../temas';
-import { guiasPublicadas, rutaDe, minutosDe, fecha } from '../guias';
+import { guiasPublicadas, rutaDe, minutosDe } from '../guias';
 interface Props { temas?: readonly Tema[] }
 const { temas = CLAVES } = Astro.props;
 const guias = await guiasPublicadas();
 ---
 <table>
-  <thead><tr><th scope="col">Guía</th><th scope="col">Nivel</th><th scope="col">Lectura</th><th scope="col">Revisada</th></tr></thead>
+  <thead><tr><th scope="col">Guía</th><th scope="col">Nivel</th><th scope="col">Lectura</th></tr></thead>
   {temas.filter((c) => guias.some((g) => g.data.tema === c)).map((c) => (
     <tbody>
-      {temas.length > 1 && <tr class="grupo"><th colspan="4" scope="rowgroup"><a href={`/guias/${c}`}>{TEMAS[c].nombre}</a><span>{TEMAS[c].resumen}</span></th></tr>}
+      {temas.length > 1 && <tr class="grupo"><th colspan="3" scope="rowgroup"><a href={`/guias/${c}`}>{TEMAS[c].nombre}</a><span>{TEMAS[c].resumen}</span></th></tr>}
       {guias.filter((g) => g.data.tema === c).map((g) => (
         <tr>
           <td><a href={rutaDe(g)}>{g.data.titulo}</a></td>
           <td data-col="Nivel">{g.data.nivel}</td>
           <td data-col="Lectura">{minutosDe(g)} min</td>
-          <td data-col="Revisada">{fecha(g.data.revisado)}</td>
         </tr>
       ))}
     </tbody>

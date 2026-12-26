@@ -46,17 +46,17 @@ Revisé los seis que fallaron:
 | Casos | Qué pasó | Dónde está el problema |
 | --- | --- | --- |
 | 2 | De italiano a italiano y de portugués a portugués, respondió en inglés | Servicio |
-| 1 | Un texto con 85 preguntas repetidas volvió con 61 | Servicio, falta confirmar si es requisito |
+| 1 | Un texto con 85 preguntas repetidas volvió con 61 | Servicio, por confirmar con el requisito |
 | 1 | Un salto de línea de la API se mostró como espacio | Interfaz |
-| 1 | Tradujo palabras clave de SQL | Falta confirmar qué se espera |
-| 1 | Cambió una raya por un guion | Falta confirmar qué se espera |
+| 1 | Tradujo palabras clave de SQL | Requisito por definir |
+| 1 | Cambió una raya por un guion | Requisito por definir |
 
 En la corrida del 21 de octubre también hubo dos casos en los que el error era del test. La traducción estaba bien, pero no estaba en la lista de respuestas aceptadas. La agregué.
 
-Por eso reviso cada falla antes de reportarla: puede ser del test, de la aplicación o de un requisito que no está claro.
+Por eso reviso cada falla antes de reportarla: puede ser del test, de la aplicación o de un requisito sin definir.
 
-## Lo que falta
+## Alcance
 
-- Los 36 casos cubren cada idioma, nivel y escenario por lo menos una vez, pero no todas las combinaciones. Esas están en la matriz.
-- La suite compara con respuestas que ya definí como correctas. No mide si la traducción suena natural.
-- Todavía no hay pruebas para la práctica de escritura, el vocabulario ni los planes de lección.
+- Los 36 casos cubren cada idioma, nivel y escenario por lo menos una vez. Las demás combinaciones están en la matriz.
+- La suite compara con respuestas definidas como correctas. No mide si la traducción suena natural.
+- La práctica de escritura, el vocabulario y los planes de lección quedaron fuera de esta suite.

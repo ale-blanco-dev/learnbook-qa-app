@@ -4,7 +4,6 @@ resumen: Cómo dejar de armar el JSON con textos concatenados y validar la respu
 tema: api
 nivel: Mid
 orden: 3
-revisado: 2026-12-25
 ---
 
 En muchos tutoriales el cuerpo de la petición se arma sumando textos: `"{\"nombre\": \"" + nombre + "\"}"`. Funciona, pero es difícil de leer y se daña si el nombre trae comillas. Es mejor usar un objeto y dejar que RestAssured lo convierta a JSON.
@@ -40,7 +39,7 @@ Este es el schema, y va en `src/test/resources/usuario.schema.json`:
 
 No olvides `required`. Sin eso, una respuesta vacía `{}` también pasa la validación.
 
-Con `additionalProperties: false` el test falla si aparece un campo nuevo. Yo lo usaría solo cuando un campo de más es un problema, por ejemplo si puede mostrar datos personales. En los demás casos va a fallar cada vez que desarrollo agregue algo.
+Con `additionalProperties: false` el test falla si aparece un campo nuevo. Úsalo solo cuando un campo de más es un problema, por ejemplo si puede mostrar datos personales. En los demás casos va a fallar cada vez que desarrollo agregue algo.
 
 ## Logs
 

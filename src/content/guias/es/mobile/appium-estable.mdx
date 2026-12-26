@@ -4,10 +4,9 @@ resumen: Qué hacer cuando un test pasa en tu equipo y falla en la granja. Esper
 tema: mobile
 nivel: Senior
 orden: 2
-revisado: 2026-12-25
 ---
 
-Cuando un test falla en la granja con `NoSuchElementException`, es común subir la espera implícita a 30 segundos. Eso puede hacer que falle menos, pero la suite queda más lenta y seguimos sin saber qué pasó.
+Cuando un test falla en la granja con `NoSuchElementException`, es común subir la espera implícita a 30 segundos. Eso puede hacer que falle menos, pero la suite queda más lenta y no corregimos la causa.
 
 ## Causas comunes
 
@@ -35,7 +34,7 @@ Usa `WebDriverWait` y deja la espera implícita en cero, que es el valor por def
 
 | Qué quieres probar | Android | iOS |
 | --- | --- | --- |
-| Otra cosa, y el permiso estorba | `autoGrantPermissions` | `autoAcceptAlerts` |
+| Otra función de la app | `autoGrantPermissions` | `autoAcceptAlerts` |
 | Qué pasa si el usuario no da el permiso | Abrir la app sin darlo y tocar "No permitir" | Rechazar con `mobile: alert` |
 
 No dejes por fuera el segundo caso. Muchas personas no aceptan los permisos y la app tiene que seguir funcionando o explicar qué necesita.
@@ -48,7 +47,7 @@ Si activas `noReset` para no iniciar sesión cada vez, la suite va más rápido,
 
 ## Cuando sigue fallando
 
-Guarda una captura y el XML de la pantalla (`getPageSource()`) cuando el test falle. Con eso casi siempre se ve si había una alerta encima o si estaba en otra pantalla.
+Guarda una captura y el XML de la pantalla (`getPageSource()`) cuando el test falle. Ahí puedes ver si había una alerta encima o si la app estaba en otra pantalla.
 
 Compara también las versiones de tu equipo y las de la granja. Por ejemplo, UiAutomator2 desde la versión 9 necesita Appium 4.
 

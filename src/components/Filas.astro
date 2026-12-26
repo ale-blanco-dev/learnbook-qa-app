@@ -1,0 +1,30 @@
+---
+interface Props { filas: { nombre: string; personas: number; nuevas?: number }[]; nota?: string }
+const { filas, nota } = Astro.props;
+---
+<figure>
+  <dl>
+    {filas.map((f) => (
+      <div>
+        <dt>{f.nombre}</dt>
+        <dd>
+          <span class="puntos" aria-hidden="true">
+            {Array.from({ length: f.personas }, () => <i></i>)}{Array.from({ length: f.nuevas ?? 0 }, () => <i class="nueva"></i>)}
+          </span>
+          <b>{f.personas + (f.nuevas ?? 0)} en la fila</b>
+        </dd>
+      </div>
+    ))}
+  </dl>
+  {nota && <figcaption>{nota}</figcaption>}
+</figure>
+<style>
+  figure { margin: 1.8rem 0; padding: 1.25rem; background: var(--panel); border-radius: 8px; }
+  dl { margin: 0; display: grid; gap: 1.1rem; }
+  dt { font-weight: 700; }
+  dd { margin: 0.3rem 0 0; }
+  .puntos { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  i { width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--morado); }
+  .nueva { background: var(--falla); }
+  b { display: block; margin-top: 0.3rem; font-weight: 400; color: var(--tinta-2); }
+</style>

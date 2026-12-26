@@ -1,0 +1,26 @@
+---
+interface Props { filas: { nombre: string; valor: number; texto: string; mal?: boolean; tono?: boolean }[]; nota?: string }
+const { filas, nota } = Astro.props;
+const max = Math.max(...filas.map((f) => f.valor));
+---
+<figure>
+  <dl>
+    {filas.map((f) => (
+      <div class:list={{ mal: f.mal, tono: f.tono }}>
+        <dt>{f.nombre}</dt>
+        <dd><i style={`width:${(f.valor / max) * 100}%`}></i><b>{f.texto}</b></dd>
+      </div>
+    ))}
+  </dl>
+  {nota && <figcaption>{nota}</figcaption>}
+</figure>
+<style>
+  figure { margin: 1.8rem 0; padding: 1.25rem; background: var(--panel); border-radius: 8px; }
+  dl { margin: 0; display: grid; gap: 0.8rem; }
+  dt { font-weight: 700; line-height: 1.4; }
+  dd { margin: 0.2rem 0 0; padding-right: 5rem; display: flex; align-items: center; gap: 0.6rem; }
+  i { flex: none; height: 1.1rem; min-width: 3px; background: var(--morado); border-radius: 3px; }
+  b { font-weight: 600; white-space: nowrap; }
+  .tono i { background: var(--linea-media); }
+  .mal i { background: var(--falla); }
+</style>

@@ -1,0 +1,16 @@
+---
+interface Props { pasos: { nombre: string; que: string }[] }
+const { pasos } = Astro.props;
+---
+<ol class="flujo">
+  {pasos.map((p) => <li><strong>{p.nombre}</strong><span>{p.que}</span></li>)}
+</ol>
+<style>
+  .flujo { list-style: none; margin: 1.8rem 0; padding: 1.5rem 1.25rem; background: var(--panel); border-radius: 8px; }
+  li { position: relative; margin: 0; padding: 0 0 1.35rem 2rem; line-height: 1.4; }
+  li:last-child { padding-bottom: 0; }
+  li::before { content: ''; position: absolute; left: 0; top: 0.2rem; width: 0.95rem; height: 0.95rem; border-radius: 50%; background: var(--morado); }
+  li:not(:last-child)::after { content: ''; position: absolute; left: calc(0.475rem - 1px); top: 1.35rem; bottom: 0; width: 2px; background: var(--linea-media); }
+  strong { display: block; }
+  span { color: var(--tinta-2); }
+</style>

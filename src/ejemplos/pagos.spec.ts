@@ -33,7 +33,7 @@ test('un usuario no puede leer el pago de otro', async ({ request }) => {
   });
   const { id } = await creado.json();
 
-  // Primero, que exista: sin esto, un 404 por id inventado también pasaría
+  // Ana confirma que el pago existe antes de consultarlo con Luis
   expect((await request.get(`/pagos/${id}`, { headers: como('ana') })).status()).toBe(200);
   expect((await request.get(`/pagos/${id}`, { headers: como('luis') })).status()).toBe(404);
 });

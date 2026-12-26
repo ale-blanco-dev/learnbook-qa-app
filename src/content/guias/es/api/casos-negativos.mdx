@@ -4,7 +4,6 @@ resumen: Qué probar en una API además de que responda 200. Datos inválidos, p
 tema: api
 nivel: Senior
 orden: 2
-revisado: 2026-12-25
 ---
 
 Que la pantalla no deje escribir un valor negativo no significa que la API lo rechace. Alguien puede enviarlo con Postman, con un script o desde una versión vieja de la app. Por eso estos casos hay que probarlos directo en la API.
@@ -16,6 +15,17 @@ No basta con validar que responda `400`. También hay que confirmar que no guard
 ## Peticiones repetidas
 
 Ejemplo: el usuario paga, se cae la red antes de recibir la respuesta y la app vuelve a enviar el pago. ¿Se cobra una vez o dos?
+
+<Secuencia
+  descripcion="La app envía un pago, la respuesta se pierde y la app envía el mismo pago otra vez con la misma llave."
+  actores={['App', 'API']}
+  mensajes={[
+    { de: 0, a: 1, texto: 'Pagar 50.000, llave 7f3' },
+    { de: 1, a: 0, texto: 'Aprobado, pero se cae la red', mal: true },
+    { de: 0, a: 1, texto: 'Pagar 50.000, llave 7f3' },
+    { de: 1, a: 0, texto: 'El mismo pago, sin cobrar otra vez' },
+  ]}
+/>
 
 Para evitarlo muchas APIs usan una llave de idempotencia. Hay un borrador del IETF para el encabezado `Idempotency-Key`, y sugiere estas respuestas:
 
@@ -35,7 +45,7 @@ Este error no se ve si todas las pruebas usan el mismo usuario, así que siempre
 
 ## Ejemplo con Playwright
 
-Estas pruebas cubren los tres casos. Las corro contra un servicio de ejemplo:
+Estas pruebas cubren los tres casos y corren contra un servicio de ejemplo:
 
 <Ejemplo archivo="pagos.spec.ts" />
 

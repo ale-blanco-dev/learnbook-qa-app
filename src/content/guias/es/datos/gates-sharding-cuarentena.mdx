@@ -4,12 +4,9 @@ resumen: Un ejemplo con Playwright que divide la suite en partes, une los report
 tema: datos
 nivel: Senior
 orden: 2
-revisado: 2026-12-25
 ---
 
-Si las pruebas tardan mucho o fallan sin motivo, tarde o temprano alguien agrega `continue-on-error: true` para poder publicar. Después de eso siguen corriendo, pero ya no detienen nada.
-
-Aquí dejo una forma de organizar el pipeline para no llegar a ese punto.
+Si las pruebas tardan mucho o son inestables, alguien termina agregando `continue-on-error: true` para poder publicar. Las pruebas siguen corriendo, pero ya no bloquean el merge aunque fallen.
 
 ## Qué debe bloquear
 
@@ -24,11 +21,20 @@ Para que una prueba bloquee tiene que ser rápida, fallar solo cuando hay un pro
 
 ## El pipeline
 
+<Flujo pasos={[
+  { nombre: 'Pull request', que: 'Alguien sube un cambio' },
+  { nombre: 'pruebas', que: 'La suite dividida en 4 partes que corren al tiempo' },
+  { nombre: 'reporte', que: 'Une los resultados en un solo HTML' },
+  { nombre: 'gate', que: 'Si alguna parte falló, no deja hacer merge' },
+]} />
+
 <Ejemplo archivo="e2e.yml" />
 
 **`gate`** es el único job que se configura como obligatorio en la rama protegida. Así no hay que cambiar la configuración del repositorio cada vez que agreguemos una parte.
 
 **`if: always()`** es necesario en ese job. Cuando `pruebas` falla, GitHub omite los jobs que dependen de él, y un job omitido cuenta como exitoso. Sin esa línea se podría hacer merge con las pruebas en rojo.
+
+**`--fail-on-flaky-tests`** hace fallar la corrida si algún test necesitó un reintento para pasar.
 
 **`fail-fast: false`** deja terminar todas las partes aunque una falle. Así vemos todos los errores en una sola corrida.
 
@@ -36,13 +42,13 @@ Para que una prueba bloquee tiene que ser rápida, fallar solo cuando hay un pro
 
 ## En cuántas partes dividir
 
-Empieza con dos o cuatro y mira cuánto baja el tiempo. Cada parte tiene que instalar todo otra vez, así que llega un punto en que agregas máquinas y casi no ganas nada.
+Empieza con dos o cuatro y mira cuánto baja el tiempo. Cada parte tiene que instalar todo otra vez, así que con muchas partes el tiempo casi no baja.
 
-Si un solo archivo tarda diez minutos, primero divide ese archivo. Y si toda la suite tarda tres minutos, no hace falta nada de esto.
+Si un solo archivo tarda diez minutos, primero divide ese archivo. Y si toda la suite tarda tres minutos, no necesitas dividirla.
 
 ## Tests en cuarentena
 
-Un test que falla sin motivo lo sacamos del `gate`, pero lo dejamos corriendo aparte. Para que no se quede ahí para siempre:
+Un test inestable lo sacamos del `gate`, pero lo dejamos corriendo aparte. Para que no se quede ahí para siempre:
 
 - Debe tener un responsable, una fecha y el motivo.
 - Tiene un tiempo máximo, por ejemplo dos semanas. Después se corrige o se borra.
@@ -51,7 +57,7 @@ Cómo encontrar la causa está en [Qué hacer con un test flaky](/guias/web/test
 
 ## Cuando hay que publicar de urgencia
 
-Va a pasar. Es mejor definir desde antes quién puede saltarse el `gate`, que quede registrado y que la suite corra después del despliegue. Si pasa todas las semanas, hay que revisar el pipeline.
+Define desde antes quién puede saltarse el `gate`, que quede registrado y que la suite corra después del despliegue. Si pasa todas las semanas, hay que revisar el pipeline.
 
 ## Prueba el pipeline
 

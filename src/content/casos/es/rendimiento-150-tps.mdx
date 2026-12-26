@@ -1,17 +1,17 @@
 ---
 titulo: Pruebas de rendimiento a 150 TPS
-resumen: Cómo revisé los resultados de una plataforma con cargas de hasta 150 transacciones por segundo y 100.000 por hora.
+resumen: Cómo reviso los resultados de pruebas con cargas de hasta 150 transacciones por segundo y 100.000 por hora.
 tipo: Trabajo profesional
 estado: Resumen sin datos del cliente
 herramientas: k6, Grafana, New Relic, CloudWatch
 orden: 3
 ---
 
-En mi trabajo he hecho pruebas de rendimiento con cargas de hasta 150 transacciones por segundo y 100.000 transacciones por hora. Por confidencialidad no puedo contar quién es el cliente ni cómo es el sistema, pero sí cómo reviso este tipo de resultados.
+En mi trabajo he hecho pruebas de rendimiento con cargas de hasta 150 transacciones por segundo y 100.000 transacciones por hora. El cliente y el sistema son confidenciales. Aquí explico cómo reviso este tipo de resultados.
 
 ## Son dos pruebas diferentes
 
-Aunque parecen lo mismo, los dos números piden cosas distintas:
+Cada número pide una prueba distinta:
 
 - **100.000 por hora** es el volumen que se mantiene. Son unas 28 por segundo.
 - **150 por segundo** es el pico, lo máximo que llega de golpe.
@@ -20,9 +20,9 @@ Un sistema puede aguantar el pico de un minuto y no la hora completa, o al revé
 
 ## Qué reviso además del TPS
 
-Los TPS solos pueden engañar. Si el sistema empieza a rechazar transacciones muy rápido, los TPS suben y el tiempo de respuesta baja, y parece que todo mejoró.
+Si el sistema empieza a rechazar transacciones, puede responder más rápido y los TPS suben. En el reporte parece que mejoró, pero son errores. Por eso cuento aparte las transacciones aprobadas.
 
-Por eso comparo la misma hora en varias herramientas:
+También comparo la misma hora en varias herramientas:
 
 | Fuente | Qué reviso |
 | --- | --- |
@@ -34,7 +34,7 @@ Por eso comparo la misma hora en varias herramientas:
 ## Cuándo digo que sí soporta la carga
 
 - Se alcanzaron las transacciones por segundo que pedimos y k6 no descartó iteraciones.
-- Revisamos qué tipo de errores hubo y no solo el porcentaje.
+- Revisamos el porcentaje de errores y de qué tipo fueron.
 - Si subió el tiempo de respuesta, sabemos por qué.
 - Repetimos la prueba y el resultado fue parecido.
 - El informe dice en qué ambiente y con qué datos se hizo.

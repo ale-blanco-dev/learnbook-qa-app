@@ -1,13 +1,12 @@
 ---
 titulo: Qué métricas de QA vale la pena reportar
-resumen: Hay métricas que se reportan por costumbre y no ayudan a decidir nada. Aquí comparo las más comunes con otras que sí nos dicen cómo va la calidad.
+resumen: Qué problema tienen las métricas más comunes y cuáles ayudan a decidir si podemos salir a producción.
 tema: estrategia
 nivel: Senior
 orden: 3
-revisado: 2026-12-25
 ---
 
-Un reporte que dice "96 % de casos aprobados y 1.240 tests automatizados" se ve bien, pero no responde si podemos salir a producción. Tal vez el 4 % que falló es un texto mal escrito, o tal vez son los pagos.
+Un reporte que dice "96 % de casos aprobados y 1.240 tests automatizados" se ve bien, pero no responde si podemos salir a producción. El 4 % que falló puede ser un texto mal escrito o pueden ser los pagos.
 
 Para saber si una métrica sirve, pregúntate qué haría el equipo si ese número sube o baja. Si la respuesta es "nada", se puede quitar del reporte.
 
@@ -21,7 +20,7 @@ Para saber si una métrica sirve, pregúntate qué haría el equipo si ese núme
 | Defectos por tester | Hace que se reporten muchos defectos pequeños | Defectos que llegaron a producción |
 | Porcentaje automatizado | Depende de qué casos decidimos contar | Cuánto tardamos en saber si un cambio dañó algo |
 
-La cobertura de código sirve para encontrar partes que nadie está probando. No la usaría como meta, porque un test sin validaciones también sube el porcentaje.
+La cobertura de código sirve para encontrar partes que nadie está probando. No la uses como meta, porque un test sin validaciones también sube el porcentaje.
 
 ## Las que recomiendo
 
@@ -33,7 +32,7 @@ Además de contarlos, anota en qué nivel se pudieron encontrar antes. Si varios
 
 Es el tiempo desde que se sube el cambio hasta que terminan las pruebas. Si tarda mucho, las personas dejan de esperar el resultado.
 
-### Rojos falsos
+### Falsos positivos
 
 Son las veces que la suite falló y no había ningún defecto. Si pasa seguido, el equipo deja de confiar en ella.
 
@@ -43,9 +42,7 @@ Playwright los marca como "flaky" en el reporte. Si cada semana son más, es mej
 
 ## Cuidado con usarlas para evaluar personas
 
-Si premiamos la cantidad de defectos, van a aparecer muchos defectos pequeños. Si castigamos los que llegan a producción, vamos a terminar discutiendo si eso era o no un defecto. Estas métricas deben hablar del proceso.
-
-Y si hay una métrica que nadie mira hace un mes, quítala.
+Si premiamos la cantidad de defectos, van a aparecer muchos defectos pequeños. Si castigamos los que llegan a producción, vamos a terminar discutiendo si eso era o no un defecto. Es mejor usarlas para revisar el proceso con todo el equipo.
 
 ## Fuentes
 

@@ -6,7 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
-      fail-fast: false # un rojo no cancela a los demás: se necesita el reporte completo
+      fail-fast: false # si una parte falla, las demás terminan
       matrix:
         parte: [1, 2, 3, 4]
     steps:
@@ -35,7 +35,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: reporte, path: playwright-report, retention-days: 14 }
 
-  # La única comprobación obligatoria en la rama protegida.
+  # Este es el job obligatorio en la rama protegida
   gate:
     needs: pruebas
     if: always()

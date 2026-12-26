@@ -4,7 +4,6 @@ resumen: Qué preguntar cuando el requisito solo dice que la plataforma debe ser
 tema: rendimiento
 nivel: Mid
 orden: 1
-revisado: 2026-12-25
 ---
 
 "La plataforma debe soportar alta concurrencia y responder rápido". Con un requisito así no podemos hacer una prueba, porque cada persona entiende algo diferente por rápido.
@@ -15,7 +14,8 @@ revisado: 2026-12-25
 | --- | --- |
 | ¿Qué está haciendo el usuario? | Consultar el saldo |
 | ¿Cuánto tráfico hay en la hora pico? | 50 consultas por segundo |
-| ¿Cuánto es lo máximo que puede tardar? | 400 ms para casi todos (el 95 %) |
+| ¿Cuánto es lo máximo que puede tardar? | 400 ms para el 95 % y 1 segundo para el 99 % |
+| ¿Cuántos errores se aceptan? | Menos del 1 % |
 | ¿Por cuánto tiempo se mantiene esa carga? | 10 minutos |
 | ¿Qué hacemos si no cumple? | No se publica |
 
@@ -42,13 +42,13 @@ Si un umbral no se cumple, k6 termina con error y el pipeline se detiene.
 
 ## SLI, SLO y SLA
 
-- **SLI:** lo que medimos. "Cuánto tarda la consulta".
-- **SLO:** el objetivo del equipo. "Menos de 400 ms".
+- **SLI:** lo que medimos, como el tiempo de respuesta de la consulta.
+- **SLO:** el objetivo del equipo, como el 95 % en menos de 400 ms.
 - **SLA:** lo que se le prometió al cliente, con consecuencias si no se cumple.
 
 ## Si todavía no sabes qué límite poner
 
-Corre la prueba unas tres veces y mira qué resultado es normal para tu sistema. Con eso ya puedes proponer un límite.
+Corre la prueba al menos tres veces y mira qué tiempos se repiten. Con eso puedes proponer un límite.
 
 Si el ambiente de pruebas es mucho más pequeño que producción, el tiempo exacto no te sirve. Ahí es mejor comparar la versión nueva contra la anterior en el mismo ambiente.
 

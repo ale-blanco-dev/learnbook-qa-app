@@ -4,7 +4,6 @@ resumen: Qué hace cada uno, qué permisos tiene y cómo escribo las instruccion
 tema: ia
 nivel: Mid
 orden: 2
-revisado: 2026-12-25
 ---
 
 Trabajo con Claude Code. Ahí un **agente** es como un compañero con una sola tarea y permisos limitados. Una **skill** es un procedimiento escrito, para no explicar lo mismo cada vez.
@@ -20,15 +19,15 @@ Trabajo con Claude Code. Ahí un **agente** es como un compañero con una sola t
 | Automatización web | Escribe los tests y Page Objects en Playwright |
 | Automatización API | Dice qué endpoint llamar y qué validar. El test lo genera el código |
 
-Los separé porque un solo agente haciendo todo termina revisándose a sí mismo. Además, así sé en qué paso salió algo mal.
+Los separé para que el que escribe los casos no sea el mismo que los revisa. También es más fácil saber en qué paso salió algo mal.
 
-Ninguno puede abrir la terminal ni editar archivos por su cuenta. Solo usan las herramientas que les da mi [servidor MCP](/guias/ia/servidor-mcp-para-testing).
+En su configuración no tienen permiso para abrir la terminal ni editar archivos. Solo pueden usar herramientas de mi [servidor MCP](/guias/ia/servidor-mcp-para-testing).
 
 ## Mis skills
 
-**`qa-orchestrator`** lleva una historia de principio a fin. Escribo `/qa-orchestrator US-LOCKOUT` y empieza. En cada paso le pregunta al servidor qué sigue y llama al agente que corresponde. No decide el orden.
+**`qa-orchestrator`** es para llevar una historia por todos los pasos. Con `/qa-orchestrator US-DEMO` le pregunta al servidor qué sigue y llama al agente que corresponde. Las corridas completas que muestro en el sitio las llevé paso a paso, sin la skill.
 
-**`mcp-auditor`** sirve para revisar un servidor MCP. En lugar de confirmar que funciona, busca en qué condiciones deja de funcionar: qué pasa si llamo dos veces la misma herramienta, si llega un dato inválido o si el resultado dice "éxito" sin serlo. Cada hallazgo tiene que decir si está confirmado o si es una sospecha.
+**`mcp-auditor`** sirve para revisar un servidor MCP. Busca en qué condiciones falla: qué pasa si llamo dos veces la misma herramienta, si llega un dato inválido o si responde "éxito" sin haber hecho nada. Cada hallazgo tiene que decir si está confirmado o si es una sospecha.
 
 ## Cómo escribo las instrucciones
 
@@ -46,7 +45,7 @@ Lo que mejor me funciona:
 - Decirle qué no puede hacer, además de lo que sí.
 - Pedirle siempre el mismo formato de respuesta.
 - Explicarle qué hacer si se equivoca y cuántas veces puede intentar.
-- Si una regla es importante, ponerla también en el código. Las instrucciones se pueden ignorar, el código no.
+- Si una regla es importante, validarla también con código, porque el agente puede no seguir las instrucciones.
 
 ## Un ejemplo de esa última regla
 

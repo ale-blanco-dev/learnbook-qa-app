@@ -1,17 +1,16 @@
 ---
 titulo: Para qué hice un servidor MCP
-resumen: MCP le da herramientas a la IA. Aquí muestro un ejemplo pequeño en TypeScript y las reglas que uso para que no haga más de lo que debe.
+resumen: MCP le da herramientas a la IA. Un ejemplo pequeño en TypeScript y las reglas que uso para que no haga más de lo que debe.
 tema: ia
 nivel: Senior
 orden: 5
-revisado: 2026-12-25
 ---
 
-Un modelo de IA por sí solo únicamente escribe texto. Con MCP le damos herramientas, por ejemplo "lee esta historia" o "corre esta suite". Es como darle un control remoto: solo puede oprimir los botones que nosotros pusimos.
+MCP es un protocolo para conectar un modelo de IA con herramientas externas, por ejemplo una que lee una historia o una que corre una suite. El servidor define qué herramientas hay, qué datos reciben y qué responden.
 
-Hice el mío porque quería que los agentes trabajaran sobre mis historias y mis pruebas, sin darles acceso a todo el equipo.
+Hice el mío para que los agentes trabajen con mis historias y mis pruebas sin tener acceso a todo mi computador.
 
-## Las herramientas que más uso
+## Las herramientas principales
 
 | Herramienta | Para qué |
 | --- | --- |
@@ -30,14 +29,14 @@ Esta herramienta corre una suite y devuelve el resultado:
 
 - Solo acepta suites que están en la lista. Si el agente envía `humo; rm -rf /`, responde con error y no ejecuta nada.
 - El verde o el rojo lo calcula el servidor.
-- Si no corrió ningún test, dice "sin evidencia". Cero fallos con cero tests no es un verde.
+- Si no corrió ningún test, responde "sin evidencia", para que no se confunda con una suite que pasó.
 - El error muestra las suites disponibles, para que el agente pueda corregir.
 
 ## Un error que encontré en el mío
 
 La herramienta para cambiar el estado de una historia aceptaba cualquier autor. Un agente podía marcarla en verde diciendo que era el motor de reglas. Lo corregí: ahora esa herramienta no puede poner resultados, solo los pone el programa que corre las pruebas.
 
-Por eso a un servidor MCP también hay que probarlo como a cualquier API: datos inválidos, llamadas repetidas y permisos.
+A un servidor MCP hay que probarlo como a cualquier API: datos inválidos, llamadas repetidas y permisos.
 
 ## ¿Lo necesitas?
 

@@ -1,10 +1,9 @@
 ---
 titulo: Cómo reviso los casos que genera la IA
-resumen: Un agente puede inventar algo que no está en la historia. Este código lo detecta antes de que yo lea los casos.
+resumen: Un agente puede inventar algo que no está en la historia. Un ejemplo en código para detectarlo y lo que reviso aparte.
 tema: ia
 nivel: Senior
 orden: 3
-revisado: 2026-12-25
 ---
 
 Le pides a un agente los casos de una historia y todos se ven bien. Pero uno valida un bloqueo de 30 minutos y la historia dice 15. Si le preguntas si están correctos, puede decirte que sí.
@@ -27,7 +26,7 @@ Un caso puede citar bien la historia y probar otra cosa. Para eso uso dos revisi
 
 **Otro agente con un modelo diferente.** Revisa si el caso de verdad prueba lo que dice.
 
-**Dañar la aplicación a propósito.** Por ejemplo, hago que se bloquee al sexto intento y no al quinto. Si los tests siguen pasando, no sirven. Es la revisión en la que más confío, porque no depende de la opinión de nadie.
+**Dañar la aplicación a propósito.** Por ejemplo, hago que se bloquee al sexto intento y no al quinto. Si los tests siguen pasando, no están probando el límite y hay que corregirlos.
 
 ## Cuándo no uso un agente
 

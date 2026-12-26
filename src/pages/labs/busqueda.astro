@@ -23,11 +23,11 @@ import solucion from '../../../tests/labs/busqueda.spec.ts?raw';
     <ol>
       <li>Escribe rápido "an", borra y escribe "lu". Repite hasta ver clientes que no corresponden a lo escrito.</li>
       <li>Escribe un test que falle en todas las corridas con la versión defectuosa y pase en todas con la corregida. Sin esperas por tiempo.</li>
-      <li>Repítelo 60 veces en cada versión para comprobarlo.</li>
+      <li>Repítelo 50 veces en cada versión para comprobarlo.</li>
     </ol>
     <h3>Lo que puedes usar</h3>
     <ul>
-      <li>Cada tecla pide <code>/lab-data/clientes.json?q=…</code></li>
+      <li>Con cada tecla, la página consulta <code>/lab-data/clientes.json?q=…</code></li>
       <li>La demora simulada viene en la respuesta, en <code>demoraMs</code>. Si respondes tú, puedes enviar <code>[0, 0]</code>.</li>
       <li>La región "Resultados" tiene <code>aria-busy="true"</code> mientras quede alguna petición pendiente.</li>
       <li><code>?version=corregida</code> abre la versión sin el defecto.</li>

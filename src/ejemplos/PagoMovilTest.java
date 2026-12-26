@@ -21,8 +21,8 @@ class PagoMovilTest {
   void abrir() throws Exception {
     var opciones = new UiAutomator2Options()
         .setApp(System.getenv("APK"))
-        .setAppWaitActivity("*.InicioActivity") // no la pantalla de carga
-        .setAutoGrantPermissions(true);         // el permiso no es lo que se prueba aquí
+        .setAppWaitActivity("*.InicioActivity") // espera la pantalla de inicio
+        .setAutoGrantPermissions(true);         // acepta los permisos al instalar
     driver = new AndroidDriver(URI.create("http://127.0.0.1:4723").toURL(), opciones);
     espera = new WebDriverWait(driver, Duration.ofSeconds(15));
   }
@@ -31,7 +31,7 @@ class PagoMovilTest {
   void pagaDentroDelWebView() {
     espera.until(elementToBeClickable(AppiumBy.accessibilityId("Pagar"))).click();
 
-    // El contexto web aparece cuando el WebView termina de crearse, no antes.
+    // Espera a que exista el contexto del WebView
     String web = espera.until(d -> driver.getContextHandles().stream()
         .filter(c -> c.startsWith("WEBVIEW")).findFirst().orElse(null));
     driver.context(web);

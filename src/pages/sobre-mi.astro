@@ -5,10 +5,10 @@ import Base from '../layouts/Base.astro';
 const areas = [
   ['Web', 'Playwright con TypeScript, Selenium y Serenity BDD con Java'],
   ['Mobile', 'Appium en Android e iOS, dispositivos reales y datáfonos'],
-  ['API', 'RestAssured, contratos y casos negativos'],
+  ['API', 'RestAssured con Java y casos negativos'],
   ['Rendimiento', 'k6, con Grafana, New Relic y CloudWatch'],
   ['Datos y CI/CD', 'SQL, Oracle, MongoDB y Firestore. Azure DevOps, GitHub Actions y Jenkins'],
-  ['IA en QA', 'Servidores MCP y agentes con validación determinista'],
+  ['IA en QA', 'Agentes, skills y servidores MCP con Claude Code'],
 ];
 const certificaciones = [
   'AWS Certified Cloud Practitioner',
@@ -28,13 +28,14 @@ const certificaciones = [
           móviles, APIs y datáfonos.
         </p>
         <p>
-          Empecé este sitio en 2025 con mis apuntes de automatización y las preguntas con las que me preparaba para
-          ISTQB. Ahora lo cambié por guías para personas que ya trabajan en QA, porque lo básico ya está muy bien
-          explicado en la documentación de cada herramienta.
+          Hice este sitio para compartir lo que he aprendido en QA. Las guías son para personas que ya trabajan en esto y
+          quieren resolver un problema puntual: un test que falla a veces, un requisito de rendimiento poco claro o
+          una API que cambia sin aviso.
         </p>
         <p>
-          Los ejemplos de Playwright, Node y SQL los corro con las pruebas de este sitio. Los de Java, k6 y GitHub
-          Actions no están en esa corrida, así que revísalos antes de usarlos.
+          Las soluciones de los labs las corro con las pruebas de este sitio, junto con los ejemplos de pagos por API,
+          usuarios por worker, SQL y los dos de IA. Los de Java, k6 y GitHub Actions no se ejecutan
+          aquí: son plantillas para adaptar a tu proyecto.
         </p>
       </div>
       <Image src={saludo} alt="" width={300} />

@@ -4,7 +4,6 @@ resumen: Cómo evitar que los tests se dañen entre ellos cuando comparten usuar
 tema: datos
 nivel: Mid
 orden: 3
-revisado: 2026-12-25
 ---
 
 La suite pasa con un worker. La subes a cuatro para que termine más rápido y empiezan a fallar tests diferentes en cada corrida. Lo más probable es que estén usando los mismos datos: uno cambia un registro mientras otro lo está leyendo.
@@ -35,17 +34,17 @@ Usa un UUID. Con la fecha y hora se pueden repetir si dos workers empiezan en el
 
 ## Limpieza
 
-No dependas solo de borrar los datos al final del test. Si el proceso se cae, no se borran. Y si el test falló, tal vez los necesitas para revisar qué pasó.
+No dependas solo de borrar los datos al final del test. Si el proceso se cae, no se borran. Y si el test falló, esos datos sirven para revisar qué pasó.
 
 Una opción es ponerles un prefijo como `qa-` y tener una tarea nocturna que borre los que tengan más de un día.
 
 ## Cuando solo hay un recurso
 
-Puede ser una cuenta en un sistema externo. Lo primero que intentaría es simular ese sistema y dejar una sola prueba contra el real. Si no se puede, esos tests van en un proyecto aparte, con un solo worker.
+Puede ser una cuenta en un sistema externo. Lo primero es simular ese sistema y dejar una sola prueba contra el real. Si no se puede, esos tests van en un proyecto aparte, con un solo worker.
 
 ## Cómo saber si quedó bien
 
-Corre la suite dos veces seguidas sin preparar nada. Después córrela al mismo tiempo con otra persona en el mismo ambiente. Si pasa en los dos casos, ya puedes subir los workers.
+Sube los workers y corre la suite varias veces seguidas, sin preparar nada entre una y otra. Después córrela al mismo tiempo con otra persona en el mismo ambiente. Si algo falla, todavía hay datos compartidos.
 
 ## Fuentes
 

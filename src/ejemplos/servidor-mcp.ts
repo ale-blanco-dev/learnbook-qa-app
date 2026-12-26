@@ -23,7 +23,7 @@ export function crearServidor({ suites, ejecutar }: Dependencias) {
         };
       }
       const { total, fallidos } = await ejecutar(suite);
-      // El veredicto lo calcula el servidor. Cero tests no es verde.
+      // Si no corrió ningún test, el resultado es "sin evidencia"
       const veredicto = total === 0 ? 'sin evidencia' : fallidos.length ? 'rojo' : 'verde';
       const salida = { total, fallidos, veredicto };
       return { structuredContent: salida, content: [{ type: 'text', text: JSON.stringify(salida) }] };

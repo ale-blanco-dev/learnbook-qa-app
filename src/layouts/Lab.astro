@@ -39,7 +39,7 @@ const { titulo, resumen, solucion } = Astro.props;
   h1 { max-width: 22ch; }
   .resumen { margin: 1rem 0 2.5rem; font-size: 1.25rem; max-width: 40rem; }
   .mesa { display: grid; gap: 3rem 4rem; grid-template-columns: minmax(0, 1fr); }
-  .app { border: 1px solid var(--linea-fuerte); padding: 1.5rem; min-width: 0; align-self: start; }
+  .app { border: 1px solid var(--linea-media); border-radius: 8px; padding: 1.5rem; min-width: 0; align-self: start; }
   .app h2, .reto h2 { margin: 0 0 1rem; font-size: 1.35rem; }
   details { margin-top: 3rem; border-block: 1px solid var(--linea); border-top: 2px solid var(--linea-fuerte); }
   summary { cursor: pointer; font-weight: 650; padding-block: 1rem; }
@@ -55,13 +55,13 @@ const { titulo, resumen, solucion } = Astro.props;
   .app .campo { display: block; font-weight: 650; }
   .app :is(input:not([type='radio'], [type='checkbox'], [type='file']), select) {
     width: 100%; margin-top: 0.35rem; margin-bottom: 1.1rem; padding: 0.6rem 0.75rem;
-    border: 1px solid var(--tinta-2); border-radius: 0; background: var(--papel);
+    border: 1px solid var(--tinta-2); border-radius: 6px; background: var(--papel);
   }
   .app input[type='file'] { display: block; width: 100%; margin: 0.35rem 0 1.1rem; }
   .app button {
-    padding: 0.6rem 1.1rem; border: 1px solid var(--tinta); border-radius: 0;
-    background: var(--tinta); color: var(--papel); font-weight: 600; cursor: pointer;
+    padding: 0.6rem 1.1rem; border: 1px solid var(--morado); border-radius: 6px;
+    background: var(--morado); color: var(--papel); font-weight: 600; cursor: pointer;
   }
-  .app button.claro { background: var(--papel); color: var(--tinta); }
+  .app button.claro { background: var(--papel); color: var(--morado); }
   .app button:disabled { background: var(--panel); color: var(--tinta-2); border-color: var(--linea); cursor: not-allowed; }
 </style>

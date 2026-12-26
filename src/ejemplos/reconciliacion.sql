@@ -13,7 +13,7 @@ INSERT INTO destino VALUES
   (2, 'Luis', 8000,  '2026-03-01'), -- y se cargó dos veces
   (4, 'Iván', 0,     '2026-03-02'); -- NULL se volvió cero
 
--- Conteo: 4 y 4. Todo parece bien.
+-- Conteo: da 4 y 4
 SELECT (SELECT COUNT(*) FROM origen) AS en_origen, (SELECT COUNT(*) FROM destino) AS en_destino;
 
 -- Reconciliación por llave

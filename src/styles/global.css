@@ -1,18 +1,22 @@
 :root {
   --papel: #ffffff;
-  --panel: #f3f4f4;
-  --linea: #d5d8d9;
-  --linea-fuerte: #17191b;
-  --tinta: #17191b;
-  --tinta-2: #53595d;
-  --enlace: #0a4ea8;
+  --noche: #2e1065;
+  --morado: #5b21b6;
+  --linea-media: #b9a5dc;
+  --panel: #f4f0fb;
+  --linea: #ddd4ec;
+  --linea-fuerte: #5b21b6;
+  --tinta: #21162f;
+  --tinta-2: #5b5069;
+  --enlace: #5b21b6;
   --pasa: #116329;
   --pasa-fondo: #e3f4e7;
   --falla: #b3141d;
   --falla-fondo: #fdeaea;
   --alerta: #7a4b00;
   --alerta-fondo: #fdf1d6;
-  --texto: 'Public Sans Variable', 'Segoe UI', sans-serif;
+  --titulo: 'Poppins', 'Segoe UI', sans-serif;
+  --texto: 'Nunito Variable', 'Segoe UI', sans-serif;
   --codigo: 'IBM Plex Mono', Consolas, monospace;
   --margen: clamp(1rem, 4vw, 2.5rem);
 }
@@ -25,13 +29,13 @@ body {
   margin: 0;
   background: var(--papel);
   color: var(--tinta);
-  font: 400 1.0625rem/1.65 var(--texto);
+  font: 450 1.125rem/1.65 var(--texto);
 }
 
-h1, h2, h3 { line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; margin: 0; }
-h1 { font-size: clamp(2.1rem, 1.4rem + 2.9vw, 3.5rem); font-weight: 750; }
-h2 { font-size: 1.6rem; font-weight: 700; }
-h3 { font-size: 1.15rem; font-weight: 700; }
+h1, h2, h3 { font-family: var(--titulo); line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.9rem, 1.35rem + 2.2vw, 2.9rem); font-weight: 700; }
+h2 { font-size: 1.5rem; font-weight: 600; }
+h3 { font-size: 1.12rem; font-weight: 600; }
 p { margin: 0; text-wrap: pretty; }
 
 a { color: var(--enlace); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
@@ -42,8 +46,8 @@ img { max-width: 100%; height: auto; }
 
 button, input, select { font: inherit; color: inherit; }
 
-.boton { padding: 0.5rem 1rem; border: 1px solid var(--tinta); border-radius: 0; background: var(--tinta); color: var(--papel); font-weight: 600; cursor: pointer; }
-.boton.claro { background: var(--papel); color: var(--tinta); }
+.boton { padding: 0.5rem 1rem; border: 1px solid var(--morado); border-radius: 6px; background: var(--morado); color: var(--papel); font-weight: 600; cursor: pointer; }
+.boton.claro { background: var(--papel); color: var(--morado); }
 .boton:disabled { background: var(--panel); color: var(--tinta-2); border-color: var(--linea); cursor: not-allowed; }
 
 table { border-collapse: collapse; width: 100%; font-size: 0.96rem; line-height: 1.45; }
@@ -51,7 +55,7 @@ th, td { text-align: left; vertical-align: top; padding: 0.7rem 1rem 0.7rem 0; b
 thead th { font-weight: 650; border-bottom: 2px solid var(--linea-fuerte); }
 
 code { font-family: var(--codigo); font-size: 0.88em; }
-:not(pre) > code { background: var(--panel); padding: 0.1em 0.3em; overflow-wrap: break-word; }
+:not(pre) > code { background: var(--panel); padding: 0.1em 0.3em; border-radius: 4px; overflow-wrap: break-word; }
 pre {
   margin: 0;
   padding: 1.1rem 1.25rem;
@@ -59,6 +63,7 @@ pre {
   font-size: 0.95rem;
   line-height: 1.6;
   background-color: var(--panel) !important;
+  border-radius: 8px;
 }
 
 .saltar { position: absolute; left: -999px; }
@@ -74,6 +79,8 @@ pre {
 .prosa > pre, .prosa > .tabla { margin-block: 1.6rem; }
 .prosa ul, .prosa ol { padding-left: 1.3rem; }
 .prosa li + li { margin-top: 0.45rem; }
+
+figcaption { margin-top: 0.9rem; font-size: 0.98rem; line-height: 1.45; color: var(--tinta-2); }
 
 .tabla { overflow-x: auto; }
 .tabla table { min-width: 34rem; }

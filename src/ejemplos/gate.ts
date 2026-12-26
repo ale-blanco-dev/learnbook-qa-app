@@ -3,7 +3,7 @@ export type Caso = { criterio: string; cita: string; pasos: string[]; esperado: 
 
 const VAGO = /\b(correctamente|adecuadamente|como se espera|sin problemas)\b/i;
 
-// El agente propone casos. Esta función decide si entran, sin volver a preguntarle a un modelo.
+// Devuelve los errores de los casos que propuso el agente. Si no hay, se aceptan.
 export function revisar(criterios: Criterio[], casos: Caso[]): string[] {
   const errores: string[] = [];
   const porId = new Map(criterios.map((c) => [c.id, c.texto]));

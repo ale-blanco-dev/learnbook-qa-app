@@ -3,9 +3,13 @@ import { render } from 'astro:content';
 import Guias from '../../../layouts/Guias.astro';
 import Ejemplo from '../../../components/Ejemplo.astro';
 import Cabecera from '../../../components/Cabecera.astro';
+import Secuencia from '../../../components/Secuencia.astro';
+import Flujo from '../../../components/Flujo.astro';
+import Barras from '../../../components/Barras.astro';
+import Filas from '../../../components/Filas.astro';
 import Tabla from '../../../components/Tabla.astro';
 import { TEMAS } from '../../../temas';
-import { guiasPublicadas, slugDe, minutosDe, fecha } from '../../../guias';
+import { guiasPublicadas, slugDe, minutosDe } from '../../../guias';
 export const getStaticPaths = async () =>
   (await guiasPublicadas()).map((g) => ({ params: { tema: g.data.tema, slug: slugDe(g) }, props: { g } }));
 const { g } = Astro.props;
@@ -17,9 +21,8 @@ const { Content, headings } = await render(g);
       <div><dt>Tema</dt><dd><a href={`/guias/${g.data.tema}`}>{TEMAS[g.data.tema].nombre}</a></dd></div>
       <div><dt>Nivel</dt><dd>{g.data.nivel}</dd></div>
       <div><dt>Lectura</dt><dd>{minutosDe(g)} min</dd></div>
-      <div><dt>Revisada</dt><dd>{fecha(g.data.revisado)}</dd></div>
       {g.data.lab && <div><dt>Práctica</dt><dd><a href={g.data.lab.ruta}>{g.data.lab.titulo}</a></dd></div>}
     </Cabecera>
-    <div class="prosa"><Content components={{ table: Tabla, Ejemplo }} /></div>
+    <div class="prosa"><Content components={{ table: Tabla, Ejemplo, Secuencia, Flujo, Barras, Filas }} /></div>
   </article>
 </Guias>

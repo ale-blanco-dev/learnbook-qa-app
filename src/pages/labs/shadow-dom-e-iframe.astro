@@ -18,8 +18,8 @@ import solucion from '../../../tests/labs/shadow-dom-e-iframe.spec.ts?raw';
     </ol>
     <h3>Ten en cuenta</h3>
     <ul>
-      <li>Con XPath no puedes entrar al Shadow DOM. Con CSS y con los locators por rol de Playwright, sí.</li>
-      <li>Eso funciona si el componente está en modo abierto. Si está en modo cerrado, no se puede.</li>
+      <li>En Playwright, XPath no entra al Shadow DOM. CSS y los locators por rol sí.</li>
+      <li>El componente debe estar en modo abierto. En modo cerrado no se puede.</li>
       <li>El iframe carga aparte, así que la página puede estar lista antes que el formulario de pago.</li>
     </ul>
   </Fragment>
@@ -43,9 +43,9 @@ import solucion from '../../../tests/labs/shadow-dom-e-iframe.spec.ts?raw';
           form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
           label { font-weight: 650; flex: 1 1 10rem; }
           input { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: 0.6rem 0.75rem; margin-top: 0.35rem; border: 1px solid #53595d; }
-          button { font: inherit; font-weight: 600; padding: 0.6rem 1.1rem; border: 1px solid #17191b; background: #17191b; color: #fff; cursor: pointer; }
+          button { font: inherit; font-weight: 600; padding: 0.6rem 1.1rem; border: 1px solid #5b21b6; background: #5b21b6; color: #fff; cursor: pointer; }
           p { margin: 0.5rem 0 0; min-height: 1.6em; }
-          :focus-visible { outline: 3px solid #0a4ea8; outline-offset: 2px; }
+          :focus-visible { outline: 3px solid #5b21b6; outline-offset: 2px; }
         </style>
         <form><label>Código <input autocomplete="off" /></label><button>Aplicar</button></form>
         <p aria-live="polite"></p>`;

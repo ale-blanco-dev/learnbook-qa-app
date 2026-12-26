@@ -1,24 +1,23 @@
 ---
 titulo: Qué automatizar y qué dejar manual
-resumen: Las preguntas que hago antes de automatizar un caso, en qué nivel hacerlo y cuándo es mejor seguir probándolo a mano.
+resumen: Qué preguntar antes de automatizar un caso, en qué nivel hacerlo y cuándo es mejor seguir probándolo a mano.
 tema: estrategia
 nivel: Mid
 orden: 2
-revisado: 2026-12-25
 ---
 
 Muchas veces la meta es "automatizar el 80 % de los casos". El problema es que ahí cuenta igual un caso que se ejecuta todos los días y uno que se ejecuta una vez al año, y los dos hay que mantenerlos.
 
-## Qué pregunto antes de automatizar
+## Qué preguntar antes de automatizar
 
-- ¿Cada cuánto lo ejecutamos? Si es en cada entrega, vale la pena. Si es una vez al año, seguramente no.
-- ¿Qué pasa si se daña y nadie se da cuenta? Si son pagos o el inicio de sesión, lo automatizo aunque no ahorre tiempo.
-- ¿La pantalla ya está estable? Si cambia cada semana, voy a pasar más tiempo arreglando el test que probando.
+- ¿Cada cuánto lo ejecutamos? Si es en cada entrega, vale la pena. Si es una vez al año, no.
+- ¿Qué pasa si se daña y nadie se da cuenta? Si son pagos o el inicio de sesión, automatízalo aunque no ahorre tiempo.
+- ¿La pantalla ya está estable? Si cambia cada semana, vas a pasar más tiempo arreglando el test que probando.
 - ¿Se puede saber si pasó sin que una persona mire? Si no, mejor manual.
 
 ## Elegir el nivel
 
-Antes de automatizar por la interfaz, reviso si la misma falla se puede encontrar más abajo. Son pruebas más rápidas y fáciles de mantener.
+Antes de automatizar por la interfaz, revisa si la misma falla se puede encontrar más abajo. Son pruebas más rápidas y fáciles de mantener.
 
 | Qué quieres validar | Dónde probarlo |
 | --- | --- |
@@ -37,7 +36,7 @@ Si tenemos diez combinaciones de un descuento, no hace falta iniciar sesión die
 
 ## Cuándo borrar un test
 
-También hay que sacar tests de la suite. Yo revisaría los que cumplen alguna de estas condiciones:
+También hay que sacar tests de la suite. Revisa los que cumplen alguna de estas condiciones:
 
 - Otro test, en un nivel más bajo, ya encuentra la misma falla.
 - Nunca ha encontrado un defecto, pero sí lo hemos tenido que arreglar varias veces.

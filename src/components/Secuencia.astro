@@ -1,0 +1,43 @@
+---
+interface Mensaje { de: number; a: number; texto: string; mal?: boolean; tarde?: boolean }
+interface Props { actores: string[]; mensajes: Mensaje[]; descripcion: string; nota?: string }
+const { actores, mensajes, descripcion, nota } = Astro.props;
+const x = (i: number) => 60 + (i * 300) / (actores.length - 1);
+const alto = 62 + mensajes.length * 50;
+---
+<figure>
+  <svg viewBox={`0 0 420 ${alto}`} role="img" aria-label={descripcion}>
+    {actores.map((a, i) => (
+      <>
+        <line x1={x(i)} y1="36" x2={x(i)} y2={alto} class="vida" />
+        <rect x={x(i) - 56} y="2" width="112" height="34" rx="6" class="actor" />
+        <text x={x(i)} y="24" class="nombre">{a}</text>
+      </>
+    ))}
+    {mensajes.map((m, i) => {
+      const y = 82 + i * 50;
+      const d = m.a > m.de ? 1 : -1;
+      const fin = x(m.a) - d * 3;
+      return (
+        <g class:list={{ mal: m.mal }}>
+          <line x1={x(m.de)} y1={y} x2={fin} y2={y} class="flecha" />
+          <path d={`M${fin} ${y}l${-9 * d} -5v10z`} class="punta" />
+          <text x={(x(m.de) + x(m.a)) / 2} y={y - 9} class="texto">{m.texto}</text>
+        </g>
+      );
+    })}
+  </svg>
+  {nota && <figcaption>{nota}</figcaption>}
+</figure>
+<style>
+  figure { margin: 1.8rem 0; padding: 1.25rem; background: var(--panel); border-radius: 8px; }
+  svg { display: block; width: 100%; max-width: 34rem; margin-inline: auto; font-family: var(--texto); }
+  .vida { stroke: var(--linea-media); stroke-width: 2; }
+  .actor { fill: var(--morado); }
+  .nombre { fill: #fff; font-size: 15px; font-weight: 700; text-anchor: middle; }
+  .texto { fill: var(--tinta); font-size: 14.5px; font-weight: 600; text-anchor: middle; }
+  .flecha { stroke: var(--morado); stroke-width: 2; }
+  .punta { fill: var(--morado); }
+  .mal .flecha { stroke: var(--falla); }
+  .mal .punta, .mal .texto { fill: var(--falla); }
+</style>

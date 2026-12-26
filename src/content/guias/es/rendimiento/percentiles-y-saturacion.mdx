@@ -4,21 +4,26 @@ resumen: Por qué no quedarse con el promedio, cómo saber en qué punto se satu
 tema: rendimiento
 nivel: Senior
 orden: 3
-revisado: 2026-12-25
 ---
 
-Cuando termina una prueba de carga, lo primero que se suele mirar es el promedio. El problema es que esconde a los usuarios que la pasaron mal.
+Cuando termina una prueba de carga, lo primero que se suele mirar es el promedio. El problema es que no muestra a los usuarios que esperaron mucho.
 
 Imagina diez personas: nueve esperaron 100 ms y una esperó 5 segundos. El promedio da 590 ms, un tiempo que no tuvo ninguna de las diez.
 
-## Qué miro en lugar del promedio
+<Barras filas={[
+  { nombre: 'Nueve personas', valor: 100, texto: '100 ms' },
+  { nombre: 'Una persona', valor: 5000, texto: '5.000 ms', mal: true },
+  { nombre: 'Promedio', valor: 590, texto: '590 ms', tono: true },
+]} />
 
-- **p50:** lo que espera un usuario normal.
+## Qué mirar en lugar del promedio
+
+- **p50:** la mitad de las peticiones tardó esto o menos.
 - **p95:** 95 de cada 100 peticiones tardaron esto o menos. Es el que más se usa como objetivo.
-- **p99:** muestra los casos más lentos.
-- **Máximo:** es una sola petición. Sirve para investigar.
+- **p99:** 99 de cada 100 tardaron esto o menos. Aquí se ven los casos más lentos.
+- **Máximo:** es una sola petición. Sirve para investigar, pero no para decidir si cumple.
 
-Si hay varios servidores, no promedies el p95 de cada uno, porque el resultado no es real. Pídele a la herramienta que lo calcule con todas las peticiones juntas.
+Si hay varios servidores, no promedies el p95 de cada uno. Hay que calcularlo con todas las peticiones juntas, porque uno puede haber recibido mucho más tráfico que otro.
 
 ## Encontrar el límite del sistema
 
@@ -31,11 +36,11 @@ Sube la carga por pasos y mira qué pasa en cada uno:
 | Envías más, pero ya no responde más | Está saturado |
 | Envías más y responde menos | Está colapsando |
 
-Recomiendo quedarse por debajo del punto en que el tiempo empieza a subir. Si operamos en el máximo, no queda espacio para otro pico.
+Trabaja por debajo del punto en que el tiempo empieza a subir. Si operamos en el máximo, no queda espacio para otro pico.
 
 ## Buscar la causa en el servidor
 
-k6 nos dice en qué minuto se puso lento. Para saber por qué, miramos ese mismo minuto en Grafana, New Relic o CloudWatch.
+En la gráfica de k6 vemos en qué minuto se puso lento. Para saber por qué, miramos ese mismo minuto del servidor en Grafana, New Relic o CloudWatch.
 
 | Qué ves | Qué puede ser |
 | --- | --- |
@@ -44,7 +49,7 @@ k6 nos dice en qué minuto se puso lento. Para saber por qué, miramos ese mismo
 | La memoria sube y no baja | Fuga de memoria |
 | Suben los errores y baja el tiempo | Está rechazando peticiones |
 
-Ojo con el último. Responder un error es muy rápido, así que el tiempo mejora aunque nadie esté siendo atendido. Por eso mido el tiempo solo de las respuestas correctas.
+En el último caso el tiempo mejora porque responder un error suele ser más rápido que procesar la petición. Por eso hay que medir por separado las respuestas correctas.
 
 ## Cuándo repetir la prueba
 

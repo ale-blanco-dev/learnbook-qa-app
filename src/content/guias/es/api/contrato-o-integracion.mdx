@@ -1,59 +1,93 @@
 ---
 titulo: Pruebas de contrato y pruebas de integración
-resumen: En qué se diferencian, un ejemplo con Pact y en qué casos es mejor usar otra cosa.
+resumen: En qué se diferencian, qué error encuentra cada una y cómo escribir un contrato con JSON Schema.
 tema: api
-nivel: Senior
+nivel: Mid
 orden: 1
-revisado: 2026-12-25
 ---
 
-Ejemplo: el equipo de clientes cambia el campo `nombre` por `nombreCompleto`. Sus pruebas pasan. Las del equipo de pedidos también pasan, porque usan un mock que todavía tiene `nombre`. El error se ve cuando los dos servicios se encuentran en producción.
+El equipo de clientes cambia el campo `nombre` por `nombreCompleto`. Sus pruebas pasan. Las del equipo de pedidos también pasan, porque usan un mock que todavía tiene `nombre`. El error aparece cuando los dos servicios se encuentran.
 
-Una prueba de contrato sirve para detectar eso antes de desplegar.
+<Secuencia
+  descripcion="Pedidos pide el cliente 42. El servicio de clientes responde con nombreCompleto, pero pedidos esperaba nombre."
+  actores={['Pedidos', 'Clientes']}
+  mensajes={[
+    { de: 0, a: 1, texto: 'GET /clientes/42' },
+    { de: 1, a: 0, texto: '{ nombreCompleto: "Ana" }', mal: true },
+  ]}
+  nota="Pedidos buscaba el campo nombre y no lo encuentra."
+/>
+
+Una prueba de contrato detecta ese cambio antes de desplegar.
 
 ## Diferencias
 
-| Aspecto | Contrato | Integración | De principio a fin |
-| --- | --- | --- | --- |
-| Qué valida | Que los dos servicios se sigan entendiendo | Que juntos hagan lo correcto | Que el usuario termine la tarea |
-| Qué encuentra | Campos, tipos o códigos que cambiaron | Errores en reglas, transacciones y configuración | Errores entre todas las piezas |
-| Qué no encuentra | Que el valor esté mal | Otros servicios que también usan la API | En qué parte está la causa |
+| Prueba | Qué valida | Qué no encuentra |
+| --- | --- | --- |
+| Contrato | Que la respuesta tenga los campos y tipos que el otro servicio usa | Que el valor esté mal calculado |
+| Integración | Que los dos servicios juntos hagan lo correcto | Si el cambio daña a un tercer servicio |
+| De principio a fin | Que el usuario termine la tarea | En qué servicio está la causa |
 
-## Cómo funciona con Pact
+## Cómo funciona
 
-El servicio que consume la API escribe qué campos necesita y prueba su código contra un servidor simulado. Eso genera un archivo, que es el contrato. Después el proveedor lo verifica contra su servicio real.
+1. El equipo que consume la API dice qué campos usa.
+2. Eso queda en un archivo que los dos equipos comparten. Ese es el contrato.
+3. El equipo dueño de la API lo valida en su pipeline. Si alguien quita o cambia un campo, la prueba falla antes de desplegar.
 
-<Ejemplo archivo="contrato.ts" />
+En el contrato van solo los campos que de verdad usamos. Si copiamos toda la respuesta, va a fallar por cambios que no nos afectan.
 
-En el contrato solo van los campos que de verdad usamos. Si copiamos toda la respuesta, se va a romper cada vez que quiten un campo que ni siquiera leíamos.
+## Un contrato con JSON Schema
 
-También validamos el tipo y no el valor. No importa que el cliente se llame Ana, importa que `nombre` sea un texto.
+Pedidos usa dos campos del cliente: `id` y `nombre`. Este es su contrato:
 
-Antes de desplegar se ejecuta `can-i-deploy`, que revisa si la versión nueva es compatible con las que ya están en ese ambiente. Hay que ponerlo en el pipeline, porque si no el contrato puede estar roto y nadie se entera.
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["id", "nombre"],
+  "properties": {
+    "id": { "type": "integer" },
+    "nombre": { "type": "string", "minLength": 1 }
+  }
+}
+```
 
-## Cuándo usar otra cosa
+Con ese schema, estos cambios dan resultados diferentes:
 
-Pact funciona bien si los dos equipos lo van a mantener y hay pocos consumidores. En otros casos:
+| Cambio en la respuesta | Resultado | Por qué |
+| --- | --- | --- |
+| Agregan `telefono` | Pasa | Pedidos no lo usa |
+| `nombre` pasa a `nombreCompleto` | Falla | Falta un campo obligatorio |
+| `id` pasa de `42` a `"42"` | Falla | Cambió el tipo |
+| `nombre` llega vacío | Falla | No cumple el largo mínimo |
+| `nombre` trae el de otro cliente | Pasa | El contrato no revisa si el dato es correcto |
 
-| Situación | Qué usar |
-| --- | --- |
-| Es una API pública o no sabemos quién la consume | OpenAPI, revisando en cada PR si hay cambios que rompan a otros |
-| El proveedor es externo y no va a verificar el contrato | Pruebas de integración programadas contra su ambiente de pruebas |
-| Los dos servicios son del mismo equipo y están en el mismo repositorio | Tipos compartidos y unas pocas pruebas de integración |
+El último caso le toca a la prueba de integración. Para validar el schema en un test, mira [RestAssured con modelos y JSON Schema](/guias/api/restassured).
 
-## Todavía necesitamos integración
+## Dónde va en el pipeline
 
-Con el contrato en verde pueden seguir pasando cosas como estas:
+- **En el servicio que responde:** se validan los contratos de todos los equipos que usan la API, antes de desplegar.
+- **En el servicio que consume:** el mock tiene que cumplir el mismo contrato. Si no, volvemos al problema del comienzo.
+
+Un schema en un repositorio compartido alcanza cuando son pocos servicios. Si son muchos equipos, conviene una herramienta como Pact, que genera el contrato desde las pruebas del consumidor y lleva el registro de qué versiones son compatibles.
+
+## Cómo cambiar un campo sin dañar a nadie
+
+1. Agrega `nombreCompleto` y deja también `nombre`.
+2. Avisa a los equipos que usan `nombre` y acuerda una fecha.
+3. Cuando ningún contrato lo pida, quítalo.
+
+Los equipos tienen que acordar antes que un contrato roto detiene el despliegue. Si solo es un aviso, se termina ignorando.
+
+## Qué sigue necesitando integración
 
 - El descuento se aplica dos veces.
 - El segundo servicio falla y el primero no revierte lo que hizo.
 - El cliente deja de esperar antes de que el servidor responda.
 - Se vencieron las credenciales del ambiente.
 
-Antes de empezar con Pact, habla con el otro equipo. Los dos tienen que estar de acuerdo en que un contrato roto detiene el despliegue.
-
 ## Fuentes
 
-- [Para qué sirve Pact](https://docs.pact.io/getting_started/what_is_pact_good_for)
-- [Pact con JavaScript](https://docs.pact.io/implementation_guides/javascript)
-- [can-i-deploy](https://docs.pact.io/pact_broker/can_i_deploy)
+- [Contract Test, de Martin Fowler](https://martinfowler.com/bliki/ContractTest.html)
+- [Documentación de JSON Schema](https://json-schema.org/understanding-json-schema/)
+- [Documentación de Pact](https://docs.pact.io/)

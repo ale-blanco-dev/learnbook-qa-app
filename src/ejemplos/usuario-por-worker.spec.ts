@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 type Usuario = { nombre: string; headers: Record<string, string> };
 
 const test = base.extend<{ llave: string }, { usuario: Usuario }>({
-  // Una vez por worker: crear el usuario es lo caro.
+  // Se crea una vez por worker
   usuario: [
     async ({}, use) => {
       const nombre = `qa-${randomUUID()}`;
@@ -13,7 +13,7 @@ const test = base.extend<{ llave: string }, { usuario: Usuario }>({
     },
     { scope: 'worker' },
   ],
-  // Una vez por test: lo que no se puede compartir.
+  // Se crea una vez por test
   llave: async ({}, use) => use(randomUUID()),
 });
 
@@ -25,8 +25,7 @@ for (const valor of [10_000, 20_000, 30_000]) {
     });
     const { id } = await creado.json();
 
-    // Busca su propio pago. "La lista tiene un elemento" fallaría: el usuario
-    // se comparte con los otros tests de este worker.
+    // Busca su propio pago, porque otros tests del worker usan el mismo usuario
     const lista = await (await request.get('/pagos', { headers: usuario.headers })).json();
     expect(lista).toContainEqual({ id, usuario: usuario.nombre, cuenta: 'A-1', valor });
   });

@@ -1,72 +1,110 @@
 ---
 import { Image } from 'astro:assets';
 import saludo from '../assets/saludo.png';
+import computador from '../assets/computador.png';
 import Base from '../layouts/Base.astro';
-import TablaCasos from '../components/TablaCasos.astro';
-import TablaGuias from '../components/TablaGuias.astro';
+import { TEMAS, CLAVES } from '../temas';
+import { guiasPublicadas, rutaDe } from '../guias';
+const guias = await guiasPublicadas();
 ---
-<Base titulo="Alejandro Blanco | Ingeniería de calidad" descripcion="Guías, casos y labs de QA y automatización de pruebas.">
-  <main id="contenido" class="envoltura">
-    <section class="inicio">
-      <div>
-        <h1>Notas de un QA que automatiza</h1>
-        <p>
-          Soy Alejandro Blanco, Senior QA Automation Engineer. Llevo 7 años probando aplicaciones web, móviles,
-          APIs y datáfonos. Aquí guardo guías, ejemplos de código y ejercicios para practicar.
-        </p>
+<Base titulo="Alejandro Blanco | Ingeniería de calidad" descripcion="Senior QA Automation Engineer en Bogotá. Guías, casos y ejercicios de QA y automatización de pruebas.">
+  <main id="contenido">
+    <div class="banda">
+      <div class="envoltura inicio">
+        <div>
+          <h1>Hola, soy Alejandro</h1>
+          <p>
+            Soy Senior QA Automation Engineer y vivo en Bogotá. Llevo 7 años probando aplicaciones web, móviles, APIs y
+            datáfonos.
+          </p>
+          <p>Aquí comparto guías de automatización, APIs, rendimiento e IA, con ejemplos que puedes usar en tu proyecto y ejercicios para practicar.</p>
+          <p class="ir"><a href="/guias">Ver las guías</a> <a href="/sobre-mi">Más sobre mí</a></p>
+        </div>
+        <Image src={saludo} alt="" width={420} loading="eager" />
       </div>
-      <Image src={saludo} alt="" width={340} loading="eager" />
-    </section>
+    </div>
 
-    <section class="destacada" aria-labelledby="destacada">
-      <div>
-        <h2 id="destacada"><a href="/guias/web/tests-flaky">Qué hacer con un test flaky</a></h2>
-        <p>
-          Un test que a veces pasa y a veces falla puede ser culpa del test o un error de la aplicación. En la guía
-          explico cómo repetirlo, buscar la causa y decidir si vale la pena un reintento.
-        </p>
-        <p>También puedes practicarlo en el lab <a href="/labs/busqueda">Búsqueda con respuestas desordenadas</a>.</p>
-      </div>
-      <table>
-        <thead><tr><th scope="col">Si deja de fallar cuando</th><th scope="col">Revisa</th></tr></thead>
-        <tbody>
-          <tr><td>Usas un solo worker</td><td>Datos compartidos entre tests</td></tr>
-          <tr><td>Corres solo ese test</td><td>Datos que deja otro test</td></tr>
-          <tr><td>Lo corres fuera de CI</td><td>CPU, zona horaria, idioma</td></tr>
-          <tr><td>Con nada de eso</td><td>Si es un error de la aplicación</td></tr>
-        </tbody>
-      </table>
-    </section>
+    <div class="envoltura">
+      <section aria-labelledby="trabajo">
+        <h2 id="trabajo">En qué he trabajado</h2>
+        <div class="trabajos">
+          <div>
+            <h3>Corresponsales bancarios</h3>
+            <p>Automatización y trazabilidad de las pruebas en un proyecto para uno de los grupos financieros más grandes de Latinoamérica.</p>
+          </div>
+          <div>
+            <h3><a href="/casos/rendimiento-150-tps">Rendimiento a 150 TPS</a></h3>
+            <p>Pruebas de carga con k6 de hasta 150 transacciones por segundo, revisando los resultados en Grafana, New Relic y CloudWatch.</p>
+          </div>
+          <div>
+            <h3><a href="/casos/pipeline-con-agentes">Agentes de IA para QA</a></h3>
+            <p>Proyecto personal. Los agentes revisan la historia, escriben los casos y los automatizan. El resultado sale de las pruebas ejecutadas.</p>
+          </div>
+          <div>
+            <h3><a href="/casos/traducciones-contra-servicio-real">Pruebas de un traductor</a></h3>
+            <p>Proyecto personal con Playwright. Lo difícil es que una frase puede tener varias traducciones correctas.</p>
+          </div>
+        </div>
+      </section>
 
-    <section aria-labelledby="guias">
-      <h2 id="guias">Guías</h2>
-      <TablaGuias />
-      <p class="mas">Métodos HTTP, códigos de estado y locators están en la <a href="/guias/referencia">referencia rápida</a>.</p>
-    </section>
+      <section aria-labelledby="guias">
+        <h2 id="guias">Guías</h2>
+        <div class="temas">
+          {CLAVES.filter((c) => guias.some((g) => g.data.tema === c)).map((c) => (
+            <div>
+              <h3>{TEMAS[c].nombre}</h3>
+              <ul>{guias.filter((g) => g.data.tema === c).map((g) => <li><a href={rutaDe(g)}>{g.data.titulo}</a></li>)}</ul>
+            </div>
+          ))}
+          <div>
+            <h3>Referencia rápida</h3>
+            <ul><li><a href="/guias/referencia">Métodos HTTP, códigos de estado, locators y métricas de k6</a></li></ul>
+          </div>
+        </div>
+      </section>
 
-    <section class="casos" aria-labelledby="casos">
-      <h2 id="casos">Casos</h2>
-      <TablaCasos />
-    </section>
+      <section class="practica" aria-labelledby="practica">
+        <Image src={computador} alt="" width={340} />
+        <div>
+          <h2 id="practica">Para practicar</h2>
+          <p>En los <a href="/labs">labs</a> hay seis pantallas con problemas que salen al automatizar: respuestas desordenadas, una tabla que ordena mal, Shadow DOM e iframes. Cada uno trae una solución en Playwright.</p>
+          <p>Si estás preparando un examen, también hay <a href="/istqb">preguntas de ISTQB</a> con la explicación de cada respuesta.</p>
+        </div>
+      </section>
+    </div>
   </main>
 </Base>
 <style>
-  .inicio { display: flex; justify-content: space-between; align-items: end; gap: 2rem; padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(2.5rem, 6vw, 4.5rem); }
-  h1 { max-width: 17ch; font-size: clamp(2.5rem, 1.3rem + 5vw, 5rem); letter-spacing: -0.03em; line-height: 1.02; }
-  .inicio img { flex: none; width: clamp(12rem, 26vw, 21rem); }
-  @media (max-width: 47.99rem) { .inicio img { display: none; } }
-  .inicio p { margin-top: 1.6rem; max-width: 38rem; font-size: 1.25rem; line-height: 1.5; }
-  .destacada {
-    display: grid; gap: 2rem 4rem; padding: clamp(1.5rem, 4vw, 2.75rem);
-    margin-inline: calc(var(--margen) * -1); padding-inline: var(--margen);
-    background: var(--panel); margin-bottom: 4.5rem;
+  .banda { background: var(--noche); color: #fff; }
+  .inicio { display: flex; justify-content: space-between; align-items: center; gap: 2rem 4rem; padding-block: 2.5rem 3.5rem; }
+  h1 { font-size: clamp(2.3rem, 1.5rem + 3.4vw, 4rem); }
+  .inicio p { margin-top: 1.1rem; max-width: 36rem; font-size: 1.25rem; line-height: 1.55; }
+  .inicio img { flex: none; width: clamp(14rem, 28vw, 24rem); }
+  .inicio .ir { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; margin-top: 1.8rem; font-size: 1.125rem; }
+  .ir a { color: #fff; font-weight: 700; }
+  .ir a:first-child { background: #fff; color: var(--noche); padding: 0.65rem 1.2rem; border-radius: 6px; text-decoration: none; }
+  .ir a:first-child:hover { background: #e6dbfb; }
+  .banda :focus-visible { outline-color: #fff; }
+  section { margin-top: 4.5rem; }
+  section h2 { font-size: 1.9rem; color: var(--morado); margin-bottom: 1.5rem; }
+  .trabajos, .temas { display: grid; gap: 2.25rem 4rem; }
+  .trabajos p { margin-top: 0.4rem; max-width: 36rem; }
+  .temas ul { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+  .temas li { padding-block: 0.3rem; line-height: 1.4; }
+  .practica { display: grid; gap: 1.5rem 3.5rem; align-items: center; background: var(--panel); border-radius: 8px; padding: clamp(1.5rem, 4vw, 3rem); }
+  .practica h2 { margin-bottom: 0; }
+  .practica p { margin-top: 1rem; max-width: 38rem; }
+  .practica img { width: 15rem; }
+  @media (min-width: 48rem) {
+    .trabajos { grid-template-columns: 1fr 1fr; }
+    .temas { grid-template-columns: 1fr 1fr; }
+    .practica { grid-template-columns: auto 1fr; }
+    .practica img { width: 19rem; }
   }
-  .destacada h2 a { color: var(--tinta); }
-  .destacada p { margin-top: 1rem; max-width: 34rem; }
-  .destacada tr:last-child td { border-bottom: 0; }
-  #guias, #casos { font-size: 2rem; }
-  .mas { margin-top: 1.5rem; }
-  .casos { margin-top: 5rem; }
-  #casos { margin-bottom: 1.25rem; }
-  @media (min-width: 60rem) { .destacada { grid-template-columns: 1fr 1fr; align-items: center; } }
+  @media (min-width: 70rem) { .temas { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 47.99rem) {
+    .inicio { flex-direction: column; align-items: flex-start; padding-block: 2rem; }
+    .inicio img { width: 11rem; align-self: center; order: -1; }
+    section { margin-top: 3.25rem; }
+  }
 </style>

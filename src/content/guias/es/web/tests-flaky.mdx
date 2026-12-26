@@ -1,18 +1,17 @@
 ---
 titulo: Qué hacer con un test flaky
-resumen: Un test flaky es el que a veces pasa y a veces falla sin que nadie haya cambiado el código. Aquí explico cómo repetirlo, cómo buscar la causa y cuándo vale la pena un reintento.
+resumen: Un test flaky es el que a veces pasa y a veces falla sin que nadie haya cambiado el código. Cómo repetirlo, cómo buscar la causa y cuándo vale la pena un reintento.
 tema: web
 nivel: Senior
 orden: 1
-revisado: 2026-12-25
 lab:
   titulo: Búsqueda con respuestas desordenadas
   ruta: /labs/busqueda
 ---
 
-Cuando un test falla y al volver a correrlo pasa, lo más fácil es dejarlo así y seguir. El problema es que no sabemos si el error estaba en el test o en la aplicación, y si era de la aplicación, ya salió a producción.
+Cuando un test falla y al volver a correrlo pasa, lo más fácil es dejarlo así y seguir. Pero si el error es de la aplicación, puede llegar a producción.
 
-Mi recomendación es no agregar reintentos hasta saber por qué falla.
+No agregues reintentos hasta saber por qué falla.
 
 ## 1. Repetirlo hasta que falle
 
@@ -23,7 +22,7 @@ npx playwright test checkout.spec.ts --repeat-each=50 \
   --retries=0 --trace=retain-on-failure
 ```
 
-Si pasa las 50, no quiere decir que esté bien. Puede ser que falle muy poco y no lo hayamos visto, así que lo corro más veces. Anota cuántas fallaron para comparar después del arreglo.
+Si pasa las 50, puede que falle con menos frecuencia. Córrelo más veces. Anota cuántas fallaron para comparar después del arreglo.
 
 ## 2. Buscar la causa
 
@@ -70,11 +69,23 @@ Si la pantalla no tiene nada que indique que terminó de cargar, pídeselo a des
 
 Por ejemplo, un buscador hace una petición por cada letra. Escribes "lu", pero la respuesta de "l" llega de última y se muestran los resultados de "l". Al usuario también le puede pasar.
 
+<Secuencia
+  descripcion="La pantalla busca l y después lu. Llega primero la respuesta de lu y de última la de l, que reemplaza los resultados."
+  actores={['Pantalla', 'API']}
+  mensajes={[
+    { de: 0, a: 1, texto: 'Buscar "l"' },
+    { de: 0, a: 1, texto: 'Buscar "lu"' },
+    { de: 1, a: 0, texto: 'Resultados de "lu"' },
+    { de: 1, a: 0, texto: 'Resultados de "l"', mal: true },
+  ]}
+  nota="La última respuesta reemplaza a la correcta."
+/>
+
 Puedes practicar este caso en el lab [Búsqueda con respuestas desordenadas](/labs/busqueda).
 
-## Si no encuentro la causa
+## Si no encuentras la causa
 
-Lo saco del pipeline que bloquea y lo dejo corriendo aparte, en cuarentena, con un responsable y una fecha:
+Sácalo del pipeline que bloquea y déjalo corriendo aparte, en cuarentena, con un responsable y una fecha:
 
 ```bash
 # Este bloquea el merge
@@ -84,9 +95,9 @@ npx playwright test --grep-invert @cuarentena
 npx playwright test --grep @cuarentena
 ```
 
-## Cuándo sí uso reintentos
+## Cuándo usar reintentos
 
-Cuando la falla viene de algo que no controlamos, como una pasarela de pagos en modo de prueba o una granja de dispositivos. Eso sí, alguien tiene que revisar cuáles pasaron con reintento. Si no, el problema queda escondido.
+Cuando la falla viene de algo que no controlamos, como una pasarela de pagos en modo de prueba o una granja de dispositivos. Playwright marca como "flaky" los que pasaron con reintento, y alguien tiene que revisarlos.
 
 ## Fuentes
 

@@ -1,23 +1,33 @@
 ---
 titulo: Cómo trabajo con IA en QA
-resumen: Tengo un servidor MCP y varios agentes que me ayudan desde la historia de usuario hasta las pruebas. Ellos proponen, el código revisa y las decisiones importantes las toma una persona.
+resumen: Tengo un servidor MCP y varios agentes que me ayudan desde la historia de usuario hasta las pruebas. Aquí muestro cada paso con ejemplos de mi proyecto.
 tema: ia
 nivel: Mid
 orden: 1
-revisado: 2026-12-25
 ---
 
-Uso la IA para avanzar más rápido en lo que toma tiempo: leer historias, escribir casos y armar la automatización. Lo que no hago es creerle a la primera. Un agente puede entregar algo muy bien escrito y estar equivocado.
+La IA me ayuda con lo que más tiempo toma: revisar historias, escribir casos y armar la automatización. Pero se equivoca, y a veces cuesta notarlo porque todo queda muy bien escrito.
 
-Por eso armé un proyecto personal con esa idea. Este es el recorrido, con ejemplos que salieron de ahí.
+Por eso armé un proyecto personal donde cada entrega de un agente pasa por una revisión antes de seguir. Los ejemplos de esta página salieron de ahí.
+
+<Flujo pasos={[
+  { nombre: 'Historia de usuario', que: 'La escribe negocio' },
+  { nombre: 'Analista', que: 'Busca lo que no está claro y pregunta' },
+  { nombre: 'Diseñador', que: 'Escribe los casos' },
+  { nombre: 'Revisor', que: 'Los aprueba o pide cambios' },
+  { nombre: 'Ejecución', que: 'Automatizada con Playwright, o a mano' },
+  { nombre: 'Resultado', que: 'Pasó, falló o quedó bloqueada, con su reporte' },
+]} />
 
 ## 1. Primero reviso la historia
 
 Le paso esta historia al agente analista:
 
 > Como usuario, quiero recuperar mi contraseña de forma fácil. El sistema debe enviar el correo rápidamente.
+>
+> Criterio de aceptación: el enlace funciona correctamente.
 
-Si escribo casos con eso, me toca adivinar. ¿Qué es fácil? ¿Cuánto es rápido? El agente devuelve preguntas para negocio, y cada una lleva una propuesta:
+"Fácil", "rápidamente" y "correctamente" no se pueden validar. El agente devuelve preguntas para negocio, y cada una lleva una propuesta. Estas son dos:
 
 - ¿En cuánto tiempo máximo debe enviarse el correo? Propuesta: en menos de 60 segundos tras la solicitud.
 - ¿Qué condiciones definen "correctamente"? Propuesta: el enlace abre el formulario, caduca a las 24 horas y es de un solo uso.
@@ -26,7 +36,7 @@ La historia queda bloqueada hasta que alguien responda. El agente no puede inven
 
 ## 2. Un agente diseña y otro revisa
 
-Cuando la historia está clara, un agente escribe los casos y otro los revisa con un modelo diferente. Es lo mismo que hacemos en un equipo: el que escribe no aprueba su propio trabajo.
+Cuando la historia está clara, un agente escribe los casos y otro los revisa con un modelo diferente. Es como en un equipo, donde otra persona revisa tus casos.
 
 Para probar al revisor le di una suite con errores puestos a propósito. Uno de los casos tenía como resultado esperado "Todo funciona bien". Lo rechazó, porque con eso no se puede decir si pasó o falló.
 
@@ -45,8 +55,8 @@ Salir o no a producción lo decide una persona.
 
 ## Lo que me ha enseñado
 
-- **La IA también se salta cosas básicas.** En una historia de bloqueo por 5 intentos, a nadie se le ocurrió probar con 4. Lo vi yo leyendo los casos.
-- **No siempre responde igual.** El analista dejó pasar una frase ambigua y la encontró en la siguiente corrida.
-- **Pedirle evidencia funciona mejor que pedirle que tenga cuidado.** Si tiene que copiar la frase exacta de la historia, es más difícil que invente.
+- En una historia de bloqueo por 5 intentos, ni el diseñador ni el revisor pidieron probar con 4. Los valores límite hay que revisarlos siempre.
+- En otra historia, el analista dejó pasar una frase ambigua y la encontró en la siguiente corrida. No siempre responde igual.
+- Al revisor le pido que copie la frase exacta que está criticando. Así puedo comprobar que existe.
 
-Todavía lo uso con aplicaciones de práctica que hice yo, y corre solo en mi equipo. Los resultados están en [Pipeline de QA con agentes](/casos/pipeline-con-agentes).
+El proyecto corre en mi equipo, con aplicaciones que hice para probarlo. Los resultados están en [Pipeline de QA con agentes](/casos/pipeline-con-agentes).
