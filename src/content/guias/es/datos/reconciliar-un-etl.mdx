@@ -1,21 +1,21 @@
 ---
-titulo: Reconciliar un ETL más allá del COUNT
-resumen: Origen y destino tienen la misma cantidad de filas, y aun así falta una, otra está repetida y dos traen un valor equivocado.
+titulo: Cómo validar un ETL sin quedarse en el COUNT
+resumen: Un ejemplo en SQL donde el conteo coincide, pero falta una fila, otra está repetida y dos tienen el valor mal.
 tema: datos
 nivel: Senior
 orden: 1
 revisado: 2026-12-25
 ---
 
-La validación más común de una carga de datos es contar. Si salieron cuatro filas y llegaron cuatro, la carga está bien. Ese control no ve los errores que se compensan entre sí: una fila perdida y otra duplicada dan el mismo total.
+Lo primero que hacemos para validar un ETL es contar las filas en origen y destino. Hay que hacerlo, pero no es suficiente. Si se pierde una fila y otra se duplica, el total sigue siendo el mismo.
 
-## El caso que el conteo no ve
+## Ejemplo
 
-El ejemplo se puede pegar completo en SQLite:
+Puedes copiar este script completo y correrlo en SQLite:
 
 <Ejemplo archivo="reconciliacion.sql" />
 
-El conteo devuelve 4 y 4. La reconciliación encuentra cuatro problemas:
+El conteo da 4 en origen y 4 en destino. Al comparar por `id` aparecen cuatro problemas:
 
 | Id | Problema | Origen | Destino |
 | --- | --- | --- | --- |
@@ -24,60 +24,55 @@ El conteo devuelve 4 y 4. La reconciliación encuentra cuatro problemas:
 | 3 | Falta en destino | 20.000 | — |
 | 4 | Valor distinto | NULL | 0 |
 
-La última fila es la más discreta. "No sabemos el valor" se convirtió en "el valor es cero", y cualquier promedio que lo use queda mal sin que ningún proceso falle.
+El último es fácil de pasar por alto. En origen no se conoce el valor y en destino quedó en cero, así que cualquier promedio que use ese campo sale mal.
 
-En SQLite, `IS NOT` compara tratando los nulos como iguales entre sí. Con `<>`, la fila 4 no aparecería. En PostgreSQL se escribe `IS DISTINCT FROM`.
+Para encontrarlo usamos `IS NOT`, que en SQLite sí compara los nulos. Con `<>` esa fila no aparece. En PostgreSQL se usa `IS DISTINCT FROM`.
 
-## Qué controlar y en qué orden
+## Qué validar
 
-| Control | Encuentra | Costo |
-| --- | --- | --- |
-| Frescura | Una carga que no corrió, o que se quedó en ayer | Mínimo |
-| Conteo por partición | Un día o una región incompletos | Bajo |
-| Suma por partición | Valores truncados o mal convertidos | Bajo |
-| Llaves de un lado y del otro | Filas perdidas, sobrantes y duplicadas | Medio |
-| Columna por columna | Transformaciones equivocadas | Alto |
+Van de la más sencilla a la más costosa:
 
-Los primeros tres van en cada carga. Los dos últimos, en las tablas donde un error cuesta dinero o obliga a dar explicaciones.
+| Validación | Qué encuentra |
+| --- | --- |
+| Fecha de la última carga | Que no corrió o se quedó en un día anterior |
+| Conteo por día o región | Datos incompletos de un día o una región |
+| Suma por día o región | Valores cortados o mal convertidos |
+| Comparación de llaves | Filas que faltan, sobran o están repetidas |
+| Comparación por columna | Transformaciones mal hechas |
 
-El detalle está en "por partición". Un total que coincide puede esconder un día de menos y otro de más. Agrupado por fecha, se ve.
+Las tres primeras las haría en todas las cargas. Las otras dos, en las tablas más importantes, como las de dinero o las que se reportan a otra entidad.
 
-## Cuando la tabla no cabe
+Agrupa siempre por fecha o región. Con un solo total puede faltar un día, sobrar otro y no lo vas a notar.
 
-Comparar mil millones de filas columna por columna no es viable en cada corrida. Tres salidas:
+## Si la tabla es muy grande
 
-1. **Solo lo que cambió.** Compara las filas modificadas desde la última carga validada, con un margen por las que llegan tarde.
-2. **Un resumen por bloque.** Calcula un hash por rango de llaves en cada lado y baja al detalle solo en los bloques que no coinciden.
-3. **Una muestra con criterio.** Los montos más altos completos y una muestra al azar del resto. Sirve para detectar errores generales, no para garantizar que no falte una fila.
+1. Compara solo las filas que cambiaron desde la última carga, con un margen para las que llegan tarde.
+2. Calcula un hash por bloques en los dos lados y revisa el detalle solo donde no coincida.
+3. Compara todos los montos altos y una muestra al azar del resto. Con esto encuentras errores generales, pero no puedes asegurar que no falte alguna fila.
 
-## Lo que no es un error
+## Diferencias que sí son normales
 
-Una reconciliación que siempre sale roja se deja de leer. Antes de automatizarla hay que acordar qué diferencias son esperadas:
+Antes de automatizar la validación, acuerda con el equipo cuáles son. Si no, va a salir en rojo todos los días y nadie la va a revisar.
 
-- Filas que el proceso filtra a propósito. El filtro se aplica también al origen antes de comparar.
-- Redondeo. Se define una tolerancia por columna, y en dinero suele ser cero.
-- Zonas horarias. Una transacción de las 11 de la noche en Bogotá cae en el día siguiente en UTC, y la suma por fecha no va a coincidir hasta que se use la misma zona.
-- Datos que cambiaron mientras corría la carga. Se compara contra una marca de tiempo fija.
+- **Filas que el ETL filtra.** Aplica el mismo filtro en origen antes de comparar.
+- **Redondeo.** Define cuánto se permite en cada columna. En dinero normalmente es cero.
+- **Zona horaria.** Una transacción de las 11 de la noche en Bogotá ya es del día siguiente en UTC, y las sumas por fecha no van a coincidir.
+- **Datos que cambian durante la carga.** Compara hasta una fecha y hora fijas.
 
-## Probar la transformación, no solo la carga
+## Probar la transformación
 
-La reconciliación avisa cuando el dato ya está mal. Para evitarlo, la lógica se prueba antes con entradas pequeñas y resultado conocido: un nulo, un texto vacío, un valor negativo, un carácter especial, una fecha de cambio de año, un duplicado. Y una prueba que se olvida: ejecutar la misma carga dos veces y verificar que el resultado no cambia.
+Lo anterior nos avisa cuando el dato ya está mal. También podemos probar la transformación antes, con pocos datos y un resultado conocido: un nulo, un texto vacío, un valor negativo, un carácter especial, un cambio de año y un duplicado.
 
-## Cuándo sí alcanza con contar
+Ejecuta además la misma carga dos veces y confirma que el resultado no cambia.
 
-- La tabla es una copia sin transformación y la herramienta garantiza la entrega.
-- El dato se reconstruye completo cada día y un error dura unas horas.
-- Es un tablero exploratorio que nadie usa para decidir.
+## Qué hacer si no coincide
 
-## Antes de confiar en la carga
+La carga debería detenerse antes de publicar los datos. Un correo solo sirve si alguien lo lee a tiempo.
 
-- Se compara por llave y no solo por total.
-- Los nulos se comparan de forma explícita.
-- Ejecutarla dos veces da el mismo resultado.
-- El control detiene la publicación del dato, no solo manda un correo.
+Si la tabla es una copia sin transformaciones, o es para un tablero que nadie usa para decidir, el conteo puede ser suficiente.
 
 ## Fuentes
 
-- [SQLite: operadores de comparación](https://www.sqlite.org/lang_expr.html)
-- [PostgreSQL: funciones y operadores de comparación](https://www.postgresql.org/docs/current/functions-comparison.html)
-- [dbt: pruebas de datos](https://docs.getdbt.com/docs/build/data-tests)
+- [Comparaciones en SQLite](https://www.sqlite.org/lang_expr.html)
+- [Comparaciones en PostgreSQL](https://www.postgresql.org/docs/current/functions-comparison.html)
+- [Pruebas de datos en dbt](https://docs.getdbt.com/docs/build/data-tests)

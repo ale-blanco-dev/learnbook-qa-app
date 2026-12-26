@@ -1,69 +1,62 @@
 ---
-titulo: Diseñar un servidor MCP para testing
-resumen: Una herramienta que acepta cualquier comando es cómoda el primer día. Un buen servidor expone pocas operaciones, valida lo que recibe y no deja el veredicto en manos del modelo.
+titulo: Cómo crear un servidor MCP para ejecutar pruebas
+resumen: Un ejemplo en TypeScript que deja que un agente ejecute suites sin darle acceso a la terminal, y cómo probar ese servidor.
 tema: ia
 nivel: Senior
 orden: 3
 revisado: 2026-12-25
 ---
 
-MCP es un protocolo para que un modelo use herramientas externas. En QA es tentador exponer una sola, `ejecutar_comando`, y dejar que el modelo resuelva. Funciona en la demostración. Después nadie puede decir qué se ejecutó, con qué permisos ni por qué el resultado dice verde.
+MCP es un protocolo que permite que un modelo de IA use herramientas externas. En QA lo podemos usar para que un agente ejecute una suite y lea el resultado.
 
-## Decisiones de diseño
+Lo más rápido sería crear una herramienta `ejecutar_comando` que reciba cualquier texto. No lo recomiendo, porque el agente podría ejecutar lo que sea en nuestra máquina.
 
-| Decisión | Mala señal | Mejor |
-| --- | --- | --- |
-| Alcance | `ejecutar_comando(texto)` | `ejecutar_suite(nombre)` contra una lista cerrada |
-| Resultado | Consola completa en texto | Datos con esquema: total, fallidos, veredicto |
-| Quién decide | El modelo lee la salida y opina | El servidor calcula el veredicto |
-| Errores | Texto normal que dice que falló | `isError` y qué hacer para corregirlo |
-| Repeticiones | Dos llamadas crean dos registros | Una llave que identifica la operación |
+## Cómo diseñar las herramientas
 
-## Una herramienta completa
+| En lugar de | Mejor |
+| --- | --- |
+| `ejecutar_comando(texto)` | `ejecutar_suite(nombre)`, con una lista de suites permitidas |
+| Devolver todo el texto de la consola | Devolver datos: total, fallidos y veredicto |
+| Que el modelo diga si pasó o falló | Que lo calcule el servidor |
+| Un texto que dice que hubo un error | `isError` y una explicación de cómo corregirlo |
+| Crear dos registros si se llama dos veces | Usar una llave para identificar la operación |
+
+## Ejemplo
 
 <Ejemplo archivo="servidor-mcp.ts" />
 
-**La suite se busca en una lista.** El texto que envía el modelo nunca llega a una terminal. La prueba de este ejemplo envía `humo; rm -rf /` y comprueba que no se ejecuta nada.
+**Solo acepta suites de la lista.** Lo probé enviando `humo; rm -rf /` y el servidor responde con error sin ejecutar nada.
 
-**Cero tests es "sin evidencia".** Si un filtro deja la suite vacía, no hay fallos y el resultado parece verde. Es un error clásico de los pipelines, y un modelo lo repite con mucha seguridad.
+**Si no corrió ningún test, el resultado es "sin evidencia".** Con un filtro mal escrito puede haber cero tests y cero fallos, y eso no significa que todo esté bien.
 
-**El error dice cómo seguir.** El modelo lee la lista de suites disponibles y puede corregir su llamada sin preguntarle a nadie.
+**El error incluye las suites disponibles.** Así el modelo puede corregir y volver a intentar.
 
-**`outputSchema` es un contrato.** Cuando se declara, el resultado estructurado tiene que cumplirlo. Quien consume la herramienta deja de interpretar texto.
+**`outputSchema` define qué devuelve.** Quien use la herramienta recibe siempre los mismos campos.
 
-## Las anotaciones no protegen
+## Seguridad
 
-`readOnlyHint` y `destructiveHint` le ayudan al cliente a decidir si pide confirmación. Son pistas que escribe el propio servidor, y la especificación indica no confiar en ellas si el servidor no es de confianza. La protección real está en el código: lista cerrada, permisos mínimos y credenciales que solo sirven en el ambiente de pruebas.
+MCP tiene anotaciones como `readOnlyHint` y `destructiveHint`. Le ayudan al cliente a decidir si pide confirmación, pero no bloquean nada, porque las escribe el mismo servidor.
 
-## Cómo se prueba
+Lo que protege es la lista cerrada, dar solo los permisos necesarios y usar credenciales que no funcionen en producción. También conviene guardar un registro de cada llamada.
 
-El servidor recibe sus dependencias por parámetro, y eso permite probarlo sin modelo, sin red y sin navegador. El SDK incluye un transporte en memoria que conecta un cliente real con el servidor en el mismo proceso.
+## Cómo probarlo
 
-Lo mínimo por cubrir:
+El SDK permite conectar un cliente y un servidor en memoria, así que no necesitamos un modelo ni un navegador. Yo probaría como mínimo:
 
-- El camino normal, verificando el resultado estructurado.
-- Una entrada que no existe, y que no haya efectos.
-- El caso vacío.
-- La misma llamada dos veces, si escribe algo.
-- Dos llamadas a la vez, si comparten archivos o base de datos.
+- Una suite que existe, revisando los datos que devuelve.
+- Una que no existe, confirmando que no se ejecutó nada.
+- Una suite con cero tests.
+- La misma llamada dos veces, si la herramienta guarda algo.
+- Dos llamadas al mismo tiempo, si usan los mismos archivos o la misma base de datos.
 
-Lo que esas pruebas no responden es si un modelo elige bien la herramienta. Eso se evalúa aparte, con varios intentos y un rango de confianza, como en [Evaluar un sistema que no responde dos veces igual](/guias/ia/evaluar-salidas-no-deterministas).
+Esto prueba el servidor. Para saber si el modelo elige bien la herramienta hay que hacer varios intentos y medirlo, como explico en [Cómo probar un sistema con IA](/guias/ia/evaluar-salidas-no-deterministas).
 
-## Cuándo no hacer un servidor MCP
+## ¿De verdad lo necesitas?
 
-- **Ya existe un comando y el agente tiene terminal.** Un script documentado resuelve lo mismo con menos piezas.
-- **Lo usa solo el pipeline.** Un pipeline no necesita un protocolo para modelos.
-- **La herramienta tendría un solo usuario una vez al mes.**
-
-## Antes de conectarlo
-
-- Ninguna herramienta acepta comandos, rutas o consultas libres.
-- El veredicto sale de datos y no de la interpretación del modelo.
-- Las credenciales no sirven en producción.
-- Cada llamada queda registrada con su entrada y su resultado.
+Si el agente ya tiene acceso a la terminal y existe un script para correr las pruebas, con eso puede ser suficiente. Y si solo lo va a usar el pipeline, no hace falta MCP.
 
 ## Fuentes
 
-- [MCP: especificación de herramientas](https://modelcontextprotocol.io/specification/latest/server/tools)
-- [MCP: SDK de TypeScript](https://github.com/modelcontextprotocol/typescript-sdk)
-- [MCP: recomendaciones de seguridad](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices)
+- [Herramientas en la especificación de MCP](https://modelcontextprotocol.io/specification/latest/server/tools)
+- [SDK de TypeScript](https://github.com/modelcontextprotocol/typescript-sdk)
+- [Recomendaciones de seguridad de MCP](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices)

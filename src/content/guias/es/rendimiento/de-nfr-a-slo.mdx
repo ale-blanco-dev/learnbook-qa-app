@@ -1,73 +1,70 @@
 ---
-titulo: De "debe ser rápido" a un umbral que falla
-resumen: Un requisito de rendimiento sirve cuando dice qué operación, con qué carga, medido cómo y qué pasa si no se cumple.
+titulo: Cómo pasar un requisito de rendimiento a k6
+resumen: Qué preguntar cuando el requisito solo dice que la plataforma debe ser rápida, y cómo configurarlo con thresholds.
 tema: rendimiento
 nivel: Mid
 orden: 1
 revisado: 2026-12-25
 ---
 
-"La plataforma debe soportar alta concurrencia y responder en menos de dos segundos". Con esa frase, cualquier prueba pasa y cualquier prueba falla. No dice qué operación, ni con cuánta carga, ni si dos segundos es el promedio o el peor caso.
+"La plataforma debe soportar alta concurrencia y responder en menos de dos segundos". Con un requisito así no podemos hacer una prueba, porque no sabemos cuál operación, con cuántas peticiones ni si los dos segundos son para todos los usuarios.
 
-## Las preguntas que faltan
+## Qué preguntar
 
-| Falta | Pregunta | Ejemplo de respuesta |
+| Dato | Pregunta | Ejemplo |
 | --- | --- | --- |
-| Operación | ¿Qué hace el usuario en ese momento? | Consultar saldo |
-| Carga | ¿Cuántas por segundo en la peor hora? | 50 por segundo |
-| Medida | ¿A qué parte de los usuarios se lo prometemos? | Al 95 % |
-| Límite | ¿Desde cuándo se nota o cuesta dinero? | 400 ms |
-| Ventana | ¿Durante cuánto tiempo? | 10 minutos sostenidos |
-| Consecuencia | ¿Quién hace qué si no se cumple? | No se publica |
+| Operación | ¿Qué está haciendo el usuario? | Consultar saldo |
+| Carga | ¿Cuántas peticiones por segundo hay en la hora pico? | 50 por segundo |
+| Percentil | ¿Para qué porcentaje de las peticiones aplica? | 95 % |
+| Tiempo | ¿Cuánto es lo máximo que puede tardar? | 400 ms |
+| Duración | ¿Por cuánto tiempo se mantiene esa carga? | 10 minutos |
+| Si no cumple | ¿Qué hacemos? | No se publica |
 
-El requisito queda así: con 50 consultas de saldo por segundo durante 10 minutos, el 95 % responde en menos de 400 ms, el 99 % en menos de un segundo y falla menos del 1 %.
+Con esas respuestas el requisito queda así: con 50 consultas de saldo por segundo durante 10 minutos, el 95 % responde en menos de 400 ms, el 99 % en menos de un segundo y falla menos del 1 %.
 
-Si nadie sabe la carga, no la inventes. Sale de los registros de producción, de la hora pico del mes más alto. Si el producto es nuevo, escribe el supuesto y quién lo aprobó.
+La carga se saca de los registros de producción, mirando la hora pico del mes con más uso. Si el producto es nuevo, usa un estimado y deja escrito quién lo aprobó.
 
-## De los usuarios a las peticiones
+## Usuarios no es lo mismo que peticiones
 
-"Mil usuarios concurrentes" no es una carga. Mil personas leyendo no le piden nada al servidor. Lo que se necesita es la tasa:
+A veces nos piden "mil usuarios concurrentes". Para saber cuántas peticiones son, podemos usar esta fórmula:
 
-`tasa = usuarios activos × operaciones por usuario ÷ tiempo`
+`peticiones por segundo = usuarios × operaciones de cada uno ÷ tiempo en segundos`
 
-Mil usuarios que hacen tres consultas en una sesión de diez minutos son 1.000 × 3 ÷ 600, unas 5 por segundo. Es una prueba muy distinta de mil peticiones a la vez.
+Mil usuarios que hacen tres consultas en diez minutos son 1.000 × 3 ÷ 600, es decir, 5 peticiones por segundo. Es muy diferente a enviar mil al mismo tiempo.
 
-## El requisito, en código
+## El script
 
 <Ejemplo archivo="umbrales.ts" />
 
-Cuatro detalles que cambian el resultado:
+- **`thresholds`** define cuándo la prueba falla. Un `check` que no se cumple solo queda en el reporte, por eso también hay un umbral para `checks`.
+- **`operacion:consulta`** mide solo esa operación. Si la mezclamos con el inicio de sesión, no sabemos cuál de las dos está lenta.
+- **`dropped_iterations`** debe quedar en cero. Si no, k6 no alcanzó a enviar toda la carga que le pedimos.
+- **`abortOnFail`** detiene la prueba si hay muchos errores. Le damos 30 segundos antes de empezar a evaluar para que haya suficientes peticiones.
 
-- **`thresholds` decide, `check` anota.** Un `check` que falla queda en el reporte y el comando termina bien. El umbral sobre `checks` es lo que lo convierte en fallo.
-- **El umbral filtra por operación.** Si se mezclan la consulta y el inicio de sesión, la más rápida tapa a la otra.
-- **`dropped_iterations` en cero** confirma que k6 envió la carga prometida. Si descartó iteraciones, el resultado es de una prueba más suave que la pedida.
-- **`abortOnFail` con espera.** Corta una prueba perdida, pero deja pasar los primeros 30 segundos para no decidir con cinco peticiones.
+Se ejecuta así:
 
 ```bash
 k6 run -e BASE_URL=https://pruebas.example.com umbrales.ts
 ```
 
-Si algún umbral falla, k6 termina con un código distinto de cero y el pipeline se detiene.
+Si un umbral no se cumple, k6 termina con error y el pipeline se detiene.
 
-## Objetivo interno y promesa al cliente
+## SLI, SLO y SLA
 
-El **SLI** es la medida, el **SLO** es el objetivo interno y el **SLA** es el acuerdo con consecuencias. El umbral de la prueba va más estricto que el SLO: el ambiente de pruebas no tiene el ruido de producción, y si apenas pasa ahí, afuera no va a pasar.
+- **SLI:** lo que medimos, por ejemplo el tiempo de respuesta.
+- **SLO:** el objetivo del equipo, por ejemplo 95 % en menos de 400 ms.
+- **SLA:** lo que se acordó con el cliente, con consecuencias si no se cumple.
 
-## Cuándo no poner un umbral
+En la prueba conviene usar un límite más bajo que el SLO, porque en producción hay más cosas que afectan el tiempo.
 
-- **No hay línea base.** Corre tres veces, mira cuánto varía y pon el límite después. Un número escogido a ojo falla sin motivo o no falla nunca.
-- **El ambiente no se parece.** Con una base de datos cien veces más pequeña, el valor absoluto no dice nada. Compara contra la versión anterior en ese mismo ambiente.
-- **El ambiente es compartido.** Si otro equipo lo usa mientras mides, un rojo no señala a nadie.
+## Si todavía no sabes qué límite poner
 
-## Antes de aprobar el requisito
+Corre la prueba al menos tres veces, mira cuánto cambia el resultado y define el límite con esos datos.
 
-- Se puede leer sin preguntar "¿y eso con cuánta carga?".
-- Habla de percentiles, no de promedios.
-- La carga tiene un origen que se puede mostrar.
-- Está escrito qué pasa si no se cumple.
+Si el ambiente de pruebas es mucho más pequeño que producción, el tiempo exacto no te sirve. En ese caso compara contra la versión anterior en el mismo ambiente. Y si lo usan otros equipos, coordina el horario, porque su carga también afecta tu resultado.
 
 ## Fuentes
 
-- [k6: thresholds](https://grafana.com/docs/k6/latest/using-k6/thresholds/)
-- [k6: checks](https://grafana.com/docs/k6/latest/using-k6/checks/)
-- [Google SRE Book: Service Level Objectives](https://sre.google/sre-book/service-level-objectives/)
+- [Thresholds en k6](https://grafana.com/docs/k6/latest/using-k6/thresholds/)
+- [Checks en k6](https://grafana.com/docs/k6/latest/using-k6/checks/)
+- [Service Level Objectives, libro SRE de Google](https://sre.google/sre-book/service-level-objectives/)

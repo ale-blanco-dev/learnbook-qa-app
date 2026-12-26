@@ -1,51 +1,55 @@
 ---
 titulo: Casos negativos, idempotencia y autorización en APIs
-resumen: El camino feliz lo prueba cualquiera que use la aplicación. En la API están los casos que la interfaz no deja intentar y que alguien va a intentar de todos modos.
+resumen: Qué probar en una API además de que responda 200. Datos inválidos, peticiones repetidas y usuarios que intentan ver información de otros.
 tema: api
 nivel: Senior
 orden: 2
 revisado: 2026-12-25
 ---
 
-La pantalla no permite escribir un valor negativo, así que nadie probó qué hace la API al recibirlo. La interfaz es solo uno de los clientes. Los otros son una app vieja, un script, un reintento automático y una persona con curiosidad.
+Que la pantalla no deje escribir un valor negativo no significa que la API lo rechace. Alguien puede enviarlo con Postman, con un script o desde una versión vieja de la app. Por eso estos casos hay que probarlos directo en la API.
 
-## Tres familias que se olvidan
+## Datos inválidos
 
-### Lo que llega mal
+No basta con validar que responda `400`. También hay que confirmar que no guardó nada, porque el servicio puede guardar primero, validar después y responder el código correcto con el dato malo en la base.
 
-Comprobar que responde `400` es la mitad del trabajo. La otra mitad es confirmar que no pasó nada: ni registro creado, ni correo enviado, ni saldo modificado. Un servicio que guarda primero y valida después responde el código correcto y deja el dato dañado.
+Con un caso por cada regla de validación es suficiente. Si son muchas reglas, se prueban con unitarias y en la API dejamos una para confirmar que el validador se está usando.
 
-### Lo que llega dos veces
+## Peticiones repetidas
 
-El cliente envía un pago, la red se corta antes de la respuesta y el cliente reintenta. ¿Se cobró una vez o dos? Existe un borrador del IETF para un encabezado `Idempotency-Key`, y define tres respuestas que se pueden probar:
+Ejemplo: el usuario paga, se cae la red antes de recibir la respuesta y la app vuelve a enviar el pago. ¿Se cobra una vez o dos?
 
-| Situación | Respuesta sugerida |
+Para evitarlo muchas APIs usan una llave de idempotencia. Hay un borrador del IETF para el encabezado `Idempotency-Key`, y sugiere estas respuestas:
+
+| Situación | Código |
 | --- | --- |
-| Falta la llave en una operación que la exige | `400` |
-| Misma llave con otro contenido | `422` |
-| Misma llave mientras la primera sigue en proceso | `409` |
+| No se envió la llave y es obligatoria | `400` |
+| Se usó la misma llave con otros datos | `422` |
+| La primera petición con esa llave no ha terminado | `409` |
 
-Sigue siendo un borrador, así que tu API puede haber elegido otros códigos. Lo que hay que exigir es que el comportamiento esté decidido y documentado.
+Como es un borrador, tu API puede usar otros códigos. Lo importante es que estén documentados.
 
-### Lo que es de otro
+## Información de otro usuario
 
-Ana crea un pago y Luis pide ese mismo id. OWASP ubica esta falla, la autorización a nivel de objeto, en el primer lugar de su lista de riesgos en APIs. Es fácil de introducir, porque el código que busca por id funciona perfecto en todas las pruebas que usan un solo usuario.
+Ana crea un pago y Luis lo consulta con el mismo id. Si la API se lo muestra, tenemos un problema grave. Es el primer riesgo en la lista de OWASP para APIs.
 
-## El código
+Este error no se ve si todas las pruebas usan el mismo usuario, así que siempre necesitamos por lo menos dos.
 
-Estas pruebas se ejecutan contra un servicio de ejemplo en la suite de este sitio:
+## Ejemplo con Playwright
+
+Estas pruebas cubren los tres casos. Las corro contra un servicio de ejemplo:
 
 <Ejemplo archivo="pagos.spec.ts" />
 
-En la prueba de Luis hay un paso que parece sobrar: confirmar que Ana sí puede leer el pago. Sin él, un id mal armado también daría `404` y la prueba pasaría sin haber probado la autorización.
+Antes de consultar con Luis, el test confirma que Ana sí puede ver el pago. Si no hiciéramos eso, un id equivocado también daría `404` y el test pasaría sin probar la autorización.
 
-## 403 o 404
+## ¿403 o 404?
 
-Cuando el recurso existe pero no le pertenece al usuario, `403` confirma que existe. `404` no lo revela. Para ids que se pueden adivinar, o cuando la existencia ya es información sensible, `404` es más prudente. Cualquiera de las dos sirve si es la misma en toda la API.
+Con `403` le estamos diciendo a la persona que el recurso existe. Con `404` no. Si los ids se pueden adivinar o la información es sensible, prefiero `404`. En cualquier caso, toda la API debería responder igual.
 
-## Armar la matriz de autorización
+## Varios roles
 
-Con varios roles, la lista en prosa se queda corta. Una tabla se convierte directo en pruebas parametrizadas:
+Cuando hay varios roles, haz una tabla con el equipo. Después cada celda se puede convertir en un caso:
 
 | Acción | Dueño | Otro cliente | Soporte | Sin sesión |
 | --- | --- | --- | --- | --- |
@@ -53,21 +57,15 @@ Con varios roles, la lista en prosa se queda corta. Una tabla se convierte direc
 | Anular pago | 200 | 404 | 403 | 401 |
 | Exportar todos | 403 | 403 | 200 | 401 |
 
-Llenarla con el equipo suele encontrar casos que nadie había decidido. Esa conversación ya vale el ejercicio.
+Si alguna celda nadie sabe cómo llenarla, hay que definirla con negocio antes de probar.
 
-## Cuándo parar
+## Qué más revisar
 
-Las combinaciones de entradas inválidas no tienen fin. Una por cada regla de validación es suficiente en este nivel. Si las reglas son muchas, prueba el validador con pruebas unitarias y deja en la API una que confirme que está conectado. Buscar entradas inesperadas en serio es trabajo para una herramienta de fuzzing.
-
-## Antes de dar por cubierto un endpoint
-
-- Cada rechazo comprueba también que no hubo efectos.
-- Hay al menos dos usuarios en las pruebas.
-- Se probó repetir la operación, en secuencia y en paralelo.
-- Los errores no exponen trazas, consultas ni nombres internos.
+- Enviar la misma petición dos veces seguidas y también al mismo tiempo.
+- Que los errores no muestren trazas, consultas SQL ni nombres internos.
 
 ## Fuentes
 
 - [OWASP API Security Top 10, 2023](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
-- [IETF: borrador del encabezado Idempotency-Key](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)
-- [RFC 9110: semántica HTTP](https://www.rfc-editor.org/rfc/rfc9110.html)
+- [Borrador del encabezado Idempotency-Key](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)
+- [RFC 9110, semántica HTTP](https://www.rfc-editor.org/rfc/rfc9110.html)

@@ -1,54 +1,49 @@
 ---
 titulo: Pipeline de QA con agentes
-resumen: Agentes que convierten una historia de usuario en pruebas de Playwright, y un programa sin modelo que decide si cada paso se acepta.
+resumen: Un proyecto mío en el que varios agentes convierten una historia de usuario en pruebas de Playwright, y un programa revisa cada paso.
 tipo: Proyecto personal
 estado: En construcción, solo local
 herramientas: TypeScript, MCP, Playwright, SQLite
 orden: 1
 ---
 
-Un modelo escribe casos de prueba convincentes. El problema es saber cuáles creer. Construí un servidor MCP y un grupo de agentes para probar una idea: que los agentes propongan y que código determinista decida.
+Quería saber si unos agentes de IA podían tomar una historia de usuario y llegar hasta las pruebas automatizadas, sin tener que creerles todo lo que dicen. Para eso construí un servidor MCP y un grupo de agentes, uno para cada etapa.
 
-## La restricción
+La regla principal es que ningún agente puede aprobar su trabajo ni cambiar el estado de una historia. Eso lo hace el servidor con código.
 
-Ningún agente puede declarar que algo está bien. Tampoco puede cambiar el estado de una historia. Esa regla define todo el diseño, porque obliga a que cada afirmación se pueda comprobar sin preguntarle a otro modelo.
+## Cómo funciona
 
-## Las decisiones
+- **El agente tiene que citar la historia.** Si dice que algo es ambiguo, copia el texto y el servidor revisa que exista.
+- **El que diseña los casos y el que los revisa usan modelos diferentes.** El servidor lee la configuración de los dos y, si no puede confirmarlo, rechaza la revisión.
+- **Las pruebas generadas también se prueban.** Se ejecutan contra la aplicación correcta y contra siete versiones a las que les puse un defecto. Si no lo encuentran, la historia queda bloqueada.
+- **Nadie puede escribir un resultado a mano.** Durante el desarrollo encontré que la herramienta para cambiar estados aceptaba cualquier autor, así que se podía poner un verde como si lo hubiera calculado el sistema. Ya lo corregí.
 
-**Citas literales.** Si un agente reporta una ambigüedad, tiene que citar el texto de la historia, y el código verifica que esté ahí.
+## Resultados
 
-**Quien revisa no es quien diseña.** El modelo del revisor debe ser distinto al del diseñador. El servidor lo comprueba leyendo la configuración de cada agente y, si no puede confirmarlo, rechaza.
-
-**Los tests también se prueban.** Cada suite generada corre contra la aplicación correcta y contra siete variantes con un defecto sembrado. Si una variante defectuosa pasa, el resultado es bloqueado y no verde.
-
-**Un veredicto no se puede escribir a mano.** Mientras lo construía encontré que la herramienta para cambiar estados aceptaba a cualquiera como autor, así que se podía escribir un verde haciéndose pasar por el motor de reglas. Ahora esa herramienta no puede entrar a los estados de veredicto.
-
-## Lo que pasó
+Lo probé con una historia de bloqueo de cuenta:
 
 | Prueba | Resultado |
 | --- | --- |
-| Suite de bloqueo de cuenta, 6 casos, contra la aplicación correcta | 6 aprobados |
-| La misma suite contra 7 variantes defectuosas | Las 7 detectadas |
-| Tiempo de la corrida completa | De 2 min 33 s a 1 min 10 s con tres controles en paralelo |
-| Una aplicación correcta declarada como defectuosa | Bloqueado, como debía |
+| 6 casos contra la aplicación correcta | Los 6 pasaron |
+| Los mismos casos contra 7 versiones con defectos | Encontró los 7 |
+| Marcar a propósito la aplicación correcta como defectuosa | Quedó bloqueada, como se esperaba |
+| Tiempo de la corrida completa | Bajó de 2 min 33 s a 1 min 10 s al correr tres controles en paralelo |
 
-## El hallazgo que más enseñó
+## El error que encontré a mano
 
-La historia decía que la cuenta se bloquea tras 5 intentos fallidos durante 15 minutos. El diseñador entregó cuatro casos, uno por criterio. El código los aceptó y el revisor encontró dos problemas reales.
+La historia dice que la cuenta se bloquea por 15 minutos después de 5 intentos fallidos. El agente entregó cuatro casos, uno por criterio. El código los aceptó y el agente revisor encontró dos problemas reales.
 
-Nadie notó que faltaban los límites. Ningún caso comprobaba que con 4 intentos la cuenta **no** se bloquea, ni que a los 14 minutos **sigue** bloqueada. Lo vi leyendo la suite a mano. La cobertura por criterio estaba completa y el comportamiento importante no.
+Cuando leí la suite vi que faltaban los límites. Ningún caso probaba que con 4 intentos la cuenta **no** se bloquea, ni que a los 14 minutos **sigue** bloqueada. Todos los criterios tenían su caso, pero faltaba lo que cualquier QA hubiera probado.
 
-Agregué un aviso que busca, para cada número de un criterio, un caso con ese número y otro con el anterior. Es un aviso y no un bloqueo, porque da falsos positivos: en la siguiente ronda señaló uno, y el diseñador hizo bien en ignorarlo. Los dos casos que faltaban aparecieron en esa ronda.
+Agregué un aviso que busca los números de cada criterio y revisa si hay un caso con ese número y otro con el anterior. No bloquea, porque a veces se equivoca. En la siguiente ronda aparecieron los dos casos que faltaban y también una falsa alarma.
 
-## Lo que no demuestra
+## Lo que falta
 
-- **La aplicación es mía.** Es un inicio de sesión de unas 100 líneas, y yo elegí los siete defectos. Un verde ahí no dice nada sobre un sistema de producción.
-- **La muestra es mínima.** Son pocas corridas sobre tres historias. Sirven para saber que las piezas encajan, no con qué frecuencia se equivocan los agentes.
-- **Se comprueba la estructura, no el significado.** Un paso conectado a la acción equivocada todavía puede pasar las validaciones estáticas. Hay una prueba que documenta ese límite.
-- **El analista no es constante.** Una expresión vaga pasó en la primera corrida y fue señalada en la segunda, con una historia casi idéntica.
+- La aplicación de prueba la hice yo. Es un inicio de sesión de unas 100 líneas y los siete defectos también los escogí yo.
+- Solo lo he corrido unas pocas veces con tres historias. No tengo suficientes datos para decir cada cuánto se equivocan los agentes.
+- Un paso conectado a la acción equivocada todavía puede pasar la revisión del código.
+- El agente que analiza la historia no siempre responde igual. Dejó pasar una frase ambigua en la primera corrida y la encontró en la segunda, con una historia casi idéntica.
 
-## Lo que sigue
+El siguiente paso es probarlo con una aplicación que no haya hecho yo.
 
-Correrlo contra una aplicación que no haya escrito yo. Ahí conseguir buenos controles negativos es más difícil, y es donde se va a ver si la idea aguanta.
-
-La versión general de estas decisiones está en [Agentes que proponen, código que decide](/guias/ia/agentes-con-gates).
+Si quieres ver cómo se hace la revisión con código, está en [Cómo validar casos de prueba generados con IA](/guias/ia/agentes-con-gates).

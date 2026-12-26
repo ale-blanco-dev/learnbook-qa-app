@@ -5,14 +5,14 @@ import Base from '../layouts/Base.astro';
 import TablaCasos from '../components/TablaCasos.astro';
 import TablaGuias from '../components/TablaGuias.astro';
 ---
-<Base titulo="Alejandro Blanco | Ingeniería de calidad" descripcion="Guías, casos y labs de ingeniería de calidad para QA con experiencia.">
+<Base titulo="Alejandro Blanco | Ingeniería de calidad" descripcion="Guías, casos y labs de QA y automatización de pruebas.">
   <main id="contenido" class="envoltura">
     <section class="inicio">
       <div>
-        <h1>Lo difícil de probar software es decidir qué probar</h1>
+        <h1>Notas de un QA que automatiza</h1>
         <p>
-          Soy Alejandro Blanco, Senior QA Automation Engineer. Llevo siete años probando aplicaciones web, móviles,
-          APIs y datáfonos. Aquí escribo cómo tomo esas decisiones, con código que puedes ejecutar.
+          Soy Alejandro Blanco, Senior QA Automation Engineer. Llevo 7 años probando aplicaciones web, móviles,
+          APIs y datáfonos. Aquí guardo guías, ejemplos de código y ejercicios para practicar.
         </p>
       </div>
       <Image src={saludo} alt="" width={340} loading="eager" />
@@ -20,20 +20,20 @@ import TablaGuias from '../components/TablaGuias.astro';
 
     <section class="destacada" aria-labelledby="destacada">
       <div>
-        <h2 id="destacada"><a href="/guias/web/tests-flaky">Diagnosticar un test flaky antes de reintentarlo</a></h2>
+        <h2 id="destacada"><a href="/guias/web/tests-flaky">Qué hacer con un test flaky</a></h2>
         <p>
-          Con 500 tests que fallan una vez de cada mil, cuatro de cada diez corridas salen rojas sin que nadie haya
-          roto nada. Reintentar las pone en verde y deja la causa donde estaba.
+          Un test que a veces pasa y a veces falla puede ser culpa del test o un error de la aplicación. En la guía
+          explico cómo repetirlo, buscar la causa y decidir si vale la pena un reintento.
         </p>
-        <p>Practícalo en el lab <a href="/labs/busqueda">Búsqueda con respuestas desordenadas</a>.</p>
+        <p>También puedes practicarlo en el lab <a href="/labs/busqueda">Búsqueda con respuestas desordenadas</a>.</p>
       </div>
       <table>
-        <thead><tr><th scope="col">Si cambias esto y deja de fallar</th><th scope="col">Mira primero</th></tr></thead>
+        <thead><tr><th scope="col">Si deja de fallar cuando</th><th scope="col">Revisa</th></tr></thead>
         <tbody>
-          <tr><td>Un solo worker</td><td>Datos compartidos entre tests</td></tr>
-          <tr><td>Ejecutarlo aislado</td><td>Estado que deja otro test</td></tr>
-          <tr><td>Correrlo fuera de CI</td><td>CPU, zona horaria, idioma</td></tr>
-          <tr><td>Nada de lo anterior</td><td>Una carrera real en el producto</td></tr>
+          <tr><td>Usas un solo worker</td><td>Datos compartidos entre tests</td></tr>
+          <tr><td>Corres solo ese test</td><td>Datos que deja otro test</td></tr>
+          <tr><td>Lo corres fuera de CI</td><td>CPU, zona horaria, idioma</td></tr>
+          <tr><td>Con nada de eso</td><td>Si es un error de la aplicación</td></tr>
         </tbody>
       </table>
     </section>

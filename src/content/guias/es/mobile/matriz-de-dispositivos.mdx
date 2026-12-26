@@ -1,35 +1,33 @@
 ---
-titulo: Elegir dispositivos por riesgo, no por catálogo
-resumen: Probar en veinte teléfonos parecidos cuesta más y encuentra menos que probar en cinco elegidos por lo que los hace distintos.
+titulo: En qué dispositivos probar una app
+resumen: Cómo elegir pocos dispositivos que cubran los problemas más comunes, con un script que ayuda a armar la lista.
 tema: mobile
 nivel: Mid
 orden: 1
 revisado: 2026-12-25
 ---
 
-La pregunta típica es en cuántos dispositivos hay que probar. La que ayuda es qué diferencias entre dispositivos pueden romper esta app. Dos teléfonos con la misma versión de Android, la misma memoria y pantalla similar suelen fallar en lo mismo, así que el segundo casi no agrega información.
+No podemos probar en todos los teléfonos, y tampoco hace falta. Si dos tienen la misma versión de Android, una memoria parecida y casi la misma pantalla, lo más probable es que fallen en lo mismo. Es mejor tener pocos que sean diferentes entre sí.
 
-## Qué diferencias importan
+## Qué diferencias revisar
 
-| Diferencia | Qué suele romper | Cuándo se vuelve prioritaria |
+| Diferencia | Qué puede fallar | Cuándo darle prioridad |
 | --- | --- | --- |
-| Versión del sistema | Permisos, notificaciones, trabajo en segundo plano | Siempre: la más vieja con soporte y la más nueva |
-| Fabricante | Ahorro de batería que cierra procesos, cámaras, teclados | La app depende de segundo plano o de hardware |
-| Memoria | La app se cierra al volver de otra | Flujos que salen a la cámara o al banco |
-| Tamaño de pantalla y de letra | Botones fuera de vista, textos cortados | Formularios largos y pantallas de pago |
-| Red | Doble envío, pantallas congeladas | Cualquier operación que mueva dinero |
+| Versión del sistema | Permisos, notificaciones, tareas en segundo plano | Siempre. Usa la más vieja que soporta la app y la más nueva |
+| Fabricante | El ahorro de batería cierra la app, cámara, teclado | Si la app usa segundo plano o hardware |
+| Memoria | La app se cierra al volver de otra | Si el usuario sale a la cámara o a la app del banco |
+| Tamaño de pantalla y de letra | Botones que no se ven, textos cortados | Formularios largos y pagos |
+| Red | Pagos dobles, pantallas congeladas | Cualquier operación con dinero |
 
-Las dos últimas no necesitan otro teléfono. El tamaño de letra y la red se cambian en el que ya tienes.
+Para el tamaño de letra y la red no necesitas otro teléfono. Los puedes cambiar en el que ya tienes.
 
-## Popularidad y riesgo no son lo mismo
+## Cómo armar la lista
 
-Si eliges los más usados, terminas con varios Android de gama media casi iguales. Si eliges solo por riesgo, dejas por fuera el teléfono que usa la mayoría. Se necesitan las dos listas.
-
-Este script toma las sesiones por dispositivo y los riesgos que declaraste, y busca un grupo pequeño que los cubra todos. A igual cobertura, prefiere el más usado:
+Necesitamos dos datos: qué dispositivos usan más nuestros usuarios y qué riesgos queremos cubrir. Este script busca un grupo pequeño que cubra todos los riesgos y, si hay empate, elige el más usado:
 
 <Ejemplo archivo="matriz.mjs" />
 
-Con esos datos, que son de ejemplo, devuelve tres equipos:
+Con estos datos de ejemplo el resultado es:
 
 | Dispositivo | Riesgos que cubre |
 | --- | --- |
@@ -37,35 +35,30 @@ Con esos datos, que son de ejemplo, devuelve tres equipos:
 | iPhone SE 2022 | iOS, pantalla pequeña |
 | Samsung J7 | Android más viejo con soporte |
 
-Los tres representan el 33 % de las sesiones y ninguno es el más usado. Por eso el paso siguiente es manual: agregar el Samsung A15. Quedan cuatro equipos, cada uno con una razón escrita.
+Los tres suman el 33 % de las sesiones, pero falta el más usado, que es el Samsung A15. Lo agregamos a mano y quedan cuatro.
 
-El script elige paso a paso lo que más cubre, y eso no garantiza el grupo mínimo posible. Con una lista de este tamaño, la diferencia no cambia la decisión.
+El script no garantiza que sea el grupo más pequeño posible. Para una lista de este tamaño funciona bien.
 
-## Emulador, equipo real o granja
+## Emulador, teléfono real o granja
 
-| Dónde | Sirve para | No sirve para |
+| Dónde | Para qué usarlo | Para qué no |
 | --- | --- | --- |
-| Emulador o simulador | Cada cambio: lógica, navegación, versiones del sistema | Rendimiento, cámara, comportamiento del fabricante |
-| Equipo real propio | Explorar, reproducir defectos, medir fluidez | Cubrir muchas combinaciones |
-| Granja en la nube | Corrida completa antes de publicar | Retroalimentación rápida mientras se programa |
+| Emulador o simulador | Lógica, navegación y versiones del sistema en cada cambio | Rendimiento, cámara o problemas de un fabricante |
+| Teléfono real | Explorar la app, reproducir defectos, ver si es fluida | Probar muchas combinaciones |
+| Granja en la nube | Correr todo antes de publicar | Pruebas rápidas mientras se desarrolla |
 
-Una distribución razonable: emulador en cada cambio, la matriz corta en equipos reales cada noche y la matriz completa antes de publicar.
+Una forma de organizarlo es usar emulador en cada cambio, los teléfonos de la lista corta cada noche y la lista completa antes de publicar.
 
-## Cuándo no hacer una matriz
+## Algunos casos especiales
 
-- **La app todavía no tiene usuarios.** No hay datos de uso. Empieza por la versión mínima y la más reciente de cada sistema.
-- **El cambio es solo de servidor.** Un equipo por sistema alcanza. El riesgo está en la API.
-- **Es una app interna con un solo modelo de teléfono.** Tu matriz ya está escrita: ese modelo, con mala red y letra grande.
+- Si la app es nueva y no tiene usuarios, empieza con la versión más vieja y la más reciente de cada sistema.
+- Si el cambio fue solo en el servidor, prueba en un Android y un iPhone. Lo demás se valida en la API.
+- Si es una app interna y todos tienen el mismo teléfono, prueba en ese, con mala red y letra grande.
 
-## Antes de cerrar la lista
-
-- Cada dispositivo tiene una razón. Si dos comparten la misma, sobra uno.
-- Está la versión más vieja que la app dice soportar.
-- Está el dispositivo más usado, aunque no aporte un riesgo nuevo.
-- La lista tiene fecha de revisión, porque el uso cambia cada trimestre.
+Revisa la lista cada cierto tiempo, porque los teléfonos de los usuarios van cambiando.
 
 ## Fuentes
 
-- [Android: comportamiento por versión](https://developer.android.com/about/versions)
-- [Android: permiso de notificaciones](https://developer.android.com/develop/ui/views/notifications/notification-permission)
-- [Apple: pruebas en simulador y en dispositivos](https://developer.apple.com/documentation/xcode/running-your-app-in-simulator-or-on-a-device)
+- [Cambios por versión de Android](https://developer.android.com/about/versions)
+- [Permiso de notificaciones en Android](https://developer.android.com/develop/ui/views/notifications/notification-permission)
+- [Simulador y dispositivos en Apple](https://developer.apple.com/documentation/xcode/running-your-app-in-simulator-or-on-a-device)

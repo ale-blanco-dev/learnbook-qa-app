@@ -2,7 +2,7 @@
 import Lab from '../../layouts/Lab.astro';
 import solucion from '../../../tests/labs/tabla-ordenable.spec.ts?raw';
 ---
-<Lab titulo="Una tabla que ordena mal" resumen="El orden por valor parece correcto en la primera página. Escribe un test que lo compruebe en todas." solucion={solucion}>
+<Lab titulo="Una tabla que ordena mal" resumen="La primera página parece bien ordenada. Escribe un test que revise todas." solucion={solucion}>
   <Fragment slot="app">
     <fieldset>
       <legend>Versión</legend>
@@ -41,15 +41,14 @@ import solucion from '../../../tests/labs/tabla-ordenable.spec.ts?raw';
   </Fragment>
   <Fragment slot="explicacion">
     <p>
-      El test compara la lista leída con la misma lista ordenada por él. No necesita conocer los datos, así que sigue
-      sirviendo si cambian. La segunda comprobación evita un falso verde: una tabla que repite la primera página
-      también está ordenada.
+      El test lee los valores, los ordena y compara las dos listas, así que sigue funcionando si cambian los datos. También
+      valida que no haya pagos repetidos ni faltantes, porque una tabla puede estar ordenada y mostrar dos veces lo mismo.
     </p>
   </Fragment>
   <Fragment slot="cierre">
     <p>
-      El defecto es común: los números se comparan como texto, y "10.500" queda antes que "2.300". Con valores de la
-      misma cantidad de cifras no se nota.
+      El error es que ordena los números como si fueran texto, y por eso "10.500" queda antes que "2.300". No se nota cuando
+      todos los valores tienen la misma cantidad de cifras.
     </p>
   </Fragment>
 </Lab>

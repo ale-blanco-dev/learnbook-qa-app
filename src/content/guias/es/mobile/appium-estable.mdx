@@ -1,66 +1,65 @@
 ---
-titulo: "Appium estable: esperas, contextos y permisos"
-resumen: Buena parte de la inestabilidad en Appium viene de tres lugares. En los tres, la prueba asume que algo ya pasó.
+titulo: Cómo hacer más estables las pruebas con Appium
+resumen: Qué hacer cuando un test pasa en tu equipo y falla en la granja. Esperas, cambio de contexto a WebView y permisos del sistema.
 tema: mobile
 nivel: Senior
 orden: 2
 revisado: 2026-12-25
 ---
 
-El test pasa en tu máquina y falla en la granja con `NoSuchElementException`. La reacción común es subir la espera implícita a 30 segundos. Ahora falla menos, tarda el doble y cuando se cae no dice por qué.
+Cuando un test falla en la granja con `NoSuchElementException`, es común subir la espera implícita a 30 segundos. Eso puede hacer que falle menos, pero la suite queda más lenta y seguimos sin saber qué pasó.
 
-## Tres suposiciones que fallan
+## Causas comunes
 
-| La prueba asume que… | Lo que pasa | Qué esperar en su lugar |
-| --- | --- | --- |
-| La app ya abrió | Está en la pantalla de carga | La actividad de inicio |
-| El WebView ya existe | El contenedor se ve, el contexto web todavía no | Que aparezca un contexto `WEBVIEW` |
-| No hay nada encima | El sistema pidió un permiso | Decidir el permiso antes de abrir |
+| Qué pasa | Qué hacer |
+| --- | --- |
+| La app todavía está en la pantalla de carga | Esperar la actividad de inicio |
+| El WebView se ve, pero su contexto todavía no existe | Esperar a que aparezca un contexto `WEBVIEW` |
+| El sistema mostró un permiso encima de la app | Definir el permiso antes de abrirla |
 
-## Un flujo completo
+## Ejemplo en Java
+
+Este test abre la app, entra a un pago dentro de un WebView y vuelve a la parte nativa:
 
 <Ejemplo archivo="PagoMovilTest.java" />
 
-**`appWaitActivity`** le dice a Appium cuál pantalla cuenta como app abierta. Sin eso, las apps con pantalla de carga fallan al iniciar sesión o entregan el control demasiado pronto.
+- **`setAppWaitActivity`** le dice a Appium qué pantalla debe esperar para considerar que la app ya abrió.
+- **El contexto web se busca dentro de una espera.** `getContextHandles()` solo devuelve los que existen en ese momento, y después del clic puede que el WebView no haya terminado de cargar.
+- **Al final volvemos a `NATIVE_APP`.** Si no, Appium sigue buscando dentro del WebView y no encuentra los elementos nativos.
 
-**El cambio de contexto se espera, no se intenta.** `getContextHandles()` responde lo que hay en ese momento. Pedir el contexto web justo después del clic es una carrera.
+## Esperas
 
-**Se vuelve a `NATIVE_APP` de forma explícita.** El contexto queda como lo dejaste, y buscar un elemento nativo desde el contexto web falla con un error que no menciona el contexto.
+La documentación de Selenium recomienda no mezclar esperas implícitas y explícitas, porque los tiempos dejan de ser los que configuraste. Deja la implícita en cero, que es el valor por defecto, y usa `WebDriverWait`. Tampoco uses `Thread.sleep`.
 
-## No mezcles esperas
+## Permisos
 
-La documentación de Selenium pide no combinar esperas implícitas y explícitas. Cada búsqueda dentro de una espera explícita puede consumir primero la implícita completa, y el tiempo total deja de ser el que escribiste. Deja la implícita en cero, que es su valor inicial, y espera por condiciones.
-
-## Permisos: decide si son parte de la prueba
-
-| Lo que pruebas | Android | iOS |
+| Qué quieres probar | Android | iOS |
 | --- | --- | --- |
-| Otra cosa, el permiso estorba | `autoGrantPermissions` | `autoAcceptAlerts` |
-| Que la app se comporte bien si lo niegan | Abrir sin otorgarlo y tocar "No permitir" | `mobile: alert` para rechazar |
+| Otra cosa, y el permiso estorba | `autoGrantPermissions` | `autoAcceptAlerts` |
+| Qué pasa si el usuario no da el permiso | Abrir la app sin darlo y tocar "No permitir" | Rechazar con `mobile: alert` |
 
-El segundo renglón se olvida con frecuencia. Si todas las pruebas conceden permisos, nadie sabe qué pasa cuando el usuario dice que no.
+No dejes por fuera el segundo caso. Muchas personas no aceptan los permisos y la app tiene que seguir funcionando o explicar qué necesita.
 
-En iOS, `autoAcceptAlerts` acepta todas las alertas, también la que muestra un error que debías detectar. Úsalo por prueba y no para toda la suite.
+En iOS ten cuidado con `autoAcceptAlerts`, porque acepta todas las alertas, incluso una de error que el test debía encontrar. Úsalo solo en las pruebas que lo necesitan.
 
-## Estado entre pruebas
+## Datos entre una prueba y otra
 
-`noReset` y `fullReset` vienen en `false`. En Android, ese valor limpia los datos de la app entre sesiones sin reinstalarla. Activar `noReset` para ahorrar el inicio de sesión acelera la suite y hace que cada prueba dependa de la anterior. Si el inicio de sesión pesa, crea la sesión por API o con un enlace profundo de pruebas.
+`noReset` y `fullReset` vienen en `false`. En Android eso borra los datos de la app en cada sesión, sin volver a instalarla.
+
+Si activas `noReset` para no iniciar sesión cada vez, la suite va más rápido, pero cada test depende de lo que dejó el anterior. Es mejor crear la sesión por API o entrar con un deep link de pruebas.
+
+## Cuando sigue fallando
+
+Guarda una captura y el XML de la pantalla (`getPageSource()`) cuando el test falle. Con eso casi siempre se ve si había una alerta encima o si estaba en otra pantalla.
+
+Compara también las versiones de tu equipo y las de la granja. Por ejemplo, UiAutomator2 desde la versión 9 necesita Appium 4.
 
 ## Cuándo no usar Appium
 
-- **La lógica no necesita un teléfono.** Las reglas de negocio se prueban con unitarias en segundos.
-- **La app es solo Android o solo iOS y el equipo programa en nativo.** Espresso y XCUITest corren junto al código y esperan mejor a la interfaz.
-- **Lo que cambia es el contenido de un WebView.** Pruébalo como página web y deja en Appium solo el paso entre lo nativo y lo web.
-
-## Antes de culpar a la granja
-
-- No hay `Thread.sleep` ni espera implícita.
-- Cada cambio de contexto se espera y se devuelve.
-- La prueba guarda captura y jerarquía de la pantalla al fallar.
-- Se sabe qué versión del driver usa cada entorno. UiAutomator2 desde la versión 9 requiere Appium 4.
+Si es una regla de negocio, pruébala con unitarias. Si el cambio está solo en el contenido del WebView, pruébalo como una página web. Y si la app es solo Android o solo iOS y el equipo programa en nativo, revisa Espresso o XCUITest, que corren junto al código de la app.
 
 ## Fuentes
 
-- [Appium: driver UiAutomator2](https://github.com/appium/appium-uiautomator2-driver)
-- [Appium: driver XCUITest](https://appium.github.io/appium-xcuitest-driver/latest/)
-- [Selenium: esperas](https://www.selenium.dev/documentation/webdriver/waits/)
+- [Driver UiAutomator2](https://github.com/appium/appium-uiautomator2-driver)
+- [Driver XCUITest](https://appium.github.io/appium-xcuitest-driver/latest/)
+- [Esperas en Selenium](https://www.selenium.dev/documentation/webdriver/waits/)

@@ -1,17 +1,26 @@
 ---
-titulo: Leer percentiles y encontrar la saturación
-resumen: El reporte de la herramienta dice que está lento. Para saber por qué hay que cruzarlo con lo que pasaba en el servidor en ese mismo minuto.
+titulo: Cómo leer los resultados de una prueba de carga
+resumen: Qué significan p50, p95 y p99, cómo saber en qué punto se satura el sistema y qué métricas del servidor revisar.
 tema: rendimiento
 nivel: Senior
 orden: 3
 revisado: 2026-12-25
 ---
 
-"El promedio es de 238 ms, estamos bien". En esa misma prueba, una de cada diez personas esperó 900 ms o más. El promedio no miente, solo responde otra pregunta.
+Cuando termina una prueba de carga, lo primero que se suele mirar es el promedio. El problema es que puede verse bien aunque muchas peticiones estén lentas. En el ejemplo de abajo el promedio es de 238 ms, pero más de una de cada diez peticiones tardó 900 ms o más.
 
-## Los percentiles no se promedian
+## Qué significa cada percentil
 
-Dos instancias atienden el mismo servicio. Una recibe casi todo el tráfico:
+- **p50:** la mitad de las peticiones tardó esto o menos.
+- **p95:** el 95 % tardó esto o menos. Es el que más se usa como objetivo.
+- **p99:** el 99 % tardó esto o menos. Muestra los casos más lentos.
+- **Máximo:** es una sola petición. Sirve para investigar, pero no para decidir si cumple.
+
+El p99 importa más de lo que parece. Si una pantalla hace 20 peticiones, cerca del 18 % de las veces por lo menos una va a estar en ese 1 % más lento. Eso sí, necesitas muchas peticiones para calcularlo. Con 200 depende de solo dos.
+
+## No promedies percentiles
+
+En este ejemplo hay dos instancias del mismo servicio y una recibe casi todo el tráfico:
 
 <Ejemplo archivo="percentiles.mjs" />
 
@@ -22,62 +31,50 @@ Dos instancias atienden el mismo servicio. Una recibe casi todo el tráfico:
 | p95 real | 900 ms |
 | p99 real | 2.500 ms |
 
-El promedio de los p95 da un número que ningún usuario vivió. Lo hacen muchos tableros al juntar instancias o minutos. Para unir percentiles se necesitan las mediciones originales o un histograma que se pueda sumar.
+El promedio de los dos p95 da casi la mitad del valor real. Revisa cómo lo calcula tu tablero cuando junta varias instancias. Para que quede bien, tiene que usar todas las mediciones o un histograma.
 
-## Qué percentil mirar
+## Encontrar el límite del sistema
 
-- **p50:** la experiencia típica. Si se mueve, cambió algo que afecta a todos.
-- **p95:** el objetivo habitual.
-- **p99:** los que peor la pasan. Una pantalla que hace 20 peticiones cae en el p99 de alguna en cerca del 18 % de las cargas.
-- **Máximo:** una sola petición. Sirve para investigar, no para decidir.
+Sube la carga por pasos y compara en cada uno cuántas peticiones enviaste, cuántas respondió el sistema y cuánto tardó.
 
-El p99 necesita volumen. Con 200 peticiones se apoya en dos mediciones y cambia en cada corrida.
-
-## Dónde se dobla la curva
-
-Sube la carga por escalones y anota tres cosas en cada uno: lo que pediste, lo que el sistema procesó y cuánto tardó.
-
-| Lo que ves | Lo que significa |
+| Qué ves | Qué significa |
 | --- | --- |
-| Lo procesado sube igual que lo pedido y la latencia no se mueve | Hay capacidad libre |
-| Lo procesado sube, la latencia empieza a crecer | Se están formando colas |
-| Lo procesado se queda quieto y la latencia se dispara | Saturado. Este es el límite |
-| Lo procesado baja al pedir más | Colapso: gasta recursos en trabajo que no termina |
+| Responde todo y el tiempo no cambia | Tiene capacidad libre |
+| Responde todo, pero el tiempo empieza a subir | Se están formando colas |
+| Las respuestas por segundo ya no suben y el tiempo se dispara | Está saturado |
+| Las respuestas por segundo bajan aunque envíes más | Está colapsando |
 
-El límite útil está en el segundo renglón, antes de la saturación. Operar en el máximo deja cero espacio para el siguiente pico.
+Recomiendo quedarse por debajo del punto en que el tiempo empieza a subir. Si operamos en el máximo, no queda espacio para otro pico.
 
-## Cruzar con el servidor
+## Buscar la causa en el servidor
 
-El reporte de carga dice cuándo empezó. La causa está en las métricas del servicio, en la misma línea de tiempo.
+k6 nos dice en qué minuto se puso lento. Para saber por qué, miramos ese mismo minuto en Grafana, New Relic o CloudWatch.
 
-| Al subir la latencia… | Sospecha | Confírmalo con |
+| Qué ves | Qué puede ser | Dónde confirmarlo |
 | --- | --- | --- |
-| La CPU está al máximo | Falta cómputo o hay código costoso | Perfil de CPU |
-| La CPU está tranquila | Algo espera: conexiones, bloqueos, un tercero | Conexiones en uso, trazas |
-| La memoria sube sin bajar | Fuga | Prueba de resistencia y volcado de memoria |
-| Los errores suben y la latencia baja | Está rechazando rápido | Separar los tiempos por código de respuesta |
+| CPU al máximo | Falta capacidad o hay código pesado | Perfil de CPU |
+| CPU normal, pero está lento | Está esperando conexiones, un bloqueo u otro servicio | Conexiones en uso y trazas |
+| La memoria sube y no baja | Fuga de memoria | Prueba de resistencia y volcado de memoria |
+| Suben los errores y baja el tiempo | Está rechazando peticiones | Tiempos separados por código de respuesta |
 
-El último engaña mucho. Un servicio que devuelve 503 en 5 ms mejora el p95 mientras no atiende a nadie. Mide aparte la latencia de las respuestas correctas.
+Ojo con el último. Si el servicio responde `503` en 5 ms, el p95 mejora aunque nadie esté siendo atendido. Mide el tiempo solo de las respuestas correctas.
 
 ## Comparar dos versiones
 
-Una corrida contra otra no alcanza. Repite cada versión al menos tres veces, intercaladas, en el mismo ambiente y con los mismos datos. Si la diferencia es menor que la variación entre corridas de una misma versión, no hay diferencia demostrada.
+Corre cada versión al menos tres veces, alternándolas, en el mismo ambiente y con los mismos datos. Si la diferencia entre versiones es menor que la que hay entre corridas de la misma versión, no podemos decir que mejoró o empeoró.
 
-## Cuándo no seguir mirando percentiles
+## Cuándo repetir la prueba
 
-- **El generador de carga estaba al límite.** Mediste tu máquina. Repite.
-- **La tasa pedida no se alcanzó.** Primero corrige eso.
-- **Más del 1 % falla.** Arregla los errores. La latencia de un sistema que falla no se puede interpretar.
+- La máquina que generaba la carga estaba al límite.
+- No se alcanzaron las peticiones por segundo que configuraste.
+- Falló más del 1 %. Primero hay que corregir esos errores.
 
-## Antes de enviar el informe
+## Qué poner en el informe
 
-- Empieza por la conclusión: cumple o no cumple, y hasta qué carga.
-- Dice cuánto margen queda sobre el pico real.
-- Cada hipótesis tiene una métrica del servidor que la apoya.
-- Otra persona puede repetir la prueba con lo que está escrito.
+Empieza por lo que todos quieren saber: si cumple, hasta qué carga y cuánto margen queda sobre la hora pico. Después explica qué encontraste, con la métrica del servidor que lo confirma, y deja los datos para que otra persona pueda repetir la prueba.
 
 ## Fuentes
 
-- [Google SRE Book: Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/)
-- [Prometheus: histogramas y resúmenes](https://prometheus.io/docs/practices/histograms/)
-- [k6: métricas integradas](https://grafana.com/docs/k6/latest/using-k6/metrics/reference/)
+- [Monitoreo, libro SRE de Google](https://sre.google/sre-book/monitoring-distributed-systems/)
+- [Histogramas en Prometheus](https://prometheus.io/docs/practices/histograms/)
+- [Métricas de k6](https://grafana.com/docs/k6/latest/using-k6/metrics/reference/)

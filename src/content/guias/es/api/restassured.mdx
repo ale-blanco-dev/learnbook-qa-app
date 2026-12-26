@@ -1,19 +1,19 @@
 ---
-titulo: RestAssured con modelos y schema
-resumen: Un cuerpo armado con textos concatenados y un assert sobre el código de estado dejan pasar casi todo. Con modelos, una especificación común y un schema, la misma prueba dice mucho más con menos líneas.
+titulo: RestAssured con modelos y JSON Schema
+resumen: Cómo dejar de armar el JSON con textos concatenados y validar la respuesta completa. Incluye el test en Java y el schema.
 tema: api
 nivel: Mid
 orden: 3
 revisado: 2026-12-25
 ---
 
-La versión que se ve en casi todos los tutoriales arma el JSON sumando textos. Funciona hasta que un nombre trae comillas, y para entonces hay cuarenta pruebas escritas así.
+En muchos tutoriales el cuerpo de la petición se arma sumando textos: `"{\"nombre\": \"" + nombre + "\"}"`. Funciona, pero es difícil de leer y se daña si el nombre trae comillas. Es mejor usar un objeto y dejar que RestAssured lo convierta a JSON.
 
-## La prueba completa
+## El test
 
 <Ejemplo archivo="CrearUsuarioTest.java" />
 
-El schema vive en `src/test/resources/usuario.schema.json`:
+Este es el schema, y va en `src/test/resources/usuario.schema.json`:
 
 ```json
 {
@@ -28,27 +28,23 @@ El schema vive en `src/test/resources/usuario.schema.json`:
 }
 ```
 
-## Qué gana cada parte
+## Qué hace cada parte
 
-**Los `record` como modelos.** El compilador avisa cuando falta un campo y la serialización se encarga de las comillas. El de entrada y el de salida están separados porque no son lo mismo: quien crea un usuario no envía el `id`.
+- **`NuevoUsuario` y `Usuario`:** son los modelos de lo que enviamos y lo que recibimos. Están separados porque al crear un usuario todavía no tenemos el `id`.
+- **El correo con `UUID`:** cambia en cada ejecución. Si fuera fijo, la segunda vez fallaría porque ya existe.
+- **`RequestSpecification`:** tiene la URL base y el tipo de contenido, para no repetirlos. Para cambiar de ambiente se usa `-Dapi.url`.
+- **El schema:** valida que la respuesta tenga los campos y tipos correctos.
+- **El `GET` del final:** confirma que el usuario sí quedó guardado. El `201` solo nos dice que el servicio lo aceptó.
 
-**El correo único.** Con un correo fijo, la segunda ejecución falla por duplicado y alguien termina borrando registros a mano.
+## Configurar bien el schema
 
-**La especificación común.** URL base y tipo de contenido en un lugar. Cambiar de ambiente es cambiar `-Dapi.url`.
+No olvides `required`. Sin eso, una respuesta vacía `{}` también pasa la validación.
 
-**El schema.** Revisa la forma completa de la respuesta. Los asserts quedan para lo que importa en este caso.
+Con `additionalProperties: false` el test falla si aparece un campo nuevo. Yo lo usaría solo cuando un campo de más es un problema, por ejemplo si puede mostrar datos personales. En los demás casos va a fallar cada vez que desarrollo agregue algo.
 
-**La consulta posterior.** Un `201` dice que el servicio aceptó la petición. Volver a leer el usuario demuestra que lo guardó.
+## Logs
 
-## Qué tan estricto debe ser el schema
-
-`additionalProperties: false` hace fallar la prueba cuando aparece un campo nuevo. Suena riguroso y convierte cada mejora compatible en un rojo falso. Resérvalo para respuestas donde un campo de más sea un problema, por ejemplo si podría filtrar datos personales.
-
-En la otra dirección, un schema sin `required` acepta un objeto vacío. Es el error más común, porque la prueba queda en verde y parece que valida algo.
-
-## Diagnosticar sin llenar la consola
-
-`log().all()` en cada petición hace ilegible el reporte y puede dejar credenciales en los logs del pipeline. Es mejor registrar solo cuando falla y ocultar el encabezado sensible:
+Con `log().all()` en cada petición el reporte se llena de texto y pueden quedar credenciales en el pipeline. Mejor mostrar el log solo cuando el test falla y ocultar el encabezado de autorización:
 
 ```java
 RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
@@ -56,20 +52,12 @@ RestAssured.config = RestAssured.config().logConfig(
     LogConfig.logConfig().blacklistHeader("Authorization"));
 ```
 
-## Cuándo elegir otra cosa
+## RestAssured o Playwright
 
-RestAssured tiene sentido si el equipo del servicio trabaja en Java, porque las pruebas viven junto al código y cualquiera las puede corregir. Si la suite de interfaz ya está en TypeScript con Playwright, su cliente de API evita mantener dos lenguajes. La herramienta que el equipo sabe leer le gana a la más completa.
-
-## Antes de aprobar el cambio
-
-- Ningún cuerpo se arma concatenando textos.
-- La prueba se puede ejecutar dos veces seguidas.
-- El schema tiene `required`.
-- Hay una comprobación más allá del código de estado.
-- Los logs no muestran credenciales.
+Si el servicio está en Java, RestAssured es buena opción porque los desarrolladores también pueden leer y corregir las pruebas. Si la suite web ya está en Playwright con TypeScript, puedes usar su cliente de API y así el equipo no mantiene dos lenguajes.
 
 ## Fuentes
 
-- [REST Assured: configuración](https://rest-assured.io/docs/usage/setup/)
-- [REST Assured: validación con JSON Schema](https://rest-assured.io/docs/usage/json-schema/)
-- [REST Assured: mapeo de objetos](https://rest-assured.io/docs/usage/object-mapping/)
+- [Configuración de REST Assured](https://rest-assured.io/docs/usage/setup/)
+- [Validación con JSON Schema](https://rest-assured.io/docs/usage/json-schema/)
+- [Mapeo de objetos](https://rest-assured.io/docs/usage/object-mapping/)

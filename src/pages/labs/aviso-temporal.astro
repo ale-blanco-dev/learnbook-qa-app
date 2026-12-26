@@ -2,7 +2,7 @@
 import Lab from '../../layouts/Lab.astro';
 import solucion from '../../../tests/labs/aviso-temporal.spec.ts?raw';
 ---
-<Lab titulo="Un aviso que desaparece" resumen="El mensaje dura cuatro segundos. Comprueba que aparece, que se va y que el siguiente no hereda su tiempo, sin esperar de verdad." solucion={solucion}>
+<Lab titulo="Un aviso que desaparece" resumen="El mensaje dura cuatro segundos. Valida que aparece y desaparece sin que el test tenga que esperar ese tiempo." solucion={solucion}>
   <Fragment slot="app">
     <p>Cada copia muestra un aviso durante 4 segundos.</p>
     <button type="button" id="copiar">Copiar enlace</button>
@@ -11,7 +11,7 @@ import solucion from '../../../tests/labs/aviso-temporal.spec.ts?raw';
   <Fragment slot="reto">
     <ol>
       <li>Comprueba que el aviso aparece al copiar y desaparece a los 4 segundos.</li>
-      <li>Copia dos veces con 3 segundos de diferencia. El segundo aviso debe durar 4 segundos completos y no el segundo que le quedaba al primero.</li>
+      <li>Copia dos veces con 3 segundos de diferencia. El segundo aviso también debe durar 4 segundos completos.</li>
       <li>El test completo debe tardar menos de 2 segundos.</li>
     </ol>
     <h3>Lo que puedes usar</h3>
@@ -22,14 +22,14 @@ import solucion from '../../../tests/labs/aviso-temporal.spec.ts?raw';
   </Fragment>
   <Fragment slot="explicacion">
     <p>
-      Con el reloj controlado, cuatro segundos pasan en una instrucción. También se puede mirar el instante anterior al
-      límite, algo que con esperas reales sería inestable.
+      Con <code>page.clock</code> adelantamos el reloj cuatro segundos sin esperar. También podemos validar justo antes de
+      que se cumplan, algo que con esperas reales fallaría a veces.
     </p>
   </Fragment>
   <Fragment slot="cierre">
     <p>
-      El segundo test cubre un defecto frecuente: no cancelar el temporizador anterior. El primer temporizador borra el
-      segundo aviso antes de tiempo y el usuario casi no lo ve.
+      El segundo test busca un error común: no cancelar el temporizador del primer aviso. Cuando pasa, el segundo aviso se
+      borra antes de tiempo.
     </p>
   </Fragment>
 </Lab>

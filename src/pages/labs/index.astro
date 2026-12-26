@@ -1,18 +1,18 @@
 ---
 import Base from '../../layouts/Base.astro';
 const labs = [
-  ['busqueda', 'Búsqueda con respuestas desordenadas', 'Volver determinista una condición de carrera', 'Senior'],
-  ['tabla-ordenable', 'Una tabla que ordena mal', 'Comprobar una propiedad y no una lista de valores', 'Senior'],
-  ['lista-que-se-redibuja', 'Una lista que se vuelve a dibujar', 'Localizar elementos que se reemplazan', 'Mid'],
-  ['aviso-temporal', 'Un aviso que desaparece', 'Controlar el reloj en lugar de esperar', 'Mid'],
-  ['shadow-dom-e-iframe', 'Shadow DOM e iframe', 'Cruzar los límites entre documentos', 'Mid'],
+  ['busqueda', 'Búsqueda con respuestas desordenadas', 'Hacer que un error intermitente falle siempre', 'Senior'],
+  ['tabla-ordenable', 'Una tabla que ordena mal', 'Validar el orden en varias páginas', 'Senior'],
+  ['lista-que-se-redibuja', 'Una lista que se vuelve a dibujar', 'Localizar elementos que cambian todo el tiempo', 'Mid'],
+  ['aviso-temporal', 'Un aviso que desaparece', 'Controlar el reloj del navegador', 'Mid'],
+  ['shadow-dom-e-iframe', 'Shadow DOM e iframe', 'Trabajar con componentes web e iframes', 'Mid'],
   ['controles', 'Un formulario con todos los controles', 'Archivos, listas, casillas y doble clic', 'Base'],
 ];
 ---
 <Base titulo="Labs | Alejandro Blanco" descripcion="Pantallas para practicar automatización, con un reto y una solución.">
   <main id="contenido" class="envoltura">
     <h1>Labs</h1>
-    <p class="resumen">Pantallas hechas para practicar automatización. Cada una trae un reto y una solución que se ejecuta como prueba de este mismo sitio.</p>
+    <p class="resumen">Pantallas para practicar automatización. Cada una tiene un reto y una solución en Playwright.</p>
     <table>
       <thead><tr><th scope="col">Lab</th><th scope="col">Qué practicas</th><th scope="col">Nivel</th></tr></thead>
       <tbody>{labs.map(([slug, nombre, que, nivel]) => <tr><td><a href={`/labs/${slug}`}>{nombre}</a></td><td>{que}</td><td>{nivel}</td></tr>)}</tbody>

@@ -1,6 +1,6 @@
 ---
-titulo: Diagnosticar un test flaky antes de reintentarlo
-resumen: Un reintento que pasa pone el pipeline en verde y deja el defecto donde estaba. Esta es la secuencia para encontrar la causa, medir la frecuencia y decidir qué hacer con el test.
+titulo: Qué hacer con un test flaky
+resumen: Un test flaky es el que a veces pasa y a veces falla sin que nadie haya cambiado el código. Aquí explico cómo repetirlo, cómo buscar la causa y cuándo vale la pena un reintento.
 tema: web
 nivel: Senior
 orden: 1
@@ -10,121 +10,99 @@ lab:
   ruta: /labs/busqueda
 ---
 
-Un test falla en la noche, alguien vuelve a lanzar el pipeline, pasa y el cambio sale. La pregunta que quedó sin responder es si el inestable era el test o el producto. Una condición de carrera en la aplicación se ve igual que una espera mal escrita: falla a veces.
+Cuando un test falla y al volver a correrlo pasa, lo más fácil es dejarlo así y seguir. El problema es que no sabemos si el error estaba en el test o en la aplicación, y si era de la aplicación, ya salió a producción.
 
-## Por qué un porcentaje pequeño importa
+Mi recomendación es no agregar reintentos hasta saber por qué falla. Estos son los pasos.
 
-La inestabilidad se acumula. Si cada test falla sin motivo una fracción `p` de las veces y los fallos son independientes, la probabilidad de que una corrida completa tenga al menos un rojo falso es `1 - (1 - p)^n`.
+## 1. Repetirlo hasta que falle
 
-| Tests en la suite | Falla el 0,1 % | Falla el 0,5 % | Falla el 1 % |
-| --- | --- | --- | --- |
-| 100 | 10 % | 39 % | 63 % |
-| 500 | 39 % | 92 % | 99 % |
-| 1.000 | 63 % | 99 % | casi siempre |
-
-Con 500 tests que fallan apenas una vez de cada mil, cuatro de cada diez corridas salen rojas sin que nadie haya roto nada. En ese punto el equipo aprende a ignorar el rojo, y la suite deja de cumplir su función aunque siga corriendo.
-
-## Reproducirlo con un número
-
-Antes de cambiar una línea, mide. `--repeat-each` ejecuta cada test varias veces y `--retries=0` evita que un reintento esconda el resultado:
+Con Playwright podemos correr el mismo test muchas veces y apagar los reintentos:
 
 ```bash
 npx playwright test checkout.spec.ts --repeat-each=60 \
   --retries=0 --trace=retain-on-failure
 ```
 
-El 60 tiene una razón. Si un test falla el 5 % de las veces, 20 repeticiones salen todas verdes en más de un tercio de los intentos (`0,95^20 ≈ 36 %`). Para tener un 95 % de probabilidad de ver al menos un fallo se necesitan unas `3 / p` repeticiones: 60 para un 5 %, 300 para un 1 %.
+¿Por qué 60? Si el test falla el 5 % de las veces y lo corres 20, hay un 36 % de probabilidad de que las 20 pasen y creas que está bien. Con 60 esa probabilidad baja a menos del 5 %. Si falla menos, hay que repetirlo más: para uno que falla el 1 % necesitas unas 300.
 
-El mismo número sirve para cerrar el caso. Si corregiste algo que fallaba el 5 % de las veces y lo verificaste con diez corridas, todavía no sabes si lo corregiste.
+Anota cuántas fallaron. Después del arreglo vas a correr la misma cantidad para comparar.
 
-## Aislar la causa
+## 2. Buscar la causa
 
-Cambia una sola variable por corrida y mira si la frecuencia se mueve.
+Cambia una sola cosa por corrida y mira si deja de fallar:
 
-| El fallo desaparece al | Lo que indica | Mira primero |
-| --- | --- | --- |
-| Usar `--workers=1` | Los tests se estorban | Usuarios, registros o archivos compartidos |
-| Ejecutar solo ese test | Depende del orden | Estado que otro test deja o necesita |
-| Correrlo en tu equipo y no en CI | Depende de recursos | CPU, resolución, zona horaria, idioma |
-| Responder la API desde el test | Depende del backend | Datos cambiantes, latencia, límites de peticiones |
-| Fijar el reloj | Depende de la fecha | Cambio de día, fin de mes, expiraciones |
+| Si deja de fallar cuando | Revisa |
+| --- | --- |
+| Usas `--workers=1` | Usuarios, registros o archivos que comparten los tests |
+| Corres solo ese test | Datos que deja o necesita otro test |
+| Lo corres en tu equipo y no en CI | CPU, resolución, zona horaria, idioma |
+| Simulas la respuesta de la API | Datos que cambian, latencia o límite de peticiones |
+| Dejas fija la fecha | Cambio de día, fin de mes, vencimientos |
 
-Si nada mueve la frecuencia, queda la hipótesis incómoda: el test está encontrando una carrera real en el producto. Abre la traza de una corrida fallida junto a una exitosa y compara el orden de las respuestas de red con el orden de los cambios en pantalla.
+Si con nada de eso deja de fallar, puede ser un error de la aplicación. Abre la traza de una corrida que falló y la de una que pasó, y compara en qué orden llegaron las respuestas.
 
-## Las tres causas que más se disfrazan
+## 3. Corregir
 
-### La aserción que no espera
+Hay tres causas que conviene revisar primero.
+
+### La validación no espera
 
 ```ts
-// Lee el estado una sola vez, en ese instante
+// Revisa una sola vez, en ese momento
 expect(await page.getByText('Pago aprobado').isVisible()).toBe(true);
 
-// Reintenta hasta que se cumpla o se agote el tiempo
+// Sigue revisando hasta que aparezca o se acabe el tiempo
 await expect(page.getByText('Pago aprobado')).toBeVisible();
 ```
 
-Las dos líneas se parecen y la primera pasa casi siempre en un equipo rápido. Por eso sobrevive a la revisión de código.
+En tu equipo pueden pasar las dos. En CI, que suele ser más lento, la primera empieza a fallar.
 
-### La espera por tiempo
+### Hay un tiempo fijo
 
 ```ts
-// Apuesta a que dos segundos alcanzan
+// Espera dos segundos, haya terminado o no
 await page.waitForTimeout(2000);
 
-// Espera la señal que indica que terminó
+// Espera a que la búsqueda termine
 await expect(page.getByRole('region', { name: 'Resultados' }))
   .toHaveAttribute('aria-busy', 'false');
 ```
 
-Una pausa fija es lenta cuando sobra e inestable cuando falta. Si la aplicación no expone ninguna señal de que terminó, pídela. Un `aria-busy` correcto también le sirve a quien usa lector de pantalla, así que es una mejora del producto y se puede defender como tal.
+Si la pantalla no tiene nada que indique que terminó de cargar, pídeselo a desarrollo. El `aria-busy` también les sirve a las personas que usan lector de pantalla.
 
-### El defecto real
+### El error es de la aplicación
 
-Una búsqueda lanza una petición por cada tecla. Si la respuesta de "an" llega después de la de "lu", la pantalla muestra resultados de "an" con "lu" escrito en la caja. El test falla de vez en cuando porque la red ordena las respuestas distinto de vez en cuando.
+Ejemplo: un buscador hace una petición por cada letra. Escribes "lu", pero la respuesta de "l" llega de última y la pantalla muestra los resultados de "l". El usuario también puede ver ese error.
 
-Aquí un reintento oculta un error que tus usuarios sí ven. Lo correcto es forzar el orden malo para que el test falle siempre, reportar el defecto con esa evidencia y dejar el test como regresión. Puedes hacerlo paso a paso en el lab [Búsqueda con respuestas desordenadas](/labs/busqueda).
+En ese caso, haz que el test responda siempre en el orden incorrecto. Así falla todas las veces, lo puedes reportar con evidencia y queda como regresión. En el lab [Búsqueda con respuestas desordenadas](/labs/busqueda) puedes practicarlo.
 
-## Decidir qué hacer con el test
+## Si no encuentras la causa
 
-| Situación | Decisión | Condición |
-| --- | --- | --- |
-| Causa conocida en el test | Corregir ya | Verificar con el mismo número de repeticiones |
-| Causa conocida en el producto | Reportar y volverlo determinista | Queda en rojo o marcado con el defecto enlazado |
-| Causa desconocida, flujo crítico | Cuarentena corta | Responsable y fecha, con otra cobertura mientras tanto |
-| Causa desconocida, flujo menor | Borrarlo es una opción válida | Dejar escrito qué riesgo queda sin cubrir |
-
-La cuarentena consiste en seguir ejecutando el test sin que bloquee. Si deja de correr, nadie se entera de que ya se puede sacar:
+Si es un flujo crítico, sácalo del pipeline que bloquea, pero déjalo corriendo aparte, con un responsable y una fecha para revisarlo:
 
 ```bash
-# Bloquea el merge
+# Este bloquea el merge
 npx playwright test --grep-invert @cuarentena --fail-on-flaky-tests
 
-# Informa, no bloquea
+# Este solo informa
 npx playwright test --grep @cuarentena --repeat-each=10
 ```
 
-`--fail-on-flaky-tests` hace fallar la corrida cuando un test necesitó un reintento para pasar. Conserva la traza que da el reintento sin regalar el verde.
+Con `--fail-on-flaky-tests` la corrida falla si algún test necesitó un reintento para pasar.
 
-## Cuándo sí reintentar
+Si es un flujo menor, también puedes borrarlo. Solo deja escrito qué se queda sin probar.
 
-Los reintentos tienen un uso legítimo cuando la inestabilidad está fuera de lo que pruebas y no la puedes controlar: un ambiente compartido, una pasarela de terceros en modo de prueba, una granja de dispositivos. Dos condiciones:
+## Cuándo sí uso reintentos
 
-- Que el reporte separe los tests que pasaron de los que pasaron al reintentar.
-- Que alguien mire esa segunda lista. Con dos reintentos, un test que falla el 20 % de las veces aparece en rojo menos del 1 %.
+Cuando la falla viene de algo que no controlamos: un ambiente compartido, una pasarela de pagos en modo de prueba o una granja de dispositivos. Eso sí, el reporte debe mostrar cuáles pasaron con reintento y alguien tiene que revisarlos. Con dos reintentos, un test que falla el 20 % de las veces casi nunca se ve en rojo.
 
-Reintentar la petición exacta que falló, como un `429` que trae `Retry-After`, es más preciso que repetir el test completo.
+## ¿Y si falla muy poquito?
 
-## Antes de dar el caso por cerrado
-
-- La causa está escrita en una frase, y no es "timing".
-- Hay un número de repeticiones antes y otro después.
-- Si el defecto era del producto, está reportado y el test lo reproduce siempre.
-- No quedaron `waitForTimeout` ni un timeout más largo como arreglo.
-- Se revisó si el mismo patrón aparece en otros tests.
+También importa, porque se suma. Con 500 tests que fallan una de cada mil veces, cerca del 39 % de las corridas van a tener al menos un rojo falso. Después de ver varios de esos, el equipo deja de revisar los rojos.
 
 ## Fuentes
 
-- [Playwright: reintentos y clasificación de tests flaky](https://playwright.dev/docs/test-retries)
-- [Playwright: comprobaciones antes de cada acción](https://playwright.dev/docs/actionability)
-- [Playwright: opciones de línea de comandos](https://playwright.dev/docs/test-cli)
-- [Playwright: buenas prácticas](https://playwright.dev/docs/best-practices)
+- [Reintentos en Playwright](https://playwright.dev/docs/test-retries)
+- [Esperas automáticas en Playwright](https://playwright.dev/docs/actionability)
+- [Opciones de línea de comandos](https://playwright.dev/docs/test-cli)
+- [Buenas prácticas de Playwright](https://playwright.dev/docs/best-practices)

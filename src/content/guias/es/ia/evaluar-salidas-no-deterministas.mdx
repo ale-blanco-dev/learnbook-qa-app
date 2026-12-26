@@ -1,86 +1,81 @@
 ---
-titulo: Evaluar un sistema que no responde dos veces igual
-resumen: Diecinueve aciertos de veinte parecen un 95 %. Con esa muestra, la tasa real puede estar en cualquier punto entre 76 % y 99 %.
+titulo: Cómo probar un sistema con IA
+resumen: La misma pregunta puede tener respuestas diferentes. Aquí explico qué validar con código, cuántos casos se necesitan y cómo usar otro modelo para calificar.
 tema: ia
 nivel: Senior
 orden: 1
 revisado: 2026-12-25
 ---
 
-Una función normal se prueba con un ejemplo: si da 4, siempre da 4. Un sistema con un modelo de lenguaje puede acertar hoy y fallar mañana con la misma entrada. Un test que pasó una vez dice poco, así que la pregunta cambia de "¿funciona?" a "¿con qué frecuencia, y con cuánta certeza?".
+Cuando probamos una función normal, la misma entrada siempre da el mismo resultado. Con un modelo de IA no pasa eso. Puede responder bien hoy y mal mañana, así que un test que pasó una vez no nos dice mucho. Necesitamos muchos casos y medir cuántas veces acierta.
 
-## Primero, lo que sí es determinista
+## Primero, lo que se valida con código
 
-Antes de medir calidad, separa todo lo que se puede comprobar con código:
+Hay cosas que tienen que cumplirse siempre y no necesitan un porcentaje:
 
-| Qué se comprueba | Cómo | Frecuencia aceptable de fallo |
-| --- | --- | --- |
-| El formato de la respuesta | Esquema | Ninguna después de los reintentos |
-| Que no inventa identificadores | Buscarlos en la fuente | Ninguna |
-| Que respeta permisos | Prueba de API normal | Ninguna |
-| Que cita texto real | Comparación literal | Ninguna |
-| Que la respuesta ayuda | Rúbrica con personas o con un modelo | Se mide |
+| Qué validar | Cómo |
+| --- | --- |
+| El formato de la respuesta | Con un schema |
+| Que no invente ids | Buscándolos en la fuente |
+| Que respete los permisos | Con pruebas de API normales |
+| Que el texto citado exista | Comparándolo con el original |
 
-Las primeras cuatro filas no necesitan estadística. Si un sistema muestra datos de otro cliente una de cada mil veces, no tiene 99,9 % de calidad, tiene un defecto de seguridad.
+Si una de cada mil veces muestra datos de otro cliente, no podemos decir que tiene un 99,9 % de calidad. Es un defecto de seguridad y hay que corregirlo.
 
-## Cuántos casos hacen falta
+Lo que sí se mide con porcentaje es si la respuesta es útil o correcta.
 
-Con pocos casos, el porcentaje observado se mueve mucho. El intervalo de Wilson dice entre qué valores puede estar la tasa real:
+## Cuántos casos se necesitan
+
+Si acierta 19 de 20, el resultado es 95 %. Pero con tan pocos casos, el valor real puede estar entre 76 % y 99 %. Este script calcula ese rango con la fórmula de Wilson:
 
 <Ejemplo archivo="evaluar.mjs" />
 
-Con un mínimo exigido del 90 %:
+Si pedimos mínimo 90 %:
 
-| Aciertos | Observado | Tasa real, al 95 % de confianza | Decisión |
+| Aciertos | Resultado | Rango, con 95 % de confianza | ¿Cumple? |
 | --- | --- | --- | --- |
 | 19 de 20 | 95 % | 76,4 % a 99,1 % | Faltan casos |
 | 95 de 100 | 95 % | 88,8 % a 97,8 % | Faltan casos |
-| 475 de 500 | 95 % | 92,7 % a 96,6 % | Cumple |
-| 400 de 500 | 80 % | 76,3 % a 83,3 % | No cumple |
+| 475 de 500 | 95 % | 92,7 % a 96,6 % | Sí |
+| 400 de 500 | 80 % | 76,3 % a 83,3 % | No |
 
-Las tres primeras filas muestran el mismo 95 % y solo una permite decidir. "Faltan casos" es un resultado legítimo, y reportarlo es mejor que redondear hacia el verde.
+Los tres primeros dan 95 %, pero solo con 500 casos podemos decir que cumple. Si todavía faltan casos, repórtalo así.
 
-El cálculo supone casos independientes. Preguntar lo mismo 500 veces mide qué tan estable es una respuesta, no qué tan bueno es el sistema.
+Tienen que ser casos diferentes. Hacer la misma pregunta 500 veces solo nos dice si responde siempre parecido.
 
-## De dónde salen los casos
+## De dónde sacar los casos
 
-- **De producción**, sin datos personales: lo que la gente pregunta de verdad, con errores de escritura incluidos.
-- **De los defectos.** Cada fallo que encuentra un usuario entra al conjunto y no sale.
-- **De los bordes:** entrada vacía, otro idioma, una pregunta fuera de tema, instrucciones escondidas dentro de un documento.
+- De producción, sin datos personales y con los errores de escritura de los usuarios.
+- De los defectos reportados. Cada uno queda como un caso nuevo.
+- De situaciones raras: una pregunta vacía, otro idioma, un tema que no corresponde o un documento con instrucciones escondidas.
 
-Guarda una parte que nadie use para ajustar el prompt. Si todos los casos se ven durante el desarrollo, el resultado mide memoria.
+Guarda una parte y no la uses para mejorar el prompt. Si no, terminamos ajustándolo solo para que esos casos pasen.
 
-Reporta también por grupo. Un 94 % general puede esconder un 60 % en las preguntas en portugués.
+Revisa también el resultado por grupos. El total puede ser 94 % y las preguntas en portugués estar en 60 %.
 
-## Cuando el juez es otro modelo
+## Usar otro modelo para calificar
 
-Calificar 500 respuestas a mano cansa, y es normal pedirle a un modelo que lo haga. Ese juez también se prueba:
+Revisar 500 respuestas a mano toma mucho tiempo, por eso se usa otro modelo. Pero primero hay que probar que califica bien:
 
-1. Dos personas califican unas 100 respuestas por separado.
-2. Se mide cuánto coinciden entre ellas. Si no están de acuerdo, la rúbrica es ambigua y ningún modelo lo va a arreglar.
-3. Se compara el modelo con las personas, mirando aparte los errores en cada dirección. Aprobar algo malo suele costar más que rechazar algo bueno.
-4. Se repite cuando cambia el modelo juez o la rúbrica.
+1. Dos personas califican las mismas 100 respuestas, cada una por su lado.
+2. Comparamos sus resultados. Si no coinciden, hay que aclarar los criterios.
+3. Comparamos el modelo con las personas, sobre todo cuando aprueba algo que estaba mal.
+4. Lo repetimos si cambia el modelo o los criterios.
 
-Las rúbricas de sí o no ("¿la respuesta menciona el plazo?") se califican con más consistencia que una escala del 1 al 10.
+Funciona mejor con preguntas de sí o no, como "¿la respuesta menciona el plazo?". Con una escala de 1 a 10 las calificaciones varían más.
 
 ## Comparar dos versiones
 
-Usa los mismos casos en ambas y mira los que cambiaron de resultado. Si la nueva arregla 12 y daña 9, el promedio sube y aun así hay nueve cosas que ayer funcionaban. Esa lista se lee completa antes de publicar.
+Usa los mismos casos y revisa cuáles cambiaron. Si la versión nueva corrige 12 y daña 9, el promedio sube, pero hay nueve cosas que antes funcionaban. Revísalas una por una antes de publicar.
 
-## Cuándo no evaluar así
+Guarda qué modelo usaste, su versión, el prompt y los casos. Cuando el proveedor cambie el modelo vas a tener que repetir la prueba.
 
-- **Una regla lo resuelve.** Si la tarea es extraer un número de factura con formato fijo, una expresión regular es más barata y se prueba con tests normales.
-- **Todavía no se sabe qué es una buena respuesta.** Lee cincuenta salidas y escribe la rúbrica primero.
+## Antes de usar IA
 
-## Antes de publicar
-
-- Se reporta un rango, no un solo porcentaje.
-- Los fallos graves se cuentan aparte y tienen límite cero.
-- Quedó registrado el modelo, su versión, el prompt y el conjunto de casos.
-- Hay un plan para cuando el proveedor cambie el modelo.
+Mira si se puede resolver sin ella. Para sacar un número de factura que siempre tiene el mismo formato, es mejor una expresión regular y se prueba con tests normales.
 
 ## Fuentes
 
-- [NIST: intervalos de confianza para proporciones](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm)
+- [Intervalos de confianza para proporciones, NIST](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm)
 - [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
-- [OWASP: Top 10 para aplicaciones con LLM](https://genai.owasp.org/llm-top-10/)
+- [OWASP Top 10 para aplicaciones con LLM](https://genai.owasp.org/llm-top-10/)

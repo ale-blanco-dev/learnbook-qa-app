@@ -1,68 +1,64 @@
 ---
-titulo: Pruebas de contrato o de integración
-resumen: Una prueba de contrato dice si dos servicios todavía se entienden. Una de integración dice si juntos hacen lo correcto. Confundirlas deja huecos o duplica el trabajo.
+titulo: Pruebas de contrato y pruebas de integración
+resumen: En qué se diferencian, un ejemplo con Pact y en qué casos es mejor usar otra cosa.
 tema: api
 nivel: Senior
 orden: 1
 revisado: 2026-12-25
 ---
 
-El equipo de clientes renombra `nombre` a `nombreCompleto`. Sus pruebas pasan. Las del equipo de pedidos también, porque usan una respuesta simulada con el campo viejo. El error aparece en producción, y las dos suites siguen en verde.
+Ejemplo: el equipo de clientes cambia el campo `nombre` por `nombreCompleto`. Sus pruebas pasan. Las del equipo de pedidos también pasan, porque usan un mock que todavía tiene `nombre`. El error se ve cuando los dos servicios se encuentran en producción.
 
-## Qué responde cada una
+Una prueba de contrato sirve para detectar eso antes de desplegar.
 
-| Aspecto | Contrato | Integración | De punta a punta |
+## Diferencias
+
+| Aspecto | Contrato | Integración | De principio a fin |
 | --- | --- | --- | --- |
-| Pregunta | ¿Nos seguimos entendiendo? | ¿Juntos hacemos lo correcto? | ¿El usuario completa la tarea? |
-| Necesita desplegado | Un servicio a la vez | Los dos | Todo |
-| Detecta | Campos, tipos y códigos que cambiaron | Reglas, transacciones, configuración | Lo que queda entre las piezas |
-| No detecta | Que el valor sea incorrecto | Consumidores que no conoces | Dónde está la causa |
+| Qué valida | Que los dos servicios se sigan entendiendo | Que juntos hagan lo correcto | Que el usuario termine la tarea |
+| Qué hay que desplegar | Un servicio a la vez | Los dos | Todo |
+| Qué encuentra | Campos, tipos o códigos que cambiaron | Errores en reglas, transacciones y configuración | Errores entre todas las piezas |
+| Qué no encuentra | Que el valor esté mal | Otros servicios que también usan la API | En qué parte está la causa |
 
-El simulador que usa cada equipo es el centro del problema. Representa lo que alguien cree que responde el otro servicio. Una prueba de contrato obliga a que esa creencia se verifique contra el servicio real.
+## Cómo funciona con Pact
 
-## Cómo funciona guiada por el consumidor
-
-El consumidor declara lo que usa y ejecuta su propio código contra un servidor simulado. De ahí sale un archivo que el proveedor verifica en su pipeline:
+El servicio que consume la API escribe qué campos necesita y prueba su código contra un servidor simulado. Eso genera un archivo, que es el contrato. Después el proveedor lo verifica contra su servicio real.
 
 <Ejemplo archivo="contrato.ts" />
 
-Dos detalles que cambian el resultado:
+En el contrato solo van los campos que de verdad usamos. Si copiamos toda la respuesta, se va a romper cada vez que quiten un campo que ni siquiera leíamos.
 
-- **Solo se declaran los campos que se usan.** Si el contrato copia la respuesta completa, cualquier campo que el proveedor quite rompe a un consumidor que no lo leía.
-- **Se compara el tipo, no el valor.** Que el cliente 42 se llame Ana es un ejemplo. Que `nombre` sea texto es el contrato.
+También validamos el tipo y no el valor. No importa que el cliente se llame Ana, importa que `nombre` sea un texto.
 
-El último paso le da sentido a todo: antes de desplegar, preguntar si la versión que va a salir es compatible con las que ya están en ese ambiente. En Pact es el comando `can-i-deploy`. Si nadie hace esa pregunta, los contratos quedan como documentación.
+Antes de desplegar se ejecuta `can-i-deploy`, que revisa si la versión nueva es compatible con las que ya están en ese ambiente. Hay que ponerlo en el pipeline, porque si no el contrato puede estar roto y nadie se entera.
 
-## Cuándo Pact no es la herramienta
+## Cuándo usar otra cosa
 
-Su propia documentación es clara en esto. Funciona bien si controlas los dos lados, ambos están en desarrollo y hay pocos consumidores. No está pensado para APIs públicas, para pruebas de rendimiento ni para probar la lógica del proveedor.
+Pact funciona bien si los dos equipos lo van a mantener y hay pocos consumidores. En otros casos:
 
-| Situación | Alternativa |
+| Situación | Qué usar |
 | --- | --- |
-| API pública o con consumidores desconocidos | Especificación OpenAPI y revisión de cambios incompatibles en cada PR |
-| Proveedor externo que no va a verificar nada | Pruebas de integración programadas contra su ambiente de prueba |
-| Un solo equipo, los dos servicios en el mismo repositorio | Tipos compartidos y unas pocas pruebas de integración |
+| Es una API pública o no sabemos quién la consume | OpenAPI, revisando en cada PR si hay cambios que rompan a otros |
+| El proveedor es externo y no va a verificar el contrato | Pruebas de integración programadas contra su ambiente de pruebas |
+| Los dos servicios son del mismo equipo y están en el mismo repositorio | Tipos compartidos y unas pocas pruebas de integración |
 
-## Lo que se queda en integración
+## Todavía necesitamos integración
 
-Una prueba de contrato en verde no dice nada sobre estas fallas:
+Con el contrato en verde pueden seguir pasando cosas como estas:
 
 - El descuento se aplica dos veces.
-- El segundo servicio falla y el primero no deshace lo que hizo.
-- El tiempo de espera del cliente es menor que el del servidor.
-- Las credenciales de ese ambiente vencieron.
+- El segundo servicio falla y el primero no revierte lo que hizo.
+- El cliente deja de esperar antes de que el servidor responda.
+- Se vencieron las credenciales del ambiente.
 
-Con los contratos cubriendo la forma, las pruebas de integración pueden ser pocas y dedicarse a comportamiento.
+Lo que sí podemos quitar son las pruebas de integración que solo revisaban nombres y tipos de campos, porque eso ya lo cubre el contrato.
 
-## Antes de adoptarlas
+## Antes de empezar
 
-- Los dos equipos aceptaron que un contrato roto bloquea el despliegue.
-- Alguien es responsable del lugar donde se publican los contratos.
-- Los estados como "existe el cliente 42" se pueden preparar en el proveedor.
-- Se eliminaron las pruebas de integración que solo comprobaban la forma.
+Habla con el otro equipo. Los dos tienen que estar de acuerdo en que un contrato roto detiene el despliegue, y alguien debe encargarse del Pact Broker, que es donde se publican los contratos.
 
 ## Fuentes
 
-- [Pact: para qué sirve y para qué no](https://docs.pact.io/getting_started/what_is_pact_good_for)
-- [Pact: guía de JavaScript](https://docs.pact.io/implementation_guides/javascript)
-- [Pact: can-i-deploy](https://docs.pact.io/pact_broker/can_i_deploy)
+- [Para qué sirve Pact](https://docs.pact.io/getting_started/what_is_pact_good_for)
+- [Pact con JavaScript](https://docs.pact.io/implementation_guides/javascript)
+- [can-i-deploy](https://docs.pact.io/pact_broker/can_i_deploy)

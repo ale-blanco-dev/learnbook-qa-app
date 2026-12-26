@@ -9,18 +9,18 @@ const secciones = [
   { slug: 'k6', text: 'Métricas de k6', depth: 2 },
 ];
 const metodos = [
-  ['GET', 'Sí', 'Sí', 'Que no cambie nada, ni siquiera un contador de negocio'],
-  ['POST', 'No', 'No', 'Que repetirla no duplique, si la API promete idempotencia'],
+  ['GET', 'Sí', 'Sí', 'Que no cambie ningún dato'],
+  ['POST', 'No', 'No', 'Que no duplique al repetirla, si la API maneja idempotencia'],
   ['PUT', 'No', 'Sí', 'Qué pasa con los campos que no se envían'],
-  ['PATCH', 'No', 'No garantizado', 'Que solo cambie lo enviado'],
-  ['DELETE', 'No', 'Sí', 'La segunda llamada, y lo que dependía del recurso'],
+  ['PATCH', 'No', 'No garantizado', 'Que solo cambie lo que se envió'],
+  ['DELETE', 'No', 'Sí', 'Borrar dos veces, y qué pasa con lo que dependía de ese dato'],
 ];
 const estados = [
   ['400', 'La petición está mal formada', 'Que el mensaje diga qué campo y no muestre la traza'],
   ['401', 'Falta autenticarse o el token no sirve', 'Token vencido, alterado y ausente, por separado'],
   ['403', 'Autenticado, sin permiso', 'Rol menor haciendo una acción de rol mayor'],
-  ['404', 'No existe, o no se quiere revelar que existe', 'Recurso de otro usuario'],
-  ['409', 'Choca con el estado actual', 'Dos modificaciones a la vez'],
+  ['404', 'No existe, o la API no quiere decir que existe', 'Recurso de otro usuario'],
+  ['409', 'Hay un conflicto con el estado actual', 'Dos modificaciones a la vez'],
   ['422', 'Bien formada, pero no cumple una regla', 'Fechas invertidas, saldo insuficiente'],
   ['429', 'Demasiadas peticiones', 'Que traiga Retry-After, si está documentado'],
   ['5xx', 'Falló el servidor', 'Ninguna entrada del usuario debería provocar un 500'],
@@ -54,29 +54,29 @@ const k6 = [
 <Guias titulo="Referencia rápida | Alejandro Blanco" descripcion="Métodos HTTP, códigos de estado, locators y métricas de k6, con qué probar en cada uno." secciones={secciones}>
   <div data-pagefind-body>
   <h1>Referencia rápida</h1>
-  <p class="resumen">Lo que se consulta y no hace falta memorizar. Cada fila dice también qué probar.</p>
+  <p class="resumen">Tablas para consultar rápido, con lo que conviene probar en cada caso.</p>
   <div class="prosa">
     <h2 id="http">Métodos HTTP</h2>
     <Tabla>
       <thead data-pagefind-ignore><tr><th scope="col">Método</th><th scope="col">Seguro</th><th scope="col">Idempotente</th><th scope="col">Qué probar</th></tr></thead>
       <tbody>{metodos.map(([m, s, i, q]) => <tr><td><code>{m}</code></td><td>{s}</td><td>{i}</td><td>{q}</td></tr>)}</tbody>
     </Tabla>
-    <p>Idempotente significa que repetir la petición deja el servidor igual que hacerla una vez. La respuesta sí puede cambiar: un segundo <code>DELETE</code> puede devolver 404. Está definido en el <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods">RFC 9110</a>.</p>
+    <p>Idempotente significa que el servidor queda igual si envías la petición una vez o varias. La respuesta sí puede cambiar. Por ejemplo, el segundo <code>DELETE</code> puede devolver 404. Lo define el <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods">RFC 9110</a>.</p>
 
     <h2 id="estados">Códigos de estado</h2>
     <Tabla>
       <thead data-pagefind-ignore><tr><th scope="col">Código</th><th scope="col">Significa</th><th scope="col">Qué probar</th></tr></thead>
       <tbody>{estados.map(([c, s, q]) => <tr><td><code>{c}</code></td><td>{s}</td><td>{q}</td></tr>)}</tbody>
     </Tabla>
-    <p>Ejemplos completos en <a href="/guias/api/casos-negativos">casos negativos, idempotencia y autorización</a>.</p>
+    <p>Hay ejemplos con código en <a href="/guias/api/casos-negativos">casos negativos, idempotencia y autorización</a>.</p>
 
     <h2 id="locators">Locators</h2>
-    <p>De más a menos estable. Los de arriba sobreviven a un cambio de diseño.</p>
+    <p>Están ordenados del más estable al menos estable.</p>
     <Tabla>
       <thead data-pagefind-ignore><tr><th scope="col">Por</th><th scope="col">Playwright</th><th scope="col">Selenium</th></tr></thead>
       <tbody>{locators.map(([p, a, b]) => <tr><td>{p}</td><td><code>{a}</code></td><td><code>{b}</code></td></tr>)}</tbody>
     </Tabla>
-    <p>Cuándo pedir un <code>data-testid</code> y cuándo no, en <a href="/guias/web/locators">locators</a>.</p>
+    <p>Más sobre este tema en <a href="/guias/web/locators">Cómo elegir buenos locators</a>.</p>
 
     <h2 id="mobile">Locators en Appium</h2>
     <Tabla>

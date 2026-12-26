@@ -11,24 +11,24 @@ import solucion from '../../../tests/labs/lista-que-se-redibuja.spec.ts?raw';
     <ol>
       <li>Espera a que cargue la lista. Tarda entre 0,3 y 2 segundos.</li>
       <li>Marca "Revisar contrato" como hecha y comprueba que las otras siguen pendientes.</li>
-      <li>Hazlo primero guardando la posición o una referencia al elemento, y repítelo 30 veces. Después, con una búsqueda que se resuelva en el momento del clic.</li>
+      <li>Primero hazlo usando la posición del elemento y repítelo 30 veces. Después búscalo por su nombre y compara.</li>
     </ol>
     <h3>Ten en cuenta</h3>
     <ul>
       <li>Hay dos tareas con nombres parecidos: "Revisar contrato" y "Revisar contrato anterior".</li>
-      <li>En Selenium este caso termina en <code>StaleElementReferenceException</code>.</li>
+      <li>En Selenium este caso puede dar <code>StaleElementReferenceException</code>.</li>
     </ul>
   </Fragment>
   <Fragment slot="explicacion">
     <p>
-      Un <code>locator</code> es una descripción y no un elemento guardado. Playwright vuelve a buscar en cada acción,
-      así que el reemplazo no le afecta. El filtro parte del nombre exacto para no confundir las dos tareas parecidas.
+      Un <code>locator</code> no guarda el elemento. Playwright lo vuelve a buscar en cada acción, por eso no importa que la
+      lista se vuelva a dibujar. El filtro usa el nombre exacto para no confundir las dos tareas parecidas.
     </p>
   </Fragment>
   <Fragment slot="cierre">
     <p>
-      <code>locator.nth(2)</code> también se resuelve en el momento, y aun así falla: el tercer elemento es otro cada
-      medio segundo. El problema es describir por posición algo que se identifica por su nombre.
+      Con <code>locator.nth(2)</code> también falla, porque el tercer elemento cambia cada medio segundo. En una lista así hay
+      que buscar por el nombre.
     </p>
   </Fragment>
 </Lab>

@@ -1,82 +1,80 @@
 ---
-titulo: "Un pipeline que detiene lo que debe: gates, sharding y cuarentena"
-resumen: Un control que se puede saltar no controla nada, y uno que tarda cuarenta minutos termina saltado.
+titulo: Cómo armar un pipeline de pruebas en GitHub Actions
+resumen: Un ejemplo con Playwright que divide la suite en partes, une los reportes y bloquea el merge si algo falla.
 tema: datos
 nivel: Senior
 orden: 2
 revisado: 2026-12-25
 ---
 
-Casi todos los pipelines de pruebas empiezan bien. A los meses tardan demasiado, fallan sin motivo y alguien agrega `continue-on-error: true` para poder publicar un viernes. Desde ese día las pruebas corren y ya no deciden nada.
+Si las pruebas tardan mucho o fallan sin motivo, tarde o temprano alguien agrega `continue-on-error: true` para poder publicar. Después de eso siguen corriendo, pero ya no detienen nada.
 
-## Qué bloquea y qué informa
+Aquí dejo una forma de organizar el pipeline para no llegar a ese punto.
 
-| Momento | Bloquea | Informa |
+## Qué debe bloquear
+
+| Cuándo | Bloquea | Solo informa |
 | --- | --- | --- |
-| Pull request | Tipos, unitarias, contrato, flujos críticos | Tests en cuarentena |
-| Rama principal | La suite completa | Comparación de rendimiento |
-| Después de desplegar | Humo sobre producción, con regreso automático | Métricas de uso |
-| Cada noche | Nada | Matriz de navegadores, resistencia |
+| Pull request | Tipos, unitarias, contrato y flujos críticos | Tests en cuarentena |
+| Rama principal | Toda la suite | Comparación de rendimiento |
+| Después de desplegar | Pruebas de humo en producción. Si fallan, se vuelve a la versión anterior | Métricas de uso |
+| Cada noche | Nada | Otros navegadores, pruebas de resistencia |
 
-Un control bloquea si cumple tres cosas: es rápido para el momento en que corre, falla solo cuando hay un problema y quien lo ve en rojo sabe qué hacer. Si le falta una, informa.
+Para que una prueba bloquee tiene que ser rápida, fallar solo cuando hay un problema y dejar claro qué hay que corregir. Si no cumple, déjala como informativa mientras la mejoras.
 
-## El pipeline completo
+## El pipeline
 
 <Ejemplo archivo="e2e.yml" />
 
-### Un solo nombre para el gate
+**`gate`** es el único job que se configura como obligatorio en la rama protegida. Si pusiéramos `pruebas (1)`, `pruebas (2)` y los demás, habría que cambiar la configuración del repositorio cada vez que agreguemos una parte.
 
-La rama protegida exige que pasen comprobaciones por su nombre. Si se exigen `pruebas (1)`, `pruebas (2)` y así, pasar de cuatro a seis partes obliga a cambiar la configuración del repositorio, y si se olvida, las partes nuevas no bloquean.
+**`if: always()`** es necesario en ese job. Cuando `pruebas` falla, GitHub omite los jobs que dependen de él, y un job omitido cuenta como exitoso. Sin esa línea se podría hacer merge con las pruebas en rojo.
 
-El job `gate` resuelve eso. Lleva `if: always()` por una razón que sorprende: en GitHub, un job omitido cuenta como exitoso. Sin esa línea, cuando `pruebas` falla, `gate` se omite y el cambio se puede mezclar.
+**`fail-fast: false`** deja terminar todas las partes aunque una falle. Así vemos todos los errores en una sola corrida.
 
-### `fail-fast: false`
+**`reporte`** une los resultados de las cuatro partes en un solo HTML, y también corre cuando hay fallos.
 
-Por defecto, el primer rojo cancela las demás partes. Se ahorran minutos de máquina y se gastan los de la persona, que arregla un fallo y descubre el siguiente en otra corrida.
+## En cuántas partes dividir
 
-### Un reporte y no cuatro
-
-Cada parte produce un reporte `blob` y al final se unen. El trabajo de unir corre aunque haya fallos, que es cuando el reporte hace falta.
-
-## Cuántas partes
-
-Dividir no baja el tiempo de forma pareja. Cada parte repite la instalación:
+Cada parte tiene que instalar todo otra vez, así que el tiempo no baja en la misma proporción:
 
 `tiempo ≈ preparación + pruebas ÷ partes`
 
-Con 2 minutos de preparación y 24 de pruebas: cuatro partes tardan 8 minutos, ocho tardan 5 y dieciséis tardan 3,5. Pasar de ocho a dieciséis duplica las máquinas para ganar minuto y medio.
+Por ejemplo, con 2 minutos de preparación y 24 de pruebas:
 
-Playwright reparte por archivos si no se activa `fullyParallel`. Un archivo que tarda diez minutos fija el mínimo de la corrida completa. Antes de agregar partes, parte ese archivo.
+| Partes | Tiempo |
+| --- | --- |
+| 4 | 8 min |
+| 8 | 5 min |
+| 16 | 3,5 min |
 
-## Cuarentena con salida
+De 8 a 16 usamos el doble de máquinas para ahorrar un minuto y medio.
 
-Un test inestable sale del gate y sigue corriendo aparte. Lo que la distingue de un cementerio son las reglas:
+Si no tienes `fullyParallel`, Playwright reparte por archivos. Un archivo que tarda diez minutos va a demorar toda la corrida, así que primero divide ese archivo.
 
-- Entra con responsable, fecha y el motivo escrito.
-- Dura un máximo acordado, por ejemplo dos semanas. Al vencer se corrige o se borra.
-- Tiene cupo. Si ya hay cinco adentro, para meter otro hay que sacar uno.
-- Los flujos críticos no entran sin otra cobertura mientras tanto.
+Si toda la suite tarda tres minutos, no hace falta nada de esto.
 
-Cómo encontrar la causa está en [Diagnosticar un test flaky](/guias/web/tests-flaky).
+## Tests en cuarentena
 
-## Saltarse el gate
+Un test que falla sin motivo lo sacamos del `gate`, pero lo dejamos corriendo aparte. Para que no se quede ahí para siempre:
 
-Va a pasar: hay un incidente y hay que publicar ya. Es mejor diseñar esa salida que fingir que no existe. Que la use un grupo pequeño, que quede registrado quién y por qué, y que la suite corra después del despliegue. Si se usa cada semana, el problema es el gate.
+- Debe tener un responsable, una fecha y el motivo.
+- Tiene un tiempo máximo, por ejemplo dos semanas. Después se corrige o se borra.
+- Hay un máximo de tests en cuarentena, por ejemplo cinco.
+- Si es un flujo crítico, hay que cubrirlo de otra forma mientras se corrige.
 
-## Cuándo no hace falta esto
+Cómo encontrar la causa está en [Qué hacer con un test flaky](/guias/web/tests-flaky).
 
-- La suite completa tarda tres minutos. Dividirla agrega piezas y no ahorra nada.
-- El equipo son dos personas en un solo repositorio. Una rama protegida con un comando alcanza.
+## Cuando hay que publicar de urgencia
 
-## Antes de activarlo
+Va a pasar. Es mejor definir desde antes quién puede saltarse el `gate`, que quede registrado y que la suite corra después del despliegue. Si pasa todas las semanas, hay que revisar el pipeline.
 
-- Rompe un test a propósito y confirma que el cambio no se puede mezclar.
-- Cancela una parte y confirma lo mismo.
-- El reporte se puede abrir desde el pull request.
-- Nadie puede desactivar el gate sin que quede rastro.
+## Prueba el pipeline
+
+Daña un test a propósito y confirma que no te deja hacer merge. Después cancela una de las partes y confirma lo mismo.
 
 ## Fuentes
 
-- [Playwright: sharding](https://playwright.dev/docs/test-sharding)
-- [GitHub: comprobaciones de estado obligatorias](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks)
-- [GitHub Actions: estrategia de matriz](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations)
+- [Sharding en Playwright](https://playwright.dev/docs/test-sharding)
+- [Comprobaciones obligatorias en GitHub](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks)
+- [Matrices en GitHub Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations)

@@ -2,7 +2,7 @@
 import Lab from '../../layouts/Lab.astro';
 import solucion from '../../../tests/labs/busqueda.spec.ts?raw';
 ---
-<Lab titulo="Búsqueda con respuestas desordenadas" resumen="Esta búsqueda tiene un defecto que aparece solo a veces. Escribe un test que lo encuentre siempre." solucion={solucion}>
+<Lab titulo="Búsqueda con respuestas desordenadas" resumen="Esta búsqueda tiene un error que aparece solo a veces. Escribe un test que lo encuentre siempre." solucion={solucion}>
   <Fragment slot="app">
     <fieldset>
       <legend>Versión</legend>
@@ -35,14 +35,14 @@ import solucion from '../../../tests/labs/busqueda.spec.ts?raw';
   </Fragment>
   <Fragment slot="explicacion">
     <p>
-      El test retiene la primera respuesta y la suelta al final, así el orden malo ocurre siempre. Después espera
-      <code>aria-busy="false"</code>: sin esa señal, la última aserción podría pasar antes de que la respuesta vieja
-      llegue a la pantalla.
+      El test guarda la primera respuesta y la envía de última, así siempre llegan en el orden incorrecto. Después espera
+      <code>aria-busy="false"</code>, porque sin eso la validación podría pasar antes de que la respuesta vieja llegue a la
+      pantalla.
     </p>
   </Fragment>
   <Fragment slot="cierre">
     <p>Quita <code>?version=corregida</code> y el mismo test falla en la última línea.</p>
-    <p>El razonamiento completo está en <a href="/guias/web/tests-flaky">Diagnosticar un test flaky</a>.</p>
+    <p>La explicación completa está en <a href="/guias/web/tests-flaky">Qué hacer con un test flaky</a>.</p>
   </Fragment>
 </Lab>
 <script>import '../../scripts/lab-busqueda.ts';</script>

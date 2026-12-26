@@ -1,78 +1,72 @@
 ---
-titulo: Agentes que proponen, código que decide
-resumen: Un agente puede escribir buenos casos de prueba y también inventar un criterio que no existe. La salida no es pedirle que revise mejor, sino comprobar lo que se puede comprobar.
+titulo: Cómo validar casos de prueba generados con IA
+resumen: Un agente puede inventar un criterio que no está en la historia. Este ejemplo revisa con código lo que genera antes de aceptarlo.
 tema: ia
 nivel: Senior
 orden: 2
 revisado: 2026-12-25
 ---
 
-Le pides a un agente que diseñe casos para una historia de usuario. Devuelve diez, bien redactados. Uno prueba un bloqueo de 30 minutos y la historia dice 15. Si después le preguntas si están bien, es posible que responda que sí.
+Supongamos que le pedimos a un agente los casos de prueba de una historia. Entrega diez y todos se ven bien, pero uno valida un bloqueo de 30 minutos cuando la historia dice 15. Si le preguntamos si están correctos, puede decir que sí.
 
-## La separación
+Por eso no dejo que el mismo agente apruebe su trabajo. Lo que se pueda comprobar con código, lo revisa un programa.
 
-El agente **propone** y un programa sin modelo **decide** si la propuesta entra. El programa no juzga si el caso es ingenioso. Comprueba hechos que puede recalcular por su cuenta.
+## Qué se puede revisar con código
 
-| Pregunta | Quién responde |
+| Pregunta | Quién la responde |
 | --- | --- |
-| ¿El criterio citado existe? | Código |
-| ¿La cita aparece tal cual en la historia? | Código |
-| ¿Todos los criterios tienen al menos un caso? | Código |
+| ¿El criterio existe en la historia? | Código |
+| ¿El texto que citó está en la historia? | Código |
+| ¿Todos los criterios tienen por lo menos un caso? | Código |
 | ¿El selector existe en la aplicación? | Código |
-| ¿El caso cubre el riesgo que importa? | Una persona, o un modelo distinto con evidencia |
-| ¿Se puede publicar? | Reglas sobre resultados ejecutados |
+| ¿El caso prueba lo que de verdad importa? | Una persona, o un modelo diferente que muestre evidencia |
 
-## Un gate pequeño
+## Ejemplo
+
+Esta función recibe los criterios y los casos, y devuelve una lista de errores:
 
 <Ejemplo archivo="gate.ts" />
 
-Obligar a citar textualmente es la regla que más rinde. Un agente que inventa un requisito no puede señalar dónde lo leyó, y esa comparación cuesta una línea.
+La validación más útil es la de la cita. El agente tiene que copiar la parte de la historia en la que se basó. Si inventó el criterio, ese texto no va a aparecer.
 
-Los errores se devuelven como una lista completa. El agente la recibe, corrige y vuelve a proponer, con un máximo de intentos. Si se agotan, el trabajo queda **bloqueado** y lo mira una persona. Un ciclo sin límite solo encuentra la redacción que logra pasar.
+La lista de errores se le devuelve al agente para que corrija. Hay que poner un máximo de intentos. Si no lo logra, lo revisa una persona.
 
-## Lo que el gate no ve
+## Lo que este código no detecta
 
-El ejemplo acepta un caso que cita bien el criterio y prueba otra cosa. La estructura está bien y el significado no. Eso se reduce con dos medidas:
+Un caso puede citar bien el criterio y de todas formas probar otra cosa. Para eso hay dos opciones.
 
-**Un revisor distinto.** Otro modelo, sin ver el razonamiento del primero, y obligado a citar la parte del caso que objeta. Si comparten modelo, tienden a compartir errores.
+**Usar otro modelo para revisar.** Que no vea cómo razonó el primero y que diga exactamente qué parte del caso está mal. Es mejor que sea un modelo diferente, porque el mismo puede repetir el error.
 
-**Controles negativos.** Ejecuta los tests generados contra versiones de la aplicación con defectos puestos a propósito. Un test que pasa con el defecto presente no está probando nada, por bien escrito que esté. Es la comprobación más valiosa de todas porque mira el efecto y no el texto.
+**Correr los tests contra una versión con errores.** Dañamos la aplicación a propósito y ejecutamos los tests generados. Si pasan, no están validando nada. De todas las revisiones, es en la que más confío.
 
-## Estados que no mienten
+## Estados
 
-"Automatizado" y "funciona" son cosas distintas. Conviene que los nombres lo digan:
+"Automatizado" no significa que funcione. Es mejor tener un estado para cada etapa:
 
-| Estado | Lo que garantiza |
+| Estado | Qué significa |
 | --- | --- |
-| Propuesto | Nada todavía |
-| Aceptado | Pasó las comprobaciones de estructura |
-| Ejecutado | Corrió y hay evidencia guardada |
-| Verde | Pasó y además detectó los defectos sembrados |
-| Bloqueado | Falta algo, con el motivo escrito |
+| Propuesto | El agente lo generó y nadie lo ha revisado |
+| Aceptado | Pasó la revisión del código |
+| Ejecutado | Se corrió y hay evidencia |
+| Verde | Pasó y también encontró los errores que pusimos |
+| Bloqueado | Falta algo, con el motivo |
 
-Dos detalles ahorran problemas. Una sola función puede cambiar el estado, así el historial es confiable. Y cuando la historia cambia, lo aprobado para la versión anterior deja de valer.
+Si la historia cambia, los casos aprobados para la versión anterior se tienen que revisar otra vez.
 
 ## Permisos
 
-Cada agente recibe solo lo que necesita. El que diseña casos no ejecuta comandos ni cambia estados. El texto de la historia puede traer instrucciones escondidas, y el daño posible termina donde terminan los permisos.
+Cada agente debe tener solo los permisos que necesita. El que diseña casos no tiene por qué ejecutar comandos ni cambiar estados. Además, el texto de una historia puede traer instrucciones escondidas para el agente, y con pocos permisos el daño es menor.
 
-## Cuándo no usar agentes
+## Cuándo no usaría un agente
 
-- **La tarea es mecánica.** Generar un caso por cada fila de una tabla es un ciclo.
-- **Nadie va a leer el resultado.** Diez casos sin revisar son trabajo pendiente, no cobertura.
-- **No hay forma de comprobar la salida.** Sin gate, el agente es un generador de texto con buena presentación.
+- Si es algo repetitivo, como crear un caso por cada fila de una tabla. Un script lo hace mejor.
+- Si nadie va a revisar lo que genera.
+- Si no tenemos forma de comprobar el resultado.
 
-## Antes de confiar en el flujo
-
-- El gate se probó con propuestas malas, no solo con buenas.
-- Los reintentos tienen un máximo.
-- Un verde exige haber detectado defectos sembrados.
-- Se puede reconstruir quién propuso qué, con qué modelo y qué versión de la historia.
-
-Cómo lo apliqué está en el caso [Pipeline de QA con agentes](/casos/pipeline-con-agentes).
+En el caso [Pipeline de QA con agentes](/casos/pipeline-con-agentes) muestro cómo lo hice en un proyecto mío.
 
 ## Fuentes
 
-- [Anthropic: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
-- [OWASP: Top 10 para aplicaciones con LLM](https://genai.owasp.org/llm-top-10/)
-- [Stryker: pruebas de mutación](https://stryker-mutator.io/docs/)
+- [Building effective agents, de Anthropic](https://www.anthropic.com/engineering/building-effective-agents)
+- [OWASP Top 10 para aplicaciones con LLM](https://genai.owasp.org/llm-top-10/)
+- [Pruebas de mutación con Stryker](https://stryker-mutator.io/docs/)

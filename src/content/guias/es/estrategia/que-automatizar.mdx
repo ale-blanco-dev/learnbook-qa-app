@@ -1,73 +1,70 @@
 ---
-titulo: Qué automatizar, en qué nivel y qué dejar manual
-resumen: Automatizar es comprar respuestas repetidas. Antes de escribir el test conviene saber cuántas veces se va a hacer la pregunta y cuál es el lugar más barato para responderla.
+titulo: Qué automatizar y qué dejar manual
+resumen: Cómo calcular si vale la pena automatizar un caso, en qué nivel hacerlo y cuándo es mejor seguir probándolo a mano.
 tema: estrategia
 nivel: Mid
 orden: 2
 revisado: 2026-12-25
 ---
 
-"Automatizar el 80 % de los casos" es una meta fácil de reportar y mala para decidir. Trata igual al caso que se ejecuta en cada commit y al que se ejecuta una vez al año, y no dice nada del costo de mantenerlos.
+Muchas veces la meta es "automatizar el 80 % de los casos". El problema es que ahí cuenta igual un caso que se ejecuta todos los días y uno que se ejecuta una vez al año, y los dos hay que mantenerlos.
 
-## Hacer la cuenta
+## Calcular si vale la pena
 
-Un test automatizado se paga cuando el tiempo que ahorra supera lo que cuesta construirlo y mantenerlo:
+Podemos hacer una cuenta sencilla:
 
 ```text
 meses para recuperar = construcción / (ahorro mensual - mantenimiento mensual)
 ```
 
-Dos casos con los mismos números de partida: 8 horas para construirlo, 30 minutos cada ejecución manual y 30 minutos de mantenimiento al mes.
+Por ejemplo, un test que toma 8 horas construir, ahorra 30 minutos por ejecución y necesita 30 minutos de mantenimiento al mes:
 
-| Concepto | 12 ejecuciones al mes | 1 ejecución al mes |
+| Concepto | Se ejecuta 12 veces al mes | Se ejecuta 1 vez al mes |
 | --- | --- | --- |
 | Ahorro mensual | 6 h | 0,5 h |
-| Menos mantenimiento | 5,5 h | 0 h |
-| Se recupera en | mes y medio | nunca |
+| Ahorro menos mantenimiento | 5,5 h | 0 h |
+| El tiempo se recupera en | mes y medio | nunca |
 
-La cuenta deja por fuera algo valioso: saber en diez minutos que un cambio rompió algo. Si el test protege un flujo crítico, puede valer la pena aunque no ahorre horas. Lo que conviene es decirlo así y no disfrazarlo de ahorro.
+Esta cuenta solo mide horas. Si es un flujo crítico, puede valer la pena automatizarlo para enterarnos rápido de que se dañó, así no ahorre tiempo.
 
-## Elegir el nivel más bajo que vea la falla
+## Elegir el nivel
 
-La pregunta útil es qué tan abajo se puede detectar el mismo problema.
+Antes de automatizar por la interfaz, revisa si la misma falla se puede encontrar en un nivel más bajo. Son pruebas más rápidas y fáciles de mantener.
 
-| Si la falla que te preocupa es | Pruébala en | Porque |
+| Qué quieres validar | Dónde probarlo | Por qué |
 | --- | --- | --- |
-| Un cálculo o una regla de negocio | Unidad | Cubres todos los límites en milisegundos |
-| Permisos, validaciones, códigos de error | API | La interfaz esconde la mitad de los casos |
-| Dos servicios que dejaron de entenderse | Contrato | No necesitas los dos desplegados |
-| Un componente que no refleja su estado | Componente | Evitas armar todo el flujo |
-| Que las piezas juntas completan la tarea | Interfaz, de punta a punta | Es lo único que lo demuestra |
+| Un cálculo o una regla de negocio | Unitarias | Se prueban todos los límites en milisegundos |
+| Permisos, validaciones y errores | API | La interfaz no deja enviar muchos de esos casos |
+| Que dos servicios se sigan entendiendo | Contrato | No hay que desplegar los dos |
+| Que un componente muestre bien su estado | Componente | No hay que recorrer todo el flujo |
+| Que el usuario pueda terminar la tarea | Interfaz, de principio a fin | Es donde se ve todo funcionando junto |
 
-Diez combinaciones de descuento probadas por la interfaz son diez inicios de sesión para comprobar una multiplicación. Prueba la regla abajo con todas sus combinaciones y deja arriba un recorrido que confirme que está conectada.
+Si tenemos diez combinaciones de un descuento, no hace falta iniciar sesión diez veces. Se prueban todas en la regla y se deja un solo caso por la interfaz para confirmar que el descuento se aplica.
 
-## Lo que conviene dejar manual
+## Qué dejar manual
 
-- **Lo que todavía cambia cada semana.** El test se reescribe más de lo que se ejecuta.
-- **Lo que se juzga mirando.** Si un mensaje de error se entiende lo decide una persona.
-- **Lo que nadie sabe cómo debería funcionar.** Explora primero. Automatizar una duda la congela.
-- **Lo que se ejecuta una vez.** Una migración se verifica con un script que después se borra.
+- Pantallas que todavía cambian cada semana.
+- Lo que hay que mirar para saber si está bien, como si un mensaje de error se entiende.
+- Funcionalidades que el equipo todavía no tiene claras. Primero haz pruebas exploratorias y pregunta.
+- Algo que se hace una sola vez, como una migración. Un script temporal es suficiente.
 
-Exploración y automatización se alimentan: la sesión manual encuentra el caso interesante y la automatización evita volver a mirarlo a mano.
+Lo que encuentres en las pruebas exploratorias lo puedes automatizar después, si es algo que se va a repetir.
 
 ## Cuándo borrar un test
 
-Una suite que solo crece termina ignorada. Un test es candidato a salir si ocurre alguna de estas:
+También hay que sacar tests de la suite. Yo revisaría los que cumplen alguna de estas condiciones:
 
-- Otro test de un nivel más bajo ya detecta la misma falla.
-- Lleva un año sin fallar por un defecto real y sí ha fallado por mantenimiento.
-- Nadie puede explicar qué riesgo cubre.
+- Otro test, en un nivel más bajo, ya encuentra la misma falla.
+- Lleva un año sin encontrar un defecto, pero sí lo hemos tenido que arreglar varias veces.
+- Nadie sabe qué está validando.
 
-Bórralo en un cambio aparte y con el motivo en el mensaje. Si alguien lo extraña, está en el historial.
+Bórralo en un commit aparte y explica el motivo. Si después hace falta, queda en el historial de Git.
 
-## Antes de escribir el test
+## Comprueba que el test sirve
 
-- Puedo decir en una frase qué defecto detectaría.
-- Está en el nivel más bajo donde ese defecto se ve.
-- Sé cada cuánto se ejecutará y quién mirará el resultado.
-- Lo vi fallar al menos una vez, rompiendo a propósito lo que protege.
+Cuando termines de escribirlo, daña a propósito lo que valida y confirma que falla. Si sigue pasando, no está probando lo que crees.
 
 ## Fuentes
 
-- [Martin Fowler: The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html)
-- [Playwright: buenas prácticas](https://playwright.dev/docs/best-practices)
+- [The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html)
+- [Buenas prácticas de Playwright](https://playwright.dev/docs/best-practices)

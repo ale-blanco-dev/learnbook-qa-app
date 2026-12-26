@@ -1,31 +1,31 @@
 export const TEMAS = {
   estrategia: {
     nombre: 'Estrategia',
-    resumen: 'Qué probar primero, qué dejar por fuera y cómo saber si está funcionando.',
+    resumen: 'Qué probar primero, qué automatizar y qué métricas usar.',
   },
   web: {
     nombre: 'Web',
-    resumen: 'Suites de interfaz que otras personas pueden leer, mantener y creer.',
+    resumen: 'Automatización de interfaz con Playwright.',
   },
   api: {
     nombre: 'API',
-    resumen: 'Contratos, casos negativos y reglas que la interfaz no deja ver.',
+    resumen: 'Contratos, casos negativos y RestAssured.',
   },
   mobile: {
     nombre: 'Mobile',
-    resumen: 'Dispositivos, permisos y esperas en Android e iOS.',
+    resumen: 'Appium, dispositivos y permisos en Android e iOS.',
   },
   rendimiento: {
     nombre: 'Rendimiento',
-    resumen: 'De un requisito vago a un umbral que hace fallar el pipeline.',
+    resumen: 'Pruebas de carga con k6 y cómo leer los resultados.',
   },
   datos: {
     nombre: 'Datos y CI/CD',
-    resumen: 'Datos confiables y pipelines que detienen lo que deben detener.',
+    resumen: 'Validación de ETL, datos de prueba y pipelines.',
   },
   ia: {
     nombre: 'IA en QA',
-    resumen: 'Probar sistemas que no responden dos veces igual.',
+    resumen: 'Cómo probar sistemas con IA y cómo usarla en QA.',
   },
 } as const;
 

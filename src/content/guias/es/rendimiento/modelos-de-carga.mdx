@@ -1,82 +1,74 @@
 ---
-titulo: Carga abierta o cerrada, y por qué cambia el resultado
-resumen: Un mismo servicio, con el mismo congelamiento de cinco segundos, da un p99 de 50 ms o de 4.450 ms según cómo se envíe la carga.
+titulo: Carga abierta y carga cerrada en k6
+resumen: Cuándo configurar usuarios virtuales y cuándo peticiones por segundo, con un ejemplo donde el mismo servicio da resultados muy diferentes.
 tema: rendimiento
 nivel: Senior
 orden: 2
 revisado: 2026-12-25
 ---
 
-La prueba sale limpia con 200 usuarios virtuales. En producción, con menos tráfico, el sistema se cae. Una causa frecuente es que la prueba bajó la carga justo cuando el servicio se puso lento.
+Una prueba con 200 usuarios virtuales puede salir bien y aun así el sistema caerse en producción con menos tráfico. Una razón es que, cuando el servicio se pone lento, los usuarios virtuales se quedan esperando y envían menos peticiones. La prueba le baja la carga al servidor sin que nos demos cuenta.
 
-## Los dos modelos
+## Cuál es la diferencia
 
-**Cerrado:** hay un número fijo de usuarios y cada uno espera su respuesta antes de pedir otra vez. Si el servicio tarda más, llegan menos peticiones.
+**Carga cerrada:** configuramos una cantidad de usuarios. Cada uno espera la respuesta antes de enviar otra petición.
 
-**Abierto:** las peticiones llegan a un ritmo que no depende de las respuestas. Así se comporta el público: nadie deja de entrar porque a otra persona le está cargando lento.
+**Carga abierta:** configuramos cuántas peticiones llegan por segundo. Siguen llegando aunque el servicio esté lento, como pasa en una página web con usuarios reales.
 
-| Pregunta | Cerrado | Abierto |
+| Pregunta | Cerrada | Abierta |
 | --- | --- | --- |
-| Qué fijas | Usuarios virtuales | Peticiones por segundo |
-| Qué pasa si se pone lento | La carga baja sola | La carga sigue y se acumula |
-| Ejecutores de k6 | `constant-vus`, `ramping-vus` | `constant-arrival-rate`, `ramping-arrival-rate` |
-| Se parece a | Un centro de llamadas, un proceso por lotes, un número fijo de cajas | Una web o una API pública |
+| ¿Qué configuro? | Usuarios virtuales | Peticiones por segundo |
+| ¿Qué pasa si el servicio se pone lento? | Baja la carga | La carga sigue igual y se acumula |
+| ¿Qué uso en k6? | `constant-vus`, `ramping-vus` | `constant-arrival-rate`, `ramping-arrival-rate` |
+| ¿Para qué casos? | Un proceso por lotes, un número fijo de cajas | Una web o una API pública |
 
-## La diferencia en números
+## Ejemplo
 
-Esta simulación usa un servicio que responde en 50 ms y se congela cinco segundos a mitad de la prueba. Le envía carga con los dos modelos:
+Esta simulación tiene un servicio que responde en 50 ms, pero a mitad de la prueba se congela cinco segundos:
 
 <Ejemplo archivo="modelos-de-carga.mjs" />
 
-| Modelo | Peticiones | p95 | p99 | Tardaron más de 1 s |
+| Modelo | Peticiones | p95 | p99 | Más de 1 segundo |
 | --- | --- | --- | --- | --- |
 | Cerrado | 5.510 | 50 ms | 50 ms | 10 |
 | Abierto | 6.000 | 2.050 ms | 4.450 ms | 405 |
 
-Es el mismo servicio y el mismo problema. En el modelo cerrado, los diez usuarios quedaron esperando y solo diez mediciones registraron el congelamiento, menos del 1 % del total. Las 490 peticiones que habrían llegado en ese lapso nunca se enviaron, y nadie las contó. Ese error de medición se conoce como omisión coordinada.
+El servicio es el mismo. Con carga cerrada los diez usuarios se quedaron esperando, solo hubo diez peticiones lentas y el p99 ni siquiera las muestra. Las otras 490 que debían llegar en ese momento nunca se enviaron.
 
-## Cómo elegir
+Si solo viéramos el primer reporte, diríamos que todo está bien. Este problema se conoce como omisión coordinada.
 
-Pregunta quién decide cuándo llega la siguiente petición:
+## Cuál usar
 
-- **Gente de afuera:** abierto.
-- **El sistema, porque hay cupos:** cerrado. Cincuenta cajeros con cincuenta datáfonos no van a generar la transacción 51 hasta que termine una.
-- **Un proceso que consume una cola:** cerrado, con tantos usuarios como consumidores.
+Si las peticiones vienen de clientes por internet, usa carga abierta.
 
-## Dimensionar los usuarios virtuales
+Si la cantidad está limitada por el sistema, usa cerrada. Por ejemplo, con cincuenta datáfonos no puede haber más de cincuenta transacciones al mismo tiempo. También sirve para procesos que leen de una cola, con tantos usuarios como consumidores.
 
-En el modelo abierto también hacen falta usuarios virtuales para sostener el ritmo. Se calculan con la ley de Little:
+Ten cuidado con la carga abierta contra servicios de terceros. Pide permiso primero, porque la prueba sigue enviando peticiones aunque el servicio ya esté fallando.
 
-`usuarios = peticiones por segundo × duración en segundos`
+## Cuántos usuarios virtuales reservar
 
-Para 50 por segundo que tardan 0,4 s se necesitan 20. Si el servicio se degrada a 2 s, serían 100. Por eso conviene reservar más de lo justo en `preAllocatedVUs`.
+Con carga abierta k6 también necesita usuarios virtuales para enviar las peticiones. Se calculan así:
 
-`dropped_iterations` avisa cuando no alcanzan. Si aparece desde el inicio, faltan usuarios virtuales. Si aparece a mitad de la prueba, el servicio se está poniendo lento.
+`usuarios = peticiones por segundo × duración de cada una en segundos`
 
-## Formas de carga
+Para 50 por segundo que tardan 0,4 segundos necesitamos 20. Pero si el servicio se pone lento y tarda 2 segundos, necesitamos 100. Por eso reserva más en `preAllocatedVUs`.
 
-| Prueba | Forma | Responde |
+Si ves `dropped_iterations` desde el principio, faltan usuarios virtuales. Si aparecen a mitad de la prueba, puede ser que el servicio se esté poniendo lento.
+
+## Tipos de prueba
+
+| Prueba | Cómo se hace | Para qué sirve |
 | --- | --- | --- |
-| Humo | Muy poca carga, un minuto | ¿El script y el ambiente sirven? |
-| Carga | La hora pico esperada | ¿Cumple el objetivo? |
-| Estrés | Subir más allá del pico | ¿Dónde y cómo se rompe? |
-| Pico | Salto brusco y regreso | ¿Se recupera sin ayuda? |
-| Resistencia | Carga normal, varias horas | ¿Hay fugas o discos que se llenan? |
+| Humo | Muy poca carga durante un minuto | Saber si el script y el ambiente funcionan |
+| Carga | La carga de la hora pico | Saber si cumple el objetivo |
+| Estrés | Subir por encima de la hora pico | Encontrar en qué punto falla |
+| Pico | Subir de golpe y volver a bajar | Ver si se recupera solo |
+| Resistencia | Carga normal durante varias horas | Encontrar fugas de memoria o discos que se llenan |
 
-## Cuándo no usar el modelo abierto
-
-- **Contra un servicio de un tercero sin permiso.** El modelo abierto no afloja cuando el otro lado sufre.
-- **Para encontrar cuánto procesa un sistema por lotes.** Ahí interesa la tasa máxima con trabajo siempre disponible, y el modelo cerrado la da directo.
-
-## Antes de creer el resultado
-
-- El modelo corresponde a quién decide la llegada.
-- La tasa conseguida es la que se pidió.
-- La máquina que genera la carga no llegó a su límite de CPU o red.
-- Si el servicio se congela a propósito, la prueba lo muestra.
+Al final revisa que k6 haya enviado la carga que configuraste y que la máquina donde lo corriste no estuviera al límite de CPU o red.
 
 ## Fuentes
 
-- [k6: modelos abierto y cerrado](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/)
-- [k6: iteraciones descartadas](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/dropped-iterations/)
-- [k6: tipos de prueba](https://grafana.com/docs/k6/latest/testing-guides/test-types/)
+- [Modelos abierto y cerrado en k6](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/)
+- [Iteraciones descartadas](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/dropped-iterations/)
+- [Tipos de prueba en k6](https://grafana.com/docs/k6/latest/testing-guides/test-types/)

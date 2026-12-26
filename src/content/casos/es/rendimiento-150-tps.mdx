@@ -1,43 +1,42 @@
 ---
-titulo: Validar una plataforma a 150 TPS
-resumen: Llegar a la cifra es la parte fácil. Lo que da valor a la prueba es explicar qué pasaba en el servidor mientras se llegaba.
+titulo: Pruebas de rendimiento a 150 TPS
+resumen: Cómo revisé los resultados de una plataforma con cargas de hasta 150 transacciones por segundo y 100.000 por hora.
 tipo: Trabajo profesional
 estado: Resumen sin datos del cliente
 herramientas: k6, Grafana, New Relic, CloudWatch
 orden: 3
 ---
 
-En pruebas de rendimiento he validado plataformas a hasta 150 transacciones por segundo y 100.000 transacciones por hora, cruzando los resultados de la herramienta de carga con las plataformas de observabilidad. No publico el nombre del cliente ni los detalles del sistema. Lo que sigue es cómo leo esas cifras.
+En mi trabajo he hecho pruebas de rendimiento con cargas de hasta 150 transacciones por segundo y 100.000 transacciones por hora. Por confidencialidad no puedo contar quién es el cliente ni cómo es el sistema, pero sí cómo reviso este tipo de resultados.
 
-## Son dos objetivos y no uno
+## Son dos pruebas diferentes
 
-Las dos cifras parecen decir lo mismo y no lo hacen:
+Aunque parecen lo mismo, los dos números piden cosas distintas:
 
 - 100.000 transacciones por hora son unas **28 por segundo** en promedio.
-- 150 por segundo sostenidas durante una hora serían **540.000**.
+- 150 por segundo durante una hora completa serían **540.000**.
 
-La primera habla de un volumen sostenido y la segunda, de un pico. Un sistema puede cumplir una y fallar la otra: aguantar el pico de un minuto gracias a una cola que luego no alcanza a vaciar, o sostener la hora completa y caerse con el salto. Por eso se prueban por separado, con [formas de carga distintas](/guias/rendimiento/modelos-de-carga).
+El primero es el volumen de una hora y el segundo es un pico. Un sistema puede aguantar el pico de un minuto y no la hora completa, o al revés. Por eso se prueban por separado, con [diferentes tipos de carga](/guias/rendimiento/modelos-de-carga).
 
-## Un TPS bueno puede ser una mala noticia
+## Qué reviso además del TPS
 
-La herramienta de carga ve el sistema desde afuera. Si devuelve errores muy rápido, el TPS sube y el tiempo de respuesta mejora. Lo que evita esa conclusión es poner tres fuentes en la misma línea de tiempo:
+Los TPS solos pueden engañar. Si el sistema empieza a rechazar transacciones muy rápido, los TPS suben y el tiempo de respuesta baja, y parece que todo mejoró.
 
-| Fuente | Lo que aporta |
+Por eso comparo la misma hora en varias herramientas:
+
+| Fuente | Qué reviso |
 | --- | --- |
-| Herramienta de carga | Tasa conseguida, latencia y errores desde afuera |
-| Trazas de la aplicación | En qué parte de la transacción se va el tiempo |
-| Métricas de infraestructura | CPU, memoria y conexiones en ese minuto |
+| k6 | Transacciones por segundo, tiempos y errores |
+| Trazas de la aplicación | En qué paso de la transacción se va el tiempo |
+| Métricas del servidor | CPU, memoria y conexiones |
+| Base de datos | Que cada transacción aprobada quede guardada una sola vez |
 
-A eso se suma la base de datos: contar que las transacciones que la herramienta dio por buenas quedaron registradas, una sola vez.
+## Cuándo digo que sí soporta la carga
 
-## Qué exijo antes de decir "soporta"
+- Se alcanzaron las transacciones por segundo que pedimos y k6 no descartó iteraciones.
+- Revisamos qué tipo de errores hubo y no solo el porcentaje.
+- Si subió el tiempo de respuesta, sabemos por qué.
+- Repetimos la prueba y el resultado fue parecido.
+- El informe dice en qué ambiente y con qué datos se hizo.
 
-- La tasa pedida se alcanzó sin iteraciones descartadas.
-- Los errores se revisaron por tipo y no solo por porcentaje.
-- Cada subida de latencia tiene una métrica del servidor que la explica.
-- El resultado se repitió.
-- El informe dice con qué datos y en qué ambiente se midió.
-
-## Lo que esta página no cuenta
-
-Los tiempos de respuesta, la arquitectura y los hallazgos pertenecen al cliente. Si quieres ver el método con código, está en [De "debe ser rápido" a un umbral que falla](/guias/rendimiento/de-nfr-a-slo) y [Leer percentiles y encontrar la saturación](/guias/rendimiento/percentiles-y-saturacion).
+Para ver ejemplos con código, puedes leer [Cómo pasar un requisito de rendimiento a k6](/guias/rendimiento/de-nfr-a-slo) y [Cómo leer los resultados de una prueba de carga](/guias/rendimiento/percentiles-y-saturacion).

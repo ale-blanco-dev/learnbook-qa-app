@@ -1,79 +1,68 @@
 ---
-titulo: Priorizar pruebas por riesgo cuando todo parece prioritario
-resumen: Si todos los casos son de prioridad alta, nadie priorizó. Esta es una forma de ordenar el trabajo con señales que ya existen en el repositorio y en producción.
+titulo: Cómo priorizar pruebas por riesgo
+resumen: Qué hacer cuando todos los casos están en prioridad alta y no hay tiempo para ejecutarlos todos. Incluye un ejemplo con una app de pagos.
 tema: estrategia
 nivel: Senior
 orden: 1
 revisado: 2026-12-25
 ---
 
-Faltan dos días para el release y la lista tiene 140 casos en prioridad alta. Se van a ejecutar los que alcancen, en el orden en que alguien los escribió. Eso también es una decisión sobre riesgo, solo que nadie la tomó a propósito.
+Imagina que faltan dos días para salir a producción y hay 140 casos en prioridad alta. No alcanza el tiempo, así que se ejecutan en el orden en que están escritos y se llega hasta donde se pueda. Lo importante puede quedar de último.
 
-## Separar las dos preguntas
+Para ordenarlos necesitamos responder dos preguntas por cada funcionalidad: qué tan grave es que falle y qué tan probable es que falle.
 
-El riesgo combina cuánto daño causa una falla y qué tan probable es. Se estiman por separado porque las responde gente distinta y con datos distintos.
+## Impacto y probabilidad
+
+Es mejor responderlas por separado y con personas diferentes, porque no todos tienen la misma información.
 
 | Aspecto | Impacto | Probabilidad |
 | --- | --- | --- |
-| Pregunta | ¿Qué pasa si falla y nadie lo nota en un día? | ¿Qué tan fácil es que esto se haya roto? |
-| Quién sabe | Negocio, soporte, legal | Desarrollo, QA |
-| Señales | Dinero, datos personales, usuarios afectados, si se puede revertir | Cambios recientes, defectos previos, dependencias, código sin tests |
+| Pregunta | ¿Qué pasa si falla y nadie se da cuenta en un día? | ¿Qué tan fácil es que se haya dañado? |
+| A quién preguntarle | Negocio, soporte, legal | Desarrollo y QA |
+| Qué revisar | Dinero, datos personales, usuarios afectados, si se puede deshacer | Cambios recientes, defectos anteriores, dependencias, código sin tests |
 
-Una opinión mezclada produce "todo es crítico". Dos preguntas separadas producen desacuerdos concretos, y esos sí se pueden resolver.
+## De dónde sacar los datos
 
-## Usar señales antes que opiniones
-
-La probabilidad deja rastro en el repositorio. Los archivos que más cambian son buenos candidatos a tener la próxima falla:
+Para la probabilidad podemos usar Git. Este comando muestra los 20 archivos que más han cambiado en los últimos seis meses:
 
 ```bash
 git log --since="6 months ago" --name-only --pretty=format: -- src \
   | grep . | sort | uniq -c | sort -rn | head -20
 ```
 
-Cruza esa lista con los defectos de los últimos releases. Un módulo que aparece en las dos merece más atención que uno que alguien recuerda como delicado.
+Compara esa lista con los defectos de las últimas versiones. Si un módulo aparece en las dos, va de primero.
 
-El impacto está en otros lugares: volumen de uso por pantalla, tickets de soporte, y la pregunta de si la operación se puede deshacer. Un reporte mal alineado se corrige mañana. Una transferencia duplicada ya salió.
+Para el impacto, revisa cuánto se usa cada pantalla y qué tickets llegan a soporte. También pregunta si la operación se puede deshacer. Un reporte mal alineado se corrige al otro día, pero una transferencia duplicada ya movió el dinero de alguien.
 
-## Convertir el riesgo en profundidad
+## Ejemplo con una app de pagos
 
-El resultado útil no es un puntaje, es qué se hace distinto en cada nivel. Un ejemplo para una app de pagos:
-
-| Área | Impacto | Probabilidad | Qué se hace |
+| Funcionalidad | Impacto | Probabilidad | Qué probamos |
 | --- | --- | --- | --- |
-| Confirmar transferencia | Alto | Alta, cambió este sprint | Reglas en API, concurrencia, reintentos, sesión exploratoria y un flujo de interfaz |
-| Inicio de sesión | Alto | Baja, sin cambios en meses | Regresión automática existente |
-| Filtros del historial | Bajo | Alta, se reescribió | Pruebas de componente y revisión corta |
-| Textos de ayuda | Bajo | Baja | Nada en este release, y se deja escrito |
+| Confirmar transferencia | Alto | Alta, cambió este sprint | Reglas por API, concurrencia, reintentos, exploratorias y un flujo completo por interfaz |
+| Inicio de sesión | Alto | Baja, no cambia hace meses | La regresión automática que ya existe |
+| Filtros del historial | Bajo | Alta, se volvió a escribir | Pruebas de componente y una revisión corta |
+| Textos de ayuda | Bajo | Baja | Nada en esta versión |
 
-La última fila es la importante. Si ningún área recibe "nada", la priorización no liberó tiempo para las de arriba.
+Está bien que alguna quede en "nada". Si todo se prueba con el mismo detalle, seguimos teniendo el problema del principio.
 
-## Escribir lo que queda por fuera
+## Decir qué no se probó
 
-Lo que no se probó es información para quien decide el release. Una nota que se pueda leer en un minuto:
+Quien aprueba la salida a producción tiene que saberlo. Puede ser una nota corta como esta:
 
-- **Qué quedó sin probar:** pagos con saldo en dos monedas.
-- **Por qué:** el ambiente no tiene cuentas de ese tipo.
-- **Qué podría pasar:** un redondeo distinto al del extracto.
-- **Cómo nos enteraríamos:** alerta de diferencia en la conciliación diaria.
-- **Quién lo aceptó:** nombre y fecha.
+- **Sin probar:** pagos con saldo en dos monedas.
+- **Motivo:** el ambiente no tiene cuentas de ese tipo.
+- **Qué puede pasar:** que el redondeo sea diferente al del extracto.
+- **Cómo nos damos cuenta:** con la alerta de la conciliación diaria.
+- **Quién lo aprobó:** nombre y fecha.
 
-Con eso, salir a producción es una decisión compartida. Sin eso, el riesgo aparece por primera vez en el incidente.
+## Ten en cuenta
 
-## Cuándo no usarlo
-
-- **Cuando una norma define el mínimo.** Si una regulación exige evidencia de ciertos casos, se ejecutan. El riesgo ordena lo que queda después.
-- **Cuando la suite completa tarda diez minutos.** Ejecútala entera. Seleccionar cuesta más que correr.
-- **Cuando no hay con quién discutir el impacto.** Un QA que adivina solo el impacto produce una matriz con aspecto serio y sin respaldo.
-
-## Antes de presentar la matriz
-
-- Impacto y probabilidad los estimaron personas distintas.
-- Cada probabilidad alta tiene una señal detrás, no una sensación.
-- Al menos un área quedó en "no se prueba ahora".
-- Los riesgos aceptados tienen nombre y fecha.
-- Hay una fecha para rehacerla, porque la probabilidad cambia con cada sprint.
+- Si hay una norma que exige ciertos casos, esos se ejecutan siempre. La prioridad es para los demás.
+- Si toda la suite tarda diez minutos, ejecútala completa.
+- No definas el impacto solo desde QA. Si negocio no participa, estás adivinando.
+- Revisa la lista en cada sprint, porque la probabilidad cambia con el código.
 
 ## Fuentes
 
-- [ISTQB: syllabus Foundation Level v4.0](https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/), sección de gestión del riesgo
-- [Git: documentación de git log](https://git-scm.com/docs/git-log)
+- [Syllabus ISTQB Foundation Level v4.0](https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/), sección de gestión del riesgo
+- [Documentación de git log](https://git-scm.com/docs/git-log)

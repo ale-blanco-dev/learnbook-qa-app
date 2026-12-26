@@ -2,7 +2,7 @@
 import Lab from '../../layouts/Lab.astro';
 import solucion from '../../../tests/labs/controles.spec.ts?raw';
 ---
-<Lab titulo="Un formulario con todos los controles" resumen="Texto, archivo, lista, casillas y doble clic en un mismo flujo. Complétalo sin usar un solo XPath." solucion={solucion}>
+<Lab titulo="Un formulario con todos los controles" resumen="Texto, archivo, lista, casillas y doble clic en un mismo formulario. Complétalo sin usar XPath." solucion={solucion}>
   <Fragment slot="app">
     <form id="reporte" novalidate>
       <label class="campo" for="titulo">Título del reporte</label>
@@ -34,7 +34,7 @@ import solucion from '../../../tests/labs/controles.spec.ts?raw';
     <ol>
       <li>Genera un reporte con un título, una ciudad, dos medios de pago y un archivo CSV creado en memoria, sin guardarlo en disco.</li>
       <li>Cambia el nombre del reporte con doble clic y confirma con Enter.</li>
-      <li>Intenta con un archivo <code>.txt</code>. El atributo <code>accept</code> no impide que un test lo envíe, ni que lo haga una persona. Comprueba que la aplicación lo rechaza y no genera nada.</li>
+      <li>Intenta con un archivo <code>.txt</code>. El atributo <code>accept</code> no evita que alguien lo envíe. Valida que la aplicación lo rechaza y no genera nada.</li>
     </ol>
     <h3>Condiciones</h3>
     <ul>
@@ -44,9 +44,8 @@ import solucion from '../../../tests/labs/controles.spec.ts?raw';
   </Fragment>
   <Fragment slot="explicacion">
     <p>
-      <code>setInputFiles</code> recibe el contenido directo, así la prueba no depende de un archivo en el
-      repositorio. <code>check()</code> se prefiere a <code>click()</code> porque deja la casilla marcada aunque ya lo
-      estuviera.
+      Con <code>setInputFiles</code> podemos enviar el contenido del archivo sin tenerlo en el repositorio. Usamos
+      <code>check()</code> y no <code>click()</code>, porque si la casilla ya estaba marcada, un clic la desmarca.
     </p>
   </Fragment>
 </Lab>

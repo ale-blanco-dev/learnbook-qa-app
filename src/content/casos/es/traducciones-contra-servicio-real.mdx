@@ -1,38 +1,38 @@
 ---
-titulo: Probar traducciones contra un servicio real
-resumen: Una suite de Playwright para un traductor que limita las peticiones, admite varias respuestas correctas y a veces falla por su cuenta.
+titulo: Pruebas de un traductor con un servicio real
+resumen: Una suite de Playwright para un traductor de seis idiomas, donde una frase puede tener varias traducciones correctas.
 tipo: Proyecto personal
 estado: Activo
 herramientas: Playwright, TypeScript, Allure 3
 orden: 2
 ---
 
-Lexio es una aplicación de práctica con un traductor de seis idiomas. Probarla tiene tres complicaciones: el servicio responde `429` si se le exige, una frase puede traducirse bien de varias formas y no todo lo que falla es culpa de la aplicación.
+Lexio es una aplicación de práctica con un traductor de seis idiomas. Lo difícil de probarla es que una frase se puede traducir bien de varias formas, y que el servicio responde `429` cuando recibe muchas peticiones.
 
-## Una sola suite no alcanzaba
+## Cómo dividí las pruebas
 
-Con todo mezclado, un rojo no dice nada: puede ser la prueba, la pantalla o el servicio. Lo separé por la pregunta que responde cada grupo:
+Si todo está en una sola suite, no es fácil saber si la falla es del test, de la pantalla o del servicio. Por eso separé las pruebas:
 
-| Suite | Casos | Servicio | Pregunta |
+| Suite | Casos | Servicio | Qué valida |
 | --- | --- | --- | --- |
-| Comprobaciones locales | 52 | No se usa | ¿Los validadores de la suite funcionan? |
-| Interfaz | 42 | Simulado | ¿La pantalla muestra bien lo que recibe, incluidos los errores? |
-| Servicio | 36 | Real | ¿La traducción es correcta de principio a fin? |
-| Matriz | 558 | Real | ¿Qué combinación de idioma, nivel y escenario falla? |
+| Comprobaciones locales | 52 | No se usa | Que las funciones de la suite comparen bien |
+| Interfaz | 42 | Simulado | Que la pantalla muestre las respuestas y los errores |
+| Servicio | 36 | Real | Que la traducción sea correcta de principio a fin |
+| Matriz | 558 | Real | Combinaciones de idioma, nivel y escenario |
 
-La primera fila es la que se suele omitir. Si el comparador de traducciones tiene un error, todo lo demás queda en duda.
+Las comprobaciones locales prueban mi propio código. Si la función que compara traducciones está mal, no puedo confiar en las demás.
 
-## Las decisiones
+## Decisiones
 
-**Reintentar solo lo que el servicio pide.** Ante un `429`, la suite espera lo que indica `Retry-After` y repite esa petición una vez. Los `502` y las traducciones equivocadas se reportan sin reintento. Repetir el test completo habría escondido los dos.
+**Reintentos.** Si el servicio responde `429`, la suite espera el tiempo que indica `Retry-After` y repite solo esa petición, una vez. Los `502` y las traducciones malas no se reintentan, porque quiero verlos en el reporte.
 
-**La comparación depende del contenido.** En texto natural se toleran diferencias de mayúsculas y espacios. Las URL, los correos, el HTML y el SQL se comparan carácter por carácter.
+**Comparación.** En textos normales no importan las mayúsculas ni los espacios. Las URL, los correos, el HTML y el SQL sí tienen que ser exactos.
 
-**Las categorías dicen dónde falló, no de quién es la culpa.** El reporte clasifica en petición, HTTP, respuesta, pantalla o comparación. Lo demás queda por revisar.
+**Reporte.** Cada falla queda clasificada según dónde ocurrió: petición, HTTP, respuesta, pantalla o comparación.
 
-## Una corrida
+## Resultados del 28 de octubre de 2026
 
-La del 28 de octubre de 2026, contra el servicio real:
+Fue una corrida contra el servicio real:
 
 | Medida | Valor |
 | --- | --- |
@@ -41,24 +41,22 @@ La del 28 de octubre de 2026, contra el servicio real:
 | Respuestas `429` recuperadas | 10 |
 | Duración | 4 min 29 s |
 
-Seis rojos no son seis defectos del traductor. Revisados uno por uno:
+Revisé los seis que fallaron:
 
-| Casos | Lo observado | Origen |
+| Casos | Qué pasó | Dónde está el problema |
 | --- | --- | --- |
 | 2 | De italiano a italiano y de portugués a portugués, respondió en inglés | Servicio |
 | 1 | Un texto con 85 preguntas repetidas volvió con 61 | Servicio, falta confirmar si es requisito |
 | 1 | Un salto de línea de la API se mostró como espacio | Interfaz |
-| 1 | Tradujo palabras clave de SQL | Por determinar, depende del contrato |
-| 1 | Cambió una raya por un guion | Por determinar, depende del contrato |
+| 1 | Tradujo palabras clave de SQL | Falta confirmar qué se espera |
+| 1 | Cambió una raya por un guion | Falta confirmar qué se espera |
 
-En la corrida anterior, la del 21 de octubre, hubo además dos casos donde la prueba estaba mal: la traducción era válida y no estaba entre las respuestas aceptadas. Se corrigió la expectativa.
+En la corrida del 21 de octubre también hubo dos casos en los que el error era del test. La traducción estaba bien, pero no estaba en la lista de respuestas aceptadas. La agregué.
 
-## Límites
+Por eso reviso cada falla antes de reportarla: puede ser del test, de la aplicación o de un requisito que no está claro.
 
-- Los 36 casos cubren cada idioma, cada nivel y cada escenario al menos una vez, no todos sus cruces. Para eso está la matriz, que corre aparte.
-- La prueba compara contra significados aceptados de antemano. No mide calidad lingüística.
-- La práctica de escritura, el vocabulario y los planes de lección todavía no tienen pruebas.
+## Lo que falta
 
-## La idea que se puede reutilizar
-
-Un rojo tiene tres explicaciones posibles: la prueba está mal, el sistema está mal o el requisito no está claro. El reporte sirve cuando separa las tres y dice cuál falta por confirmar.
+- Los 36 casos cubren cada idioma, nivel y escenario por lo menos una vez, pero no todas las combinaciones. Esas están en la matriz.
+- La suite compara con respuestas que ya definí como correctas. No mide si la traducción suena natural.
+- Todavía no hay pruebas para la práctica de escritura, el vocabulario ni los planes de lección.
